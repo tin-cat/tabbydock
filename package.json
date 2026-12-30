@@ -1,9 +1,9 @@
 {
 	"name": "tabbydock",
-	"version": "0.1.0-beta.1",
+	"version": "0.1.0-beta.2",
 	"description": "A desktop-like shell for web applications: tabs that dock.",
 	"license": "MIT",
-	"homepage": "https://github.com/tin-cat/tabbydock#readme",
+	"homepage": "https://tabbydock.tin.cat/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/tin-cat/tabbydock.git"

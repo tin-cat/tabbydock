@@ -2,6 +2,10 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
+## 0.1.0-beta.2
+
+- The package's home page on npm is the website, https://tabbydock.tin.cat/.
+
 ## 0.1.0-beta.1
 
 The first version, in beta: it is complete and tested, and is published to be tried before 0.1.0.
