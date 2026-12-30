@@ -2,9 +2,9 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
-## 0.1.0
+## 0.1.0-beta.1
 
-The first version.
+The first version, in beta: it is complete and tested, and is published to be tried before 0.1.0.
 
 - A shell with a main area and others at its four sides, columns and rows in each, and tabs in each of those. Each tab shows
   an ordinary page of the application in a frame that is never loaded again when it moves.
