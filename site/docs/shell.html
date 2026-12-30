@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://garfield.tin.cat; connect-src 'self' https://garfield.tin.cat; img-src 'self' https://garfield.tin.cat; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Tabbydock's documentation</title>
 <meta name="description" content="Tabbydock's documentation, read in a Tabbydock shell: every page is a tab that can be put beside another.">
 <link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="../tabbydock/tabbydock.css">
 <link rel="stylesheet" href="shell.css">
 <script type="module" src="shell.js"></script>
+<script src="../analytics.js" defer></script>
 </head>
 <body>
 <div id="shell">

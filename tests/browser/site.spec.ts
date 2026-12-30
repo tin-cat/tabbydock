@@ -43,6 +43,40 @@ test('the home page is the one a search engine is told of', async ({ request }) 
 	expect(await (await request.get(at('/robots.txt'))).text()).toContain('Sitemap: https://tabbydock.tin.cat/sitemap.xml');
 });
 
+test('visits are counted on the published address, and nowhere else', async ({ context, page }) => {
+	// Nothing of this test leaves the machine: the published address is answered with the built site, and Matomo's with nothing
+	const asked: string[] = [];
+	// (the film is read from an address of the page's own making, which is no server's)
+	await context.route(address => address.protocol !== 'blob:' && address.hostname !== 'localhost', async route => {
+		const address = new URL(route.request().url());
+		asked.push(address.hostname + address.pathname);
+		if (address.hostname === 'tabbydock.tin.cat')
+			await route.fulfill({ response: await route.fetch({ url: at(address.pathname) }) });
+		else if (address.hostname === 'garfield.tin.cat')
+			await route.fulfill({ contentType: 'text/javascript', body: '' });
+		else
+			await route.abort();
+	});
+	const counted = (): Promise<unknown> => page.evaluate(() => (window as { _paq?: unknown })._paq ?? null);
+
+	await page.goto(at('/'));
+	await expect(page.locator('.film video')).toBeVisible();
+	expect(await counted()).toBeNull();
+	expect(asked).toEqual([]);
+
+	await page.goto('https://tabbydock.tin.cat/');
+	await expect.poll(() => asked).toContain('garfield.tin.cat/matomo.js');
+	expect(await counted()).toContainEqual(['setSiteId', '31']);
+	// The page's own policy let that one script in, and would not another server's
+	expect(await page.evaluate(() => new Promise(done => {
+		addEventListener('securitypolicyviolation', () => done('refused'), { once: true });
+		const script = document.createElement('script');
+		script.src = 'https://example.com/x.js';
+		script.onload = script.onerror = () => done('asked for');
+		document.head.append(script);
+	}))).toBe('refused');
+});
+
 async function openDocs(page: Page, address = '/docs/'): Promise<void> {
 	await page.goto(at(address));
 	await expect(tabs(page).first()).toBeVisible();

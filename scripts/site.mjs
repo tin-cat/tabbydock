@@ -203,6 +203,8 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	for (const file of ['onest.woff2', 'onest-LICENSE.txt'])
 		copy('site/fonts/' + file, 'fonts/' + file);
 	copy('assets/logo.svg', 'favicon.svg');
+	// Visits are counted on the published address only, which the script is told here
+	write('analytics.js', fill(read('site/analytics.js'), { host: site.hostname }));
 	write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.href}sitemap.xml\n`);
 	// The home page is the one that is to be found; the rest is reached from it
 	write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.href}</loc></url></urlset>\n`);

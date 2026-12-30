@@ -45,6 +45,13 @@ policy in a `<meta>` element, where `frame-ancestors` is not allowed: those page
 are public text, with no session and nothing to press, so there is nothing to gain from it. The demo's pages are
 answered by its worker, with the whole policy.
 
+## Counting visits
+
+Every page of the site but the demo's loads `analytics.js`, which counts the visit in the project's own
+[Matomo](https://matomo.org) at `garfield.tin.cat`. It does so on the published address only: a preview or a copy
+at another address counts nothing. The pages' content security policy names that one server, for the script, for
+what it sends and for the picture it falls back to.
+
 ## Publishing
 
 [`.github/workflows/site.yml`](../.github/workflows/site.yml) builds the site and publishes it with GitHub Pages. It
