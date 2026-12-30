@@ -4,8 +4,10 @@ body {
 }
 
 .tabbydock {
-	--tabbydock-accent: light-dark(#5d5494, #a79fe0);
-	--tabbydock-accent-text: light-dark(#fff, #16131f);
+	--tabbydock-accent: #5d5494;
+	--tabbydock-accent-text: #fff;
+	/* The site is in light only */
+	color-scheme: light;
 }
 
 .brand {
@@ -38,29 +40,8 @@ body {
 	text-underline-offset: 0.2em;
 }
 
-.elsewhere a:hover,
-.elsewhere button:hover {
+.elsewhere a:hover {
 	color: var(--tabbydock-text);
-}
-
-/* The switch between light and dark (site/theme.js) reads as one more of these links */
-.elsewhere button {
-	padding: 0;
-	font: inherit;
-	color: var(--tabbydock-text-quiet);
-	text-decoration: underline;
-	text-underline-offset: 0.2em;
-	background: none;
-	border: 0;
-	cursor: pointer;
-}
-
-[data-theme="light"] .tabbydock {
-	color-scheme: light;
-}
-
-[data-theme="dark"] .tabbydock {
-	color-scheme: dark;
 }
 
 .version {

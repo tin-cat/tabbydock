@@ -10,8 +10,8 @@
 | `logo-monochrome.svg` | One colour, outlines only, dark | Where colour is not available, on light backgrounds |
 | `logo-monochrome-light.svg` | One colour, outlines only, light | Where colour is not available, on dark backgrounds |
 
-The wordmark is set in [Outfit](https://github.com/Outfitio/Outfit-Fonts) SemiBold (SIL Open Font
-License), drawn as outlines so the files need no font.
+The wordmark is set in [Onest](https://github.com/googlefonts/onest) (SIL Open Font License), between
+SemiBold and Bold (weight 680), drawn as outlines so the files need no font.
 
 ## Colour palette
 

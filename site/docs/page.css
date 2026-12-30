@@ -6,25 +6,16 @@
 }
 
 :root {
-	--surface: light-dark(#fff, #17161d);
-	--raised: light-dark(#f6f5fa, #201f28);
-	--ink: light-dark(#1a1433, #e9e6f5);
-	--quiet: light-dark(#5f5a75, #a6a1ba);
-	--line: light-dark(#e1deeb, #33313f);
-	--accent: light-dark(#5d5494, #a79fe0);
-	--accent-ink: light-dark(#fff, #16131f);
+	--surface: #fff;
+	--raised: #f6f5fa;
+	--ink: #1a1433;
+	--quiet: #5f5a75;
+	--line: #e1deeb;
+	--accent: #5d5494;
+	--accent-ink: #fff;
 	--mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-	color-scheme: light dark;
-	scroll-padding-top: 1.5rem;
-}
-
-/* What the person chose with the switch (site/theme.js), over what the system says */
-:root[data-theme="light"] {
 	color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-	color-scheme: dark;
+	scroll-padding-top: 1.5rem;
 }
 
 body {

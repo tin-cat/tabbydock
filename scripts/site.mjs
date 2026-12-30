@@ -49,28 +49,6 @@ export const PAGES = [
 	{ section: 'The project', title: 'Changelog', icon: 'clock', source: 'CHANGELOG.md', to: 'changelog.html' },
 ];
 
-/** The code the home page shows */
-const HOME_CODE = {
-	shell: `<link rel="stylesheet" href="/assets/tabbydock.css">
-<script src="/assets/tabbydock.global.js" defer></script>
-
-<div data-tabbydock>
-  <script type="application/json">{
-    "home": "/",
-    "menu": [{ "items": [
-      { "title": "Orders", "address": "/orders" },
-      { "title": "Clients", "address": "/clients" }
-    ] }]
-  }</script>
-</div>`,
-	rule: `const asked = request.headers['sec-fetch-dest'];
-
-if (request.method === 'GET' && asked === 'document')
-  send(theShell);    // the same for every address
-else
-  send(thePage);     // as you always did`,
-};
-
 export const escape = text => String(text).replace(/[&<>"']/g, sign => `&#${sign.charCodeAt(0)};`);
 
 /** The id GitHub gives a heading, so that the links of the Markdown files lead to the same places here */
@@ -100,11 +78,11 @@ export function linkOf(href, source, from, pages = PAGES, exists = path => exist
 	return (posix.relative(posix.dirname(from), page.to) || posix.basename(page.to)) + (place && '#' + place);
 }
 
-/** The colours of the code, each pair of light and dark with a class of its own: no style is written in the pages */
+/** The colours of the code, each with a class of its own: no style is written in the pages */
 function createPainter() {
 	const classes = new Map();
-	const classOf = ({ light, dark }) => {
-		const key = [light.color, dark.color, light.fontStyle].join(' ');
+	const classOf = ({ light }) => {
+		const key = [light.color, light.fontStyle].join(' ');
 		if (!classes.has(key))
 			classes.set(key, 'k' + classes.size);
 		return classes.get(key);
@@ -113,13 +91,13 @@ function createPainter() {
 		async paint(code, language) {
 			if (!language)
 				return escape(code);
-			const lines = await codeToTokensWithThemes(code, { lang: LANGUAGES[language] ?? language, themes: { light: 'github-light', dark: 'github-dark' } });
+			const lines = await codeToTokensWithThemes(code, { lang: LANGUAGES[language] ?? language, themes: { light: 'github-light' } });
 			return lines.map(line => line.map(token => `<span class="${classOf(token.variants)}">${escape(token.content)}</span>`).join('')).join('\n');
 		},
 		// A font style is a set of bits: 1 is italic and 2 is bold
 		css: () => [...classes].map(([key, name]) => {
-			const [light, dark, style] = key.split(' ');
-			return `.${name}{color:light-dark(${light},${dark})${style & 1 ? ';font-style:italic' : ''}${style & 2 ? ';font-weight:650' : ''}}`;
+			const [colour, style] = key.split(' ');
+			return `.${name}{color:${colour}${style & 1 ? ';font-style:italic' : ''}${style & 2 ? ';font-weight:650' : ''}}`;
 		}).join('\n'),
 	};
 }
@@ -205,10 +183,10 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	// The library, as built, for the documentation's shell and for the demo
 	for (const file of ['tabbydock.js', 'tabbydock.css', 'tabbydock.page.global.js'])
 		copy('dist/' + file, 'tabbydock/' + file);
-	for (const file of ['logo.svg', 'logo-wordmark.svg', 'logo-wordmark-dark.svg', 'screenshot-light.png', 'screenshot-dark.png'])
+	for (const file of ['logo.svg', 'logo-wordmark.svg', 'logo-wordmark-dark.svg', 'screenshot-light.png'])
 		copy('assets/' + file, 'assets/' + file);
 	// The film of the home page, made by scripts/site-video.mjs, and the picture each starts with
-	for (const file of ['film-light.webm', 'film-dark.webm', 'film-light.jpg', 'film-dark.jpg'])
+	for (const file of ['film-light.webm', 'film-light.jpg'])
 		copy('site/' + file, 'assets/' + file);
 
 	// The home page
@@ -216,13 +194,14 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	const shared = { base, site: site.href, version, repository: REPOSITORY };
 	write('index.html', fill(read('site/home.html'), {
 		...shared,
-		codeShell: await painter.paint(HOME_CODE.shell, 'html'), codeRule: await painter.paint(HOME_CODE.rule, 'js'),
-		frameworks: PAGES.filter(page => page.to.startsWith('frameworks/')).map(page => `<li><a href="docs/#${base}docs/pages/${page.to}">${escape(page.title)}</a></li>`).join('\n\t\t\t'),
+		frameworks: escape(new Intl.ListFormat('en').format(PAGES.filter(page => page.to.startsWith('frameworks/')).map(page => page.title))),
 	}));
 	write('404.html', fill(read('site/404.html'), shared));
 	copy('site/home.css', 'home.css');
 	copy('site/home.js', 'home.js');
-	copy('site/theme.js', 'theme.js');
+	// The face of the headings, the menu and the buttons, with its licence beside it
+	for (const file of ['onest.woff2', 'onest-LICENSE.txt'])
+		copy('site/fonts/' + file, 'fonts/' + file);
 	copy('assets/logo.svg', 'favicon.svg');
 	write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.href}sitemap.xml\n`);
 	// The home page is the one that is to be found; the rest is reached from it

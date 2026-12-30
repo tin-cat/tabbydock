@@ -89,29 +89,6 @@ async function openDemo(page: Page, address = '/demo/'): Promise<void> {
 const today = (page: Page): FrameLocator => page.getByRole('tabpanel', { name: /^Today( \(|$)/ }).locator('iframe').contentFrame();
 const thirsty = async (page: Page): Promise<number> => page.evaluate(async () => (await (await fetch('/demo/counts.json')).json()).thirsty);
 
-test('the theme chosen with the switch is the one every page of the site is shown in, and is still after a reload', async ({ page }) => {
-	await page.emulateMedia({ colorScheme: 'light' });
-	const scheme = (selector: string, within: Page | FrameLocator = page): Promise<string> => within.locator(selector).evaluate(element => getComputedStyle(element).colorScheme);
-
-	await page.goto(at('/'));
-	await page.getByRole('button', { name: 'Switch between light and dark' }).click();
-	expect(await scheme('html')).toBe('dark');
-	await expect(page.locator('.shot video')).toHaveJSProperty('src', at('/assets/film-dark.webm'));
-
-	await page.reload();
-	expect(await scheme('html')).toBe('dark');
-
-	// The documentation, its shell and the page in a tab, and the switch it has of its own
-	await page.goto(at('/docs/'));
-	const inTab = page.frameLocator('iframe:visible');
-	await expect(inTab.locator('h1')).toBeVisible();
-	expect(await scheme('.tabbydock')).toBe('dark');
-	expect(await scheme('html', inTab)).toBe('dark');
-	await page.getByRole('button', { name: 'Light or dark' }).click();
-	expect(await scheme('.tabbydock')).toBe('light');
-	await expect.poll(() => scheme('html', inTab)).toBe('light');
-});
-
 test('the demo: the garden, with its forms, answered by a service worker under a path of the site', async ({ page }) => {
 	await openDemo(page);
 	const before = await thirsty(page);

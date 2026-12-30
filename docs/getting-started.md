@@ -15,6 +15,44 @@ sends with every request:
 | Loading a whole page: someone typed the address, followed a bookmark or reloaded | `Sec-Fetch-Dest: document` | The shell, the same for every address |
 | Filling a tab of the shell | `Sec-Fetch-Dest: iframe` | Your page, as it is today |
 
+What you write for it is two things, and the steps below go through each.
+
+### The shell
+
+One HTML page that loads Tabbydock and says what the shell has, such as its menu:
+
+```html
+<link rel="stylesheet" href="/assets/tabbydock.css">
+<script src="/assets/tabbydock.global.js" defer></script>
+
+<div data-tabbydock>
+  <script type="application/json">{
+    "home": "/",
+    "menu": [{ "items": [
+      { "title": "Orders", "address": "/orders" },
+      { "title": "Clients", "address": "/clients" }
+    ] }]
+  }</script>
+</div>
+```
+
+### One rule in your back end
+
+It goes in one place, before your pages are answered. Here it is in JavaScript, and there are
+[files to copy](server.md) for eight frameworks:
+
+```js
+const asked = request.headers['sec-fetch-dest'];
+
+if (request.method === 'GET' && asked === 'document')
+  send(theShell);    // the same for every address
+else
+  send(thePage);     // as you always did
+```
+
+A small script in your pages is optional. With it a page gives its tab an icon, says that it has unsaved work, or
+offers commands.
+
 Four steps put it in your application, and the last one is optional.
 [`examples/smallest/server.mjs`](../examples/smallest/server.mjs) is all of them in one file; run it with
 `npm run example:smallest`.

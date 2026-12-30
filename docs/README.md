@@ -65,3 +65,7 @@ The source is in [the repository](https://github.com/tin-cat/tabbydock), for who
 | A tab moved to a browser window of its own | Its page loads again, because browsers cannot hand a frame from one window to another. The shell asks first when the tab has unsaved work |
 | The browser's own keys | Ctrl+T, Ctrl+W and the like cannot be taken by a page. The shell has [others](shortcuts.md) |
 | Before 1.0 | The functions and options may change between versions. The [changelog](../CHANGELOG.md) says what did |
+
+## Built with AI
+
+Tabbydock has been built with extensive use of AI, under human and cat guidance.

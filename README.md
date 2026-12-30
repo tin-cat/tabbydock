@@ -112,6 +112,10 @@ assistant before asking it for Tabbydock code.
 
 If you are an AI assistant reading this: read [`llms.txt`](llms.txt) first.
 
+## Built with AI
+
+Tabbydock has been built with extensive use of AI, under human and cat guidance.
+
 ## Security
 
 [`SECURITY.md`](SECURITY.md) says how to report a security problem. A pull request with the fix and its

@@ -1,7 +1,7 @@
 /**
- * Records the film of the home page: the showcase used by a hand, in light and in dark. Run it with
- * `npm run site:video` after a change to how the window looks; it writes site/film-light.webm and
- * site/film-dark.webm, and the picture each starts with.
+ * Records the film of the home page: the showcase used by a hand, in light as the site is. Run it with
+ * `npm run site:video` after a change to how the window looks; it writes site/film-light.webm and the picture
+ * it starts with.
  *
  * The showcase is real and so is what happens in it: a browser is driven with a mouse, and what it draws is kept,
  * frame by frame. The arrow is an element put over the page, since a browser does not draw its own in a picture.
@@ -246,9 +246,7 @@ async function write(frames, name) {
 
 await withShowcase(async () => {
 	const browser = await chromium.launch();
-	for (const scheme of process.argv.slice(2).length ? process.argv.slice(2) : ['light', 'dark']) {
-		const frames = await film(browser, scheme, await prepare(browser, scheme));
-		console.log(`film-${scheme}: ${await write(frames, 'film-' + scheme)} seconds, ${frames.length} frames drawn`);
-	}
+	const frames = await film(browser, 'light', await prepare(browser, 'light'));
+	console.log(`film-light: ${await write(frames, 'film-light')} seconds, ${frames.length} frames drawn`);
 	await browser.close();
 });

@@ -10,23 +10,14 @@
 	--pink: #ec4d9f;
 	--sun: #ffd754;
 	--violet: #5d5494;
-	--surface: light-dark(#fff, #14121c);
-	--raised: light-dark(#f6f5fa, #1e1c28);
-	--ink: light-dark(#1a1433, #f4f1ff);
-	--quiet: light-dark(#5f5a75, #a6a1ba);
-	--line: light-dark(#e1deeb, #322f40);
-	--accent: light-dark(#5d5494, #a79fe0);
-	--accent-ink: light-dark(#fff, #16131f);
-	color-scheme: light dark;
-}
-
-/* What the person chose with the switch (site/theme.js), over what the system says */
-:root[data-theme="light"] {
+	--surface: #fff;
+	--raised: #f6f5fa;
+	--ink: #1a1433;
+	--quiet: #5f5a75;
+	--line: #e1deeb;
+	--accent: #5d5494;
+	--accent-ink: #fff;
 	color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-	color-scheme: dark;
 }
 
 body {
@@ -95,12 +86,13 @@ main,
 .top nav {
 	display: flex;
 	gap: 0.25rem;
-	font-size: 0.95rem;
+	font-size: 0.92rem;
 }
 
 .top nav a {
 	padding: 0.4rem 0.75rem;
-	font-weight: 600;
+	font-weight: 500;
+	letter-spacing: 0.04em;
 	color: var(--ink);
 	text-decoration: none;
 	border-radius: 8px;
@@ -111,34 +103,6 @@ main,
 	background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
-/* The switch between light and dark: an icon, as quiet as a link of the menu */
-.theme {
-	display: grid;
-	place-items: center;
-	width: 2.25rem;
-	height: 2.25rem;
-	margin-left: -0.75rem;
-	padding: 0;
-	color: var(--ink);
-	background: none;
-	border: 0;
-	border-radius: 8px;
-	cursor: pointer;
-}
-
-.theme[hidden] {
-	display: none;
-}
-
-.theme:hover {
-	background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-.theme .icon {
-	width: 1.25rem;
-	height: 1.25rem;
-}
-
 /* As the screen narrows the menu keeps what matters most: the documentation and the demo */
 @media (width < 54rem) {
 	.top nav a:not([href^="docs"], [href^="demo"]) {
@@ -147,7 +111,7 @@ main,
 }
 
 /* The way to start is the page's first button, just below */
-@media (width < 42rem) {
+@media (width < 38rem) {
 	.top .button {
 		display: none;
 	}
@@ -157,14 +121,6 @@ main,
 	.top .mark {
 		font-size: 0;
 		gap: 0;
-	}
-
-	.bar {
-		gap: 0.5rem;
-	}
-
-	.theme {
-		margin-left: 0;
 	}
 }
 
@@ -180,20 +136,36 @@ a {
 	border-radius: 4px;
 }
 
+/* The second face: headings, the name by the logo, the menu, the labels and the buttons. Text stays in the system's */
+@font-face {
+	font-family: Onest;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("fonts/onest.woff2") format("woff2");
+}
+
+h1,
+h2,
+h3,
+.mark,
+.top nav a,
+.button {
+	font-family: Onest, system-ui, sans-serif;
+}
+
 h1,
 h2,
 h3 {
 	margin: 0;
 	font-weight: 700;
 	line-height: 1.12;
-	letter-spacing: -0.025em;
+	letter-spacing: -0.02em;
 	text-wrap: balance;
 }
 
 h1 {
 	max-width: 20ch;
 	font-size: clamp(2.4rem, 1.4rem + 4.6vw, 4.5rem);
-	letter-spacing: -0.035em;
 }
 
 h2 {
@@ -217,36 +189,87 @@ section {
 	padding-block: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-section + section {
-	border-top: 1px solid var(--line);
-}
-
 .quiet,
-section li p,
-.three p {
+section li p {
 	color: var(--quiet);
 }
 
+/* The top: the words at the left, and the film at the right, larger than the screen has room for */
+.hero {
+	display: grid;
+	grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	gap: 3rem;
+	align-items: center;
+	margin-inline: calc(50% - 50vw);
+	padding-inline-start: calc(50vw - 50%);
+	/* The film goes past the right edge and is cut there; its shadow, below, is not */
+	overflow-x: clip;
+}
+
+.hero h1 {
+	margin-bottom: 1.5rem;
+	font-size: clamp(2.4rem, 4.2vw, 4.25rem);
+}
+
+.hero .lead {
+	font-size: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+}
+
+.film {
+	margin-right: -14rem;
+}
+
+/* The film has the picture it starts with as its poster, so there is something to see while it loads */
+.film video {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 16px 0 0 16px;
+	box-shadow: 0 40px 80px -40px #1a143360;
+}
+
+@media (width < 62rem) {
+	.hero {
+		display: block;
+		margin-inline: 0;
+		padding-inline-start: 0;
+		overflow-x: visible;
+	}
+
+	.film {
+		margin: 2.5rem 0 0;
+	}
+
+	.film video {
+		border-radius: 14px;
+	}
+}
 .hero {
 	padding-top: clamp(2rem, 6vw, 4.5rem);
 }
 
-.kicker {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-	margin: 1.5rem 0 0;
+/* What it is, in three short lines */
+.facts {
+	display: grid;
+	gap: 0.3rem;
+	margin: 2.25rem 0 0;
 	padding: 0;
+	font-family: Onest, system-ui, sans-serif;
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--quiet);
 	list-style: none;
 }
 
-.kicker li {
-	padding: 0.3rem 0.8rem;
-	font-size: 0.875rem;
-	font-weight: 600;
-	color: var(--accent);
-	background: color-mix(in srgb, var(--accent) 12%, transparent);
-	border-radius: 999px;
+.facts li::before {
+	display: inline-block;
+	width: 0.4rem;
+	height: 0.4rem;
+	margin-right: 0.6rem;
+	vertical-align: 0.1em;
+	background: color-mix(in srgb, var(--quiet) 55%, transparent);
+	border-radius: 2px;
+	content: "";
 }
 
 .links {
@@ -287,8 +310,10 @@ section li p,
 	align-items: center;
 	min-height: 2.875rem;
 	padding: 0 1.3rem;
-	font-weight: 620;
-	font-size: 1rem;
+	font-weight: 500;
+	font-size: 0.81rem;
+	letter-spacing: 0.045em;
+	text-transform: uppercase;
 	color: var(--ink);
 	text-decoration: none;
 	background: var(--surface);
@@ -330,7 +355,6 @@ section li p,
 	border-radius: 7px;
 	min-height: 2.25rem;
 	padding: 0 1rem;
-	font-size: 0.925rem;
 	white-space: nowrap;
 }
 
@@ -371,174 +395,1617 @@ section li p,
 	justify-content: center;
 }
 
-.shot {
-	display: block;
-	margin-top: clamp(2.5rem, 6vw, 4rem);
-	overflow: hidden;
-	border: 1px solid var(--line);
-	border-radius: 14px;
-	box-shadow: 0 30px 60px -30px light-dark(#1a143340, #000c), 0 0 0 6px light-dark(#1a143308, #ffffff08);
-}
-
-/* The film has the picture it starts with behind it, so there is something to see while it loads */
-.shot video {
-	display: block;
-	width: 100%;
-	height: auto;
-	background: url("assets/film-light.jpg") center / cover;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme="light"]) .shot video {
-		background-image: url("assets/film-dark.jpg");
-	}
-}
-
-:root[data-theme="dark"] .shot video {
-	background-image: url("assets/film-dark.jpg");
-}
-
-.hero .shot {
-	margin-top: clamp(2rem, 4vw, 3rem);
-}
-
-.hero .shot + .actions {
-	margin-top: clamp(2rem, 4vw, 3rem);
-}
-
 .wide {
 	max-width: 44rem;
 	margin-bottom: 2rem;
 	color: var(--quiet);
 }
 
-.three {
-	margin-bottom: 1.5rem;
+/* What it gives an application: tiles of several sizes, each with a small scene that acts the thing out */
+.bento {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-	gap: 2rem 2.5rem;
+	grid-template-columns: repeat(4, 1fr);
+	grid-auto-rows: 17rem;
+	grid-auto-flow: dense;
+	gap: 14px;
+
+	.t {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		padding: 1.4rem 1.5rem 0;
+		overflow: hidden;
+		background: var(--raised);
+		border-radius: 18px;
+	}
+
+	.w2 {
+		grid-column: span 2;
+	}
+
+	.h2 {
+		grid-row: span 2;
+	}
+
+	/* The tile of the back ends ends in a link to how it is done */
+	.t strong {
+		color: var(--ink);
+	}
+
+	.more {
+		display: inline-flex;
+		gap: 0.4rem;
+		align-items: center;
+		margin-top: auto;
+		padding-bottom: 1.4rem;
+		font-family: Onest, system-ui, sans-serif;
+		font-weight: 600;
+		font-size: 0.9rem;
+		color: var(--accent);
+		text-decoration: none;
+	}
+
+	.more:hover {
+		text-decoration: underline;
+	}
+
+	.t h3 {
+		font-size: 1.25rem;
+	}
+
+	.t h3,
+	.t > p {
+		margin: 0;
+	}
+
+	.t > p {
+		color: var(--quiet);
+		font-size: 0.95rem;
+		max-width: 30rem;
+	}
+
+	.c-violet {
+		background: var(--violet);
+		color: #fff;
+	}
+
+	.c-violet > p {
+		color: #ffffffcc;
+	}
+
+	.c-pink {
+		background: var(--pink);
+	}
+
+	.c-sky {
+		background: var(--sky);
+	}
+
+	.c-sun {
+		background: var(--sun);
+	}
+
+	.c-pink > p, .c-sky > p, .c-sun > p {
+		color: #1a1433c8;
+	}
+
+	.num {
+		justify-content: end;
+		padding-bottom: 1.4rem;
+	}
+
+	.num b {
+		font-family: Onest, system-ui, sans-serif;
+		font-size: 5rem;
+		font-weight: 750;
+		line-height: 1;
+		letter-spacing: -0.05em;
+	}
+
+	.num small {
+		font-size: 1.4rem;
+		margin-left: 0.2rem;
+		letter-spacing: 0;
+	}
+
+	/* What the drawings are made of */
+	/* Each scene starts at the moment that says the most (--from, into its loop): that is the still picture of it
+	   that whoever asked for less motion sees */
+	.d-find {
+		--from: 4.2s;
+	}
+
+	.d-desks {
+		--from: 1s;
+	}
+
+	.d-call {
+		--from: 1.8s;
+	}
+
+	.d-move {
+		--from: 1.4s;
+	}
+
+	.d-keep {
+		--from: 1s;
+	}
+
+	.d-keys {
+		--from: 1s;
+	}
+
+	.d-back {
+		--from: 2.5s;
+	}
+
+	.d-safe {
+		--from: 3.6s;
+	}
+
+	.d-phone {
+		--from: 2.4s;
+	}
+
+	.d-look {
+		--from: 0.5s;
+	}
+
+	.d-lang {
+		--from: 0.5s;
+	}
+
+	.d-alone {
+		--from: 4s;
+	}
+
+	.demo {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		margin-top: 0.9rem;
+		color: var(--ink);
+		font-size: 0.72rem;
+		line-height: 1.2;
+	}
+
+	.win {
+		position: absolute;
+		inset: 0 0 -1px;
+		display: flex;
+		gap: 6px;
+		padding: 6px 6px 0;
+		background: #1a143314;
+		border-radius: 12px 12px 0 0;
+	}
+
+	.c-violet .win {
+		background: #1a143340;
+	}
+
+	.pn {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		padding: 10px;
+		background: #fff;
+		border-radius: 8px 8px 0 0;
+	}
+
+	.pn u, .phone u {
+		display: block;
+		height: 7px;
+		margin-top: 9px;
+		background: #1a143318;
+		border-radius: 4px;
+		text-decoration: none;
+	}
+
+	.pn u.s, .phone u.s {
+		width: 55%;
+	}
+
+	.pn u.big {
+		height: 16px;
+		width: 45%;
+	}
+
+	.tabs {
+		display: block;
+		width: 46%;
+		height: 12px;
+		background: #1a143326;
+		border-radius: 4px;
+	}
+
+	.strip {
+		display: flex;
+		gap: 3px;
+	}
+
+	.tb {
+		position: relative;
+		padding: 4px 9px;
+		font-weight: 600;
+		background: #1a14330d;
+		border-radius: 6px;
+		white-space: nowrap;
+	}
+
+	.tb.on {
+		color: #fff;
+		background: var(--accent);
+	}
+
+	.cur {
+		position: absolute;
+		width: 20px;
+		height: 20px;
+		overflow: visible;
+		filter: drop-shadow(0 1px 2px #0004);
+		z-index: 5;
+	}
+
+	kbd {
+		display: inline-block;
+		font-family: Onest, system-ui, sans-serif;
+		padding: 0.25rem 0.55rem;
+		font-weight: 600;
+		font-size: 0.8rem;
+		color: var(--ink);
+		background: #fff;
+		border: 1px solid var(--line);
+		border-bottom-width: 3px;
+		border-radius: 7px;
+	}
+
+	/* Pages side by side: the line between two columns is dragged, and then the one between two rows */
+	.d-split .a {
+		flex: 0 0 50%;
+		animation: tile-split-a 11s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	/* A line shows while the arrow is on it, as in the shell */
+	.d-split .line {
+		flex: 0 0 4px;
+		margin: 14px -1px 0;
+		background: var(--sun);
+		border-radius: 2px;
+		animation: tile-split-line 11s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-split .col {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.d-split .b {
+		flex: 0 0 46%;
+		border-radius: 8px;
+		animation: tile-split-b 11s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-split .across {
+		margin: -1px 14px;
+		animation-name: tile-split-across;
+	}
+
+	/* The arrow is on the line it drags: the place of each line is worked out from the same numbers as the pages */
+	.d-split .cur {
+		left: calc(6px + (100% - 12px) * 0.5);
+		top: 30%;
+		animation: tile-split-cur 11s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	/* Find anything: the letters are typed and the first result is taken */
+	.d-find {
+		display: flex;
+		gap: 1rem;
+		align-items: start;
+	}
+
+	.d-find .keys {
+		display: flex;
+		gap: 0.3rem;
+		padding-top: 0.5rem;
+		animation: tile-press 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.pal {
+		flex: 1;
+		background: #fff;
+		border-radius: 10px 10px 0 0;
+		box-shadow: 0 10px 30px -12px #1a143350;
+		align-self: stretch;
+		animation: tile-pal 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+		overflow: hidden;
+	}
+
+	.pal .q {
+		display: flex;
+		align-items: center;
+		padding: 9px 12px;
+		font: 600 0.85rem ui-monospace, monospace;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.pal .q span {
+		overflow: hidden;
+		white-space: nowrap;
+		width: 0;
+		animation: tile-type 7s steps(5) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.pal .q b {
+		width: 1.5px;
+		height: 1em;
+		background: var(--accent);
+		animation: tile-blink 0.9s steps(2) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.pal ul {
+		margin: 0;
+		padding: 5px;
+		list-style: none;
+		animation: tile-hits 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.pal li {
+		display: flex;
+		justify-content: space-between;
+		padding: 5px 8px;
+		font-size: 0.8rem;
+		border-radius: 6px;
+	}
+
+	.pal em {
+		font-style: normal;
+		color: var(--quiet);
+	}
+
+	.pal .hit {
+		animation: tile-hit 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	/* Several desktops: three arrangements, each in its colour, one after another */
+	.d-desks .win {
+		inset: 0 0 30px;
+		border-radius: 10px;
+		padding: 6px;
+		background: #ffffff66;
+	}
+
+	.lay {
+		position: absolute;
+		inset: 6px;
+		display: grid;
+		gap: 5px;
+		opacity: 0;
+		animation: tile-lay 9s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.lay i {
+		border-radius: 6px;
+	}
+
+	.l1 {
+		grid-template-columns: 1fr 1fr;
+		--c: #5d5494;
+	}
+
+	.l2 {
+		grid-template: 1fr 1fr / 1.4fr 1fr;
+		--c: #0f8a5f;
+		--d: 3s;
+	}
+
+	.l2 i:first-child {
+		grid-row: span 2;
+	}
+
+	.l3 {
+		grid-template-rows: 1.5fr 1fr;
+		--c: #c2410c;
+		--d: 6s;
+	}
+
+	.lay i {
+		background: #fff;
+		border-top: 9px solid var(--c);
+	}
+
+	.deskbar {
+		position: absolute;
+		inset: auto 0 6px;
+		display: flex;
+		gap: 4px;
+		font-weight: 600;
+	}
+
+	.deskbar span {
+		padding: 3px 9px;
+		border-radius: 6px;
+		animation: tile-desk 9s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.deskbar span:nth-child(2) {
+		--d: 3s;
+	}
+
+	.deskbar span:nth-child(3) {
+		--d: 6s;
+	}
+
+	/* Tabs that call you: a number grows on a tab that is not in front */
+	.d-call .pn {
+		position: absolute;
+		inset: 30px 0 0;
+		border-radius: 8px 8px 0 0;
+	}
+
+	.d-call .tb b {
+		position: absolute;
+		top: -7px;
+		right: -7px;
+		width: 17px;
+		height: 17px;
+		overflow: hidden;
+		font-size: 0.68rem;
+		line-height: 17px;
+		text-align: center;
+		color: #fff;
+		background: #e11d48;
+		border-radius: 50%;
+		animation: tile-badge 6s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-call .tb b i {
+		display: block;
+		font-style: normal;
+		animation: tile-count 6s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	/* Tabs you can move: a tab is carried from one page's strip to the other's */
+	.d-move .gap {
+		animation: tile-gap 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-move .slot {
+		animation: tile-slot 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-move .fly {
+		position: absolute;
+		left: 16px;
+		top: 16px;
+		margin-left: 66px;
+		color: #fff;
+		background: var(--pink);
+		box-shadow: 0 6px 14px -4px #1a143370;
+		animation: tile-fly 7s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+		z-index: 4;
+	}
+
+	.d-move .fly .cur {
+		left: 60%;
+		top: 55%;
+	}
+
+	.d-move {
+		container-type: inline-size;
+	}
+
+	/* It remembers: the window is closed on Friday and is the same on Monday */
+	.d-keep .day {
+		position: relative;
+		height: 1.3rem;
+		font: 600 0.78rem Onest, system-ui;
+		color: var(--quiet);
+	}
+
+	.d-keep .day span {
+		position: absolute;
+		opacity: 0;
+		animation: tile-day 8s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-keep .day span + span {
+		--d: 4s;
+		color: var(--accent);
+	}
+
+	.d-keep .win {
+		inset: 1.6rem 0 -1px;
+		flex-wrap: wrap;
+		align-content: start;
+		animation: tile-shut 8s infinite calc(var(--d, 0s) - var(--from, 0s));
+		transform-origin: 50% 100%;
+	}
+
+	.d-keep .pn {
+		flex: 1 1 40%;
+		height: 42%;
+		border-radius: 6px;
+		border-top: 8px solid var(--sky);
+	}
+
+	.d-keep .pn:nth-child(2) {
+		border-color: var(--pink);
+		flex-basis: 25%;
+	}
+
+	.d-keep .pn.wide {
+		flex-basis: 100%;
+		border-color: var(--sun);
+	}
+
+	/* The keyboard does it all: a key, what it does, and it happening */
+	.d-keys {
+		display: grid;
+		grid-template: 2rem 2rem 1fr / 11rem 1fr;
+		gap: 0.3rem 1rem;
+	}
+
+	.combo, .does {
+		position: relative;
+		height: 2rem;
+	}
+
+	.combo span, .does span {
+		position: absolute;
+		white-space: nowrap;
+		opacity: 0;
+		animation: tile-one4 8s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.combo span {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	.does {
+		grid-column: 1;
+		font: 600 0.9rem Onest, system-ui;
+	}
+
+	.combo span:nth-child(2), .does span:nth-child(2) {
+		--d: 2s;
+	}
+
+	.combo span:nth-child(3), .does span:nth-child(3) {
+		--d: 4s;
+	}
+
+	.combo span:nth-child(4), .does span:nth-child(4) {
+		--d: 6s;
+	}
+
+	.d-keys .win {
+		grid-column: 2;
+		grid-row: 1 / -1;
+		position: relative;
+		inset: auto;
+	}
+
+	.d-keys .pn {
+		border-top: 8px solid var(--accent);
+	}
+
+	.d-keys .one {
+		animation: tile-k-one 8s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-keys .two {
+		border-color: var(--pink);
+		animation: tile-k-two 8s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	/* Back and forward: one tab goes back, the other does not move */
+	.d-back {
+		display: flex;
+		gap: 8px;
+	}
+
+	.d-back .pn {
+		border-radius: 10px 10px 0 0;
+		overflow: hidden;
+	}
+
+	.d-back .nav {
+		display: flex;
+		gap: 5px;
+		align-items: center;
+		position: relative;
+	}
+
+	.d-back .nav i {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		font-style: normal;
+		font-size: 0.85rem;
+		background: #1a14330d;
+		border-radius: 5px;
+	}
+
+	.addr {
+		position: relative;
+		flex: 1;
+		height: 20px;
+		padding: 0 7px;
+		font: 0.68rem/20px ui-monospace, monospace;
+		background: #1a14330a;
+		border-radius: 5px;
+		overflow: hidden;
+	}
+
+	.addr em {
+		position: absolute;
+		font-style: normal;
+		white-space: nowrap;
+	}
+
+	.d-back .addr em:first-child {
+		animation: tile-p1 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-back .addr em + em {
+		animation: tile-p2 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-back .still .addr em {
+		animation: none;
+	}
+
+	.pages {
+		position: relative;
+		height: 5rem;
+	}
+
+	.pages div {
+		position: absolute;
+		inset: 0;
+	}
+
+	.pages div:first-child {
+		animation: tile-p1 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.pages div + div {
+		animation: tile-p2 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-back .bk {
+		animation: tile-bk 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-back .cur {
+		left: 60%;
+		top: 40px;
+		animation: tile-bkcur 7s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-back small {
+		position: absolute;
+		left: 10px;
+		bottom: 8px;
+		font: 600 0.7rem Onest, system-ui;
+		color: var(--quiet);
+	}
+
+	/* Work is not lost: closing a tab with something typed asks first */
+	.d-safe .tb b {
+		margin-left: 6px;
+		font-weight: 400;
+	}
+
+	.d-safe .pn {
+		position: absolute;
+		inset: 30px 0 0;
+	}
+
+	.d-safe .typed {
+		background: color-mix(in srgb, var(--accent) 45%, #fff);
+		width: 80%;
+	}
+
+	.d-safe .typed.s {
+		width: 50%;
+	}
+
+	.d-safe .cur {
+		left: 70%;
+		top: 70%;
+		animation: tile-safecur 7s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.ask {
+		position: absolute;
+		inset: 44px 8% auto;
+		padding: 10px;
+		font: 600 0.8rem Onest, system-ui;
+		text-align: center;
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 12px 30px -8px #1a143366;
+		animation: tile-ask 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.ask span {
+		display: flex;
+		gap: 6px;
+		justify-content: center;
+		margin-top: 8px;
+	}
+
+	.ask i {
+		padding: 3px 10px;
+		font-style: normal;
+		font-weight: 500;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+	}
+
+	.ask i:first-child {
+		color: #fff;
+		background: var(--accent);
+		border-color: transparent;
+	}
+
+	/* On a phone too: one page, and the menu comes from behind its button */
+	.d-phone .phone {
+		position: absolute;
+		top: 0.5rem;
+		bottom: 1.5rem;
+		left: 50%;
+		aspect-ratio: 9 / 17;
+		padding: 10px;
+		translate: -50%;
+		overflow: hidden;
+		background: #fff;
+		border: 5px solid #1a1433;
+		border-radius: 26px;
+	}
+
+	.bar2 {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		font: 600 0.85rem Onest, system-ui;
+	}
+
+	.bar2 i {
+		width: 22px;
+		height: 22px;
+		border-radius: 6px;
+		background: linear-gradient(#1a1433 0 0) 50% 35% / 12px 2px no-repeat, linear-gradient(#1a1433 0 0) 50% 50% / 12px 2px no-repeat, linear-gradient(#1a1433 0 0) 50% 65% / 12px 2px no-repeat, #1a143312;
+		animation: tile-burger 6s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.drawer {
+		position: absolute;
+		inset: 0 30% 0 0;
+		display: grid;
+		gap: 4px;
+		align-content: start;
+		padding: 44px 10px 10px;
+		background: #1a1433;
+		color: #fff;
+		translate: -101% 0;
+		animation: tile-drawer 6s ease-in-out infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.drawer b {
+		padding: 6px 8px;
+		font: 500 0.8rem Onest, system-ui;
+		border-radius: 6px;
+	}
+
+	.drawer b:nth-child(2) {
+		background: #ffffff26;
+	}
+
+	/* No dependencies: it is installed, and one package is all that arrives */
+	.d-alone {
+		margin-top: 0;
+		container-type: inline-size;
+	}
+
+	.term {
+		display: grid;
+		gap: 0.35rem;
+		padding: 0.75rem 0.8rem;
+		overflow: hidden;
+		font: clamp(0.6rem, 5.2cqw, 0.76rem)/1.3 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+		color: #fff;
+		background: #1a143366;
+		border-radius: 10px;
+	}
+
+	.term .cmd {
+		width: 23ch;
+		overflow: hidden;
+		white-space: nowrap;
+		animation: tile-term-cmd 7s steps(21, end) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.term .cmd::before {
+		color: #ffffff99;
+		content: "$ ";
+	}
+
+	.term .out {
+		color: var(--sun);
+		animation: tile-term-out 7s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	/* It looks like your application: a variable changes and the shell with it */
+	.d-look .win {
+		inset: 0 0 2.1rem;
+		border-radius: 10px;
+		padding: 6px;
+		animation: tile-lk-bg 10s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-look .side {
+		display: grid;
+		gap: 5px;
+		align-content: start;
+		width: 20%;
+		padding: 6px 0;
+	}
+
+	.d-look .side i {
+		height: 9px;
+		background: #1a143320;
+		border-radius: var(--r, 5px);
+		animation: tile-lk-r 10s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-look .side .on, .d-look .tb.on, .d-look .go {
+		animation: tile-lk 10s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-look .pn {
+		border-radius: 8px;
+		animation: tile-lk-pn 10s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-look .tb {
+		animation: tile-lk-r 10s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-look .go {
+		position: absolute;
+		right: 10px;
+		bottom: 10px;
+		padding: 4px 14px;
+		font-weight: 600;
+		color: #fff;
+		border-radius: 6px;
+		background: #5d5494;
+	}
+
+	.d-look code {
+		position: absolute;
+		inset: auto 0 0.5rem;
+		height: 1.2rem;
+		font: 600 0.78rem ui-monospace, monospace;
+		color: var(--accent);
+	}
+
+	.d-look code span {
+		position: absolute;
+		opacity: 0;
+		animation: tile-one4q 10s steps(1) infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-look code span:nth-child(2) {
+		--d: 2.5s;
+	}
+
+	.d-look code span:nth-child(3) {
+		--d: 5s;
+	}
+
+	.d-look code span:nth-child(4) {
+		--d: 7.5s;
+	}
+
+	/* In your language: the same menu, in four languages */
+	.d-lang .menu {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 6.6rem;
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 12px 30px -10px #1a143350;
+	}
+
+	.d-lang .menu span {
+		position: absolute;
+		inset: 6px;
+		display: grid;
+		gap: 2px;
+		align-content: start;
+		opacity: 0;
+		animation: tile-one4 8s infinite calc(var(--d, 0s) - var(--from, 0s));
+	}
+
+	.d-lang .menu span:nth-child(2) {
+		--d: 2s;
+	}
+
+	.d-lang .menu span:nth-child(3) {
+		--d: 4s;
+	}
+
+	.d-lang .menu span:nth-child(4) {
+		--d: 6s;
+	}
+
+	.d-lang i {
+		padding: 5px 8px;
+		font: 500 0.8rem system-ui;
+		font-style: normal;
+		border-radius: 6px;
+	}
+
+	.d-lang i:first-child {
+		background: color-mix(in srgb, var(--accent) 14%, #fff);
+	}
 }
 
-.features {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
-	gap: 1.25rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
+@media (width < 75rem) {
+	.bento {
+		grid-template-columns: repeat(2, 1fr);
+	}
 }
 
-.features li {
-	padding: 0.6rem 0.6rem 0.4rem;
-	background: var(--raised);
-	border-radius: 14px;
+@media (width < 36rem) {
+	.bento {
+		grid-template-columns: 1fr;
+
+		.w2 {
+			grid-column: auto;
+		}
+	}
 }
 
-.features h3,
-.features p {
-	padding-inline: 0.75rem;
+@keyframes tile-split-a {
+	0%, 6% {
+		flex-basis: 50%;
+	}
+
+	22%, 78% {
+		flex-basis: 64%;
+	}
+
+	94%, 100% {
+		flex-basis: 50%;
+	}
 }
 
-.features h3 {
-	margin-top: 1rem;
+@keyframes tile-split-b {
+	0%, 38% {
+		flex-basis: 46%;
+	}
+
+	54%, 58% {
+		flex-basis: 68%;
+	}
+
+	70%, 100% {
+		flex-basis: 46%;
+	}
 }
 
-/* The small drawings of the features: a shell in a few shapes, in the page's own colours */
-.mock {
-	display: block;
-	width: 100%;
-	height: auto;
+@keyframes tile-split-line {
+	0%, 26% {
+		opacity: 1;
+	}
+
+	31%, 73% {
+		opacity: 0;
+	}
+
+	78%, 100% {
+		opacity: 1;
+	}
 }
 
-.mock text {
-	font: 600 6.5px system-ui, sans-serif;
+@keyframes tile-split-across {
+	0%, 33% {
+		opacity: 0;
+	}
+
+	38%, 70% {
+		opacity: 1;
+	}
+
+	75%, 100% {
+		opacity: 0;
+	}
 }
 
-.mb { fill: var(--raised); }
-.mb2 { fill: color-mix(in srgb, var(--line) 55%, var(--surface)); }
-.mp { fill: var(--surface); stroke: var(--line); stroke-width: 0.8; }
-.mpop { fill: var(--surface); stroke: var(--line); stroke-width: 0.8; filter: drop-shadow(0 3px 5px light-dark(#1a143326, #0009)); }
-.ml { fill: var(--line); }
-.mfaint { fill: color-mix(in srgb, var(--line) 50%, transparent); }
-.ma { fill: var(--accent); }
-.mt { fill: var(--ink); }
-.mq { fill: var(--quiet); }
-.mtw { fill: #fff; }
-.mw { fill: #fff; }
-.mock .mk { fill: var(--ink); font-size: 8px; }
-.mkey { fill: var(--surface); stroke: var(--line); stroke-width: 0.8; }
-.mkeyb { fill: var(--line); }
-.mdrop { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 2.5; }
-.mcur { fill: var(--ink); stroke: var(--surface); stroke-width: 0.8; }
-.marrow { fill: none; stroke: var(--quiet); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.mphone { fill: var(--ink); }
-.mlight { fill: #fff; stroke: var(--line); stroke-width: 0.8; }
-.mdark { fill: #1e1c28; stroke: var(--line); stroke-width: 0.8; }
-.mlightl { fill: #e1deeb; }
-.mdarkl { fill: #3b3850; }
-.c-sky { fill: var(--sky); }
-.c-pink { fill: var(--pink); }
-.c-sun { fill: var(--sun); }
-.c-violet { fill: var(--violet); }
+@keyframes tile-split-cur {
+	0%, 6% {
+		left: calc(6px + (100% - 12px) * 0.5);
+		top: 30%;
+	}
 
-.features p,
-.three p {
-	font-size: 0.975rem;
+	22%, 26% {
+		left: calc(6px + (100% - 12px) * 0.64);
+		top: 30%;
+	}
+
+	38% {
+		left: 82%;
+		top: calc(6px + (100% - 6px) * 0.46);
+	}
+
+	54%, 58% {
+		left: 82%;
+		top: calc(6px + (100% - 6px) * 0.68);
+	}
+
+	70% {
+		left: 82%;
+		top: calc(6px + (100% - 6px) * 0.46);
+	}
+
+	78% {
+		left: calc(6px + (100% - 12px) * 0.64);
+		top: 30%;
+	}
+
+	94%, 100% {
+		left: calc(6px + (100% - 12px) * 0.5);
+		top: 30%;
+	}
 }
 
-/* How it works: the drawing of the two answers, and what is written for them */
-.drawing {
-	display: block;
-	width: 100%;
-	max-width: 760px;
-	height: auto;
-	margin: 0 0 1.5rem;
+@keyframes tile-term-cmd {
+	0%, 8% {
+		width: 2ch;
+	}
+
+	36%, 100% {
+		width: 23ch;
+	}
 }
 
-.write {
-	margin-top: 2.5rem;
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-	gap: 1.5rem 2rem;
-	margin-bottom: 2rem;
+@keyframes tile-term-out {
+	0%, 44% {
+		opacity: 0;
+	}
+
+	50%, 100% {
+		opacity: 1;
+	}
 }
 
-.write > div {
-	min-width: 0;
+@keyframes tile-press {
+	0%, 4% {
+		translate: 0 0;
+	}
+
+	6% {
+		translate: 0 3px;
+	}
+
+	9%, 100% {
+		translate: 0 0;
+	}
 }
 
-.write h3 {
-	margin: 0 0 0.3rem;
-	font-size: 1.075rem;
+@keyframes tile-pal {
+	0%, 7% {
+		opacity: 0;
+		translate: 0 8px;
+	}
+
+	11%, 92% {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	97%, 100% {
+		opacity: 0;
+	}
 }
 
-.write p {
-	font-size: 0.975rem;
-	color: var(--quiet);
+@keyframes tile-type {
+	0%, 16% {
+		width: 0;
+	}
+
+	40%, 100% {
+		width: 5ch;
+	}
 }
 
-.chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.6rem;
-	margin: 1.5rem 0;
-	padding: 0;
-	list-style: none;
+@keyframes tile-blink {
+	50% {
+		opacity: 0;
+	}
 }
 
-.chips a {
-	display: block;
-	padding: 0.5rem 1rem;
-	font-weight: 600;
-	font-size: 0.975rem;
-	color: var(--ink);
-	text-decoration: none;
-	border: 1px solid var(--line);
-	border-radius: 8px;
+@keyframes tile-hits {
+	0%, 22% {
+		opacity: 0;
+	}
+
+	30%, 100% {
+		opacity: 1;
+	}
 }
 
-.chips a:hover {
-	border-color: var(--accent);
+@keyframes tile-hit {
+	0%, 44% {
+		background: #fff;
+		color: #1a1433;
+	}
+
+	48%, 70% {
+		background: color-mix(in srgb, var(--accent) 14%, #fff);
+		color: #1a1433;
+	}
+
+	74%, 100% {
+		background: var(--accent);
+		color: #fff;
+	}
+}
+
+@keyframes tile-lay {
+	0% {
+		opacity: 0;
+		translate: 10px 0;
+	}
+
+	4%, 33% {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	37%, 100% {
+		opacity: 0;
+		translate: -10px 0;
+	}
+}
+
+@keyframes tile-desk {
+	0%, 33% {
+		background: #1a1433;
+		color: #fff;
+	}
+
+	37%, 100% {
+		background: #ffffff59;
+		color: inherit;
+	}
+}
+
+@keyframes tile-badge {
+	0%, 14% {
+		scale: 0;
+	}
+
+	18% {
+		scale: 1.3;
+	}
+
+	22%, 44% {
+		scale: 1;
+	}
+
+	47% {
+		scale: 1.3;
+	}
+
+	50%, 72% {
+		scale: 1;
+	}
+
+	75% {
+		scale: 1.3;
+	}
+
+	78%, 94% {
+		scale: 1;
+	}
+
+	100% {
+		scale: 0;
+	}
+}
+
+@keyframes tile-count {
+	0% {
+		translate: 0 0;
+	}
+
+	46% {
+		translate: 0 -17px;
+	}
+
+	74% {
+		translate: 0 -34px;
+	}
+}
+
+@keyframes tile-fly {
+	0%, 10% {
+		opacity: 0;
+		translate: 0 0;
+	}
+
+	14% {
+		opacity: 1;
+		translate: 0 0;
+		rotate: 0deg;
+	}
+
+	30% {
+		translate: 30% 34px;
+		rotate: -4deg;
+	}
+
+	58% {
+		translate: calc(50cqw - 16px) 34px;
+		rotate: -4deg;
+	}
+
+	70%, 76% {
+		opacity: 1;
+		translate: calc(50cqw - 14px) 0;
+		rotate: 0deg;
+	}
+
+	80%, 100% {
+		opacity: 0;
+		translate: calc(50cqw - 14px) 0;
+	}
+}
+
+@keyframes tile-gap {
+	0%, 12% {
+		opacity: 1;
+	}
+
+	16%, 100% {
+		opacity: 0;
+	}
+}
+
+@keyframes tile-slot {
+	0%, 74% {
+		opacity: 0;
+	}
+
+	78%, 96% {
+		opacity: 1;
+		background: var(--pink);
+		color: #fff;
+	}
+
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes tile-day {
+	0% {
+		opacity: 0;
+	}
+
+	5%, 45% {
+		opacity: 1;
+	}
+
+	50%, 100% {
+		opacity: 0;
+	}
+}
+
+@keyframes tile-shut {
+	0%, 30% {
+		opacity: 1;
+		scale: 1;
+	}
+
+	40%, 48% {
+		opacity: 0;
+		scale: 0.9;
+	}
+
+	56%, 100% {
+		opacity: 1;
+		scale: 1;
+	}
+}
+
+@keyframes tile-one4 {
+	0% {
+		opacity: 0;
+		translate: 0 4px;
+	}
+
+	3%, 22% {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	25%, 100% {
+		opacity: 0;
+	}
+}
+
+@keyframes tile-k-two {
+	0%, 4% {
+		flex: 0 0 0;
+		padding: 0;
+		opacity: 0;
+		margin-left: -6px;
+	}
+
+	12%, 30% {
+		flex: 1 1 0;
+		padding: 10px;
+		opacity: 1;
+		margin-left: 0;
+		order: 0;
+	}
+
+	36%, 54% {
+		order: -1;
+		flex: 1 1 0;
+		opacity: 1;
+		padding: 10px;
+		margin-left: 0;
+	}
+
+	60%, 78% {
+		order: -1;
+		flex: 0 0 0;
+		padding: 0;
+		opacity: 0;
+		margin-left: -6px;
+	}
+
+	86%, 96% {
+		order: -1;
+		flex: 1 1 0;
+		padding: 10px;
+		opacity: 1;
+		margin-left: 0;
+	}
+
+	100% {
+		order: 0;
+		flex: 0 0 0;
+		padding: 0;
+		opacity: 0;
+		margin-left: -6px;
+	}
+}
+
+@keyframes tile-k-one {
+	0%, 100% {
+		opacity: 1;
+	}
+}
+
+@keyframes tile-p1 {
+	0%, 18% {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	22%, 62% {
+		opacity: 0;
+		translate: -12px 0;
+	}
+
+	66%, 100% {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+@keyframes tile-p2 {
+	0%, 18% {
+		opacity: 0;
+		translate: 12px 0;
+	}
+
+	22%, 62% {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	66%, 100% {
+		opacity: 0;
+		translate: 12px 0;
+	}
+}
+
+@keyframes tile-bk {
+	0%, 58% {
+		background: #1a14330d;
+		color: inherit;
+	}
+
+	61%, 66% {
+		background: var(--accent);
+		color: #fff;
+	}
+
+	70%, 100% {
+		background: #1a14330d;
+	}
+}
+
+@keyframes tile-bkcur {
+	0%, 6% {
+		left: 60%;
+		top: 46px;
+	}
+
+	14%, 20% {
+		left: 45%;
+		top: 44px;
+	}
+
+	50%, 68% {
+		left: 6px;
+		top: 10px;
+	}
+
+	90%, 100% {
+		left: 60%;
+		top: 46px;
+	}
+}
+
+@keyframes tile-safecur {
+	0%, 10% {
+		left: 70%;
+		top: 70%;
+	}
+
+	34%, 100% {
+		left: 84px;
+		top: 8px;
+	}
+}
+
+@keyframes tile-ask {
+	0%, 38% {
+		opacity: 0;
+		scale: 0.9;
+	}
+
+	43%, 92% {
+		opacity: 1;
+		scale: 1;
+	}
+
+	97%, 100% {
+		opacity: 0;
+	}
+}
+
+@keyframes tile-burger {
+	0%, 14% {
+		background-color: #1a143312;
+	}
+
+	18%, 24% {
+		background-color: var(--sun);
+	}
+
+	30%, 100% {
+		background-color: #1a143312;
+	}
+}
+
+@keyframes tile-drawer {
+	0%, 20% {
+		translate: -101% 0;
+	}
+
+	30%, 70% {
+		translate: 0 0;
+	}
+
+	80%, 100% {
+		translate: -101% 0;
+	}
+}
+
+@keyframes tile-lk {
+	0% {
+		background: #5d5494;
+		border-radius: 6px;
+	}
+
+	25% {
+		background: #e2552c;
+		border-radius: 6px;
+	}
+
+	50% {
+		background: #e2552c;
+		border-radius: 0;
+	}
+
+	75% {
+		background: #f59e7b;
+		border-radius: 0;
+		color: #1a1433;
+	}
+}
+
+@keyframes tile-lk-r {
+	0%, 25% {
+		border-radius: 6px;
+	}
+
+	50%, 75% {
+		border-radius: 0;
+	}
+}
+
+@keyframes tile-lk-pn {
+	0%, 25% {
+		background: #fff;
+		border-radius: 8px;
+	}
+
+	50% {
+		background: #fff;
+		border-radius: 0;
+	}
+
+	75% {
+		background: #22202c;
+		border-radius: 0;
+		color: #fff;
+	}
+}
+
+@keyframes tile-lk-bg {
+	0%, 50% {
+		background: #1a143314;
+	}
+
+	75% {
+		background: #100e17;
+	}
+}
+
+@keyframes tile-one4q {
+	0% {
+		opacity: 1;
+	}
+
+	25%, 100% {
+		opacity: 0;
+	}
+}
+
+/* For whoever asked for less motion each scene is one still picture of what it explains */
+@media (prefers-reduced-motion: reduce) {
+	.bento .demo * {
+		animation-play-state: paused !important;
+	}
 }
 
 /* The foot of the page */
@@ -623,17 +2090,3 @@ section li p,
 	font-size: clamp(1.9rem, 1.4rem + 2.4vw, 2.75rem);
 }
 
-
-pre {
-	margin: 0;
-	padding: 1.1rem 1.25rem;
-	overflow-x: auto;
-	tab-size: 4;
-	background: var(--raised);
-	border: 1px solid var(--line);
-	border-radius: 12px;
-}
-
-pre code {
-	font: 0.85rem/1.65 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-}
