@@ -90,18 +90,16 @@
 <section aria-labelledby="how">
 	<h2 id="how">How it works</h2>
 	<p class="wide">Tabbydock adds one page to your application, called <strong>the shell</strong>. It is the frame around everything, with the menu and the tabs. Each tab then loads one of your pages, the way a tab of the browser would.</p>
-	<img class="drawing" src="docs/pages/images/how-it-works.svg" width="760" height="304" alt="First someone opens an address, and your back end sends the shell, which has a menu and a tab. Then the shell asks for the same address for its tab, and your back end sends the page as it does today.">
-	<p class="wide">The browser says which of the two it wants with every request, so your back end always knows.</p>
+	<img class="drawing" src="docs/pages/images/how-it-works.svg" width="760" height="304" alt="First someone opens an address, and your back end sends the shell, with its menu and an empty tab. Then the shell asks for the same address for its tab, and your back end sends the page as it does today.">
 
-	<h3 class="part">What you write</h3>
 	<div class="write">
 		<div>
-			<h4>The shell</h4>
+			<h3>The shell</h3>
 			<p>One HTML page that loads Tabbydock and says what the shell has, such as its menu.</p>
 			<pre><code>{{codeShell}}</code></pre>
 		</div>
 		<div>
-			<h4>One rule in your back end</h4>
+			<h3>One rule in your back end</h3>
 			<p>It goes in one place, before your pages are answered. There are <a href="#where">files to copy</a> for eight frameworks.</p>
 			<pre><code>{{codeRule}}</code></pre>
 		</div>
@@ -111,7 +109,7 @@
 
 <section aria-labelledby="where">
 	<h2 id="where">For the back end you already have</h2>
-	<p class="wide">It works with any back end that renders pages. The documentation has the steps, and files to copy for these, each tested in a real application:</p>
+	<p class="wide">It works with any back end that renders pages. There are ready-made examples for the most common ones:</p>
 	<ul class="chips">
 		{{frameworks}}
 	</ul>
@@ -129,18 +127,15 @@
 	<div class="foot-in">
 		<div class="foot-about">
 			<a class="mark" href="./"><img src="assets/logo.svg" alt="" width="30" height="28">Tabbydock</a>
-			<p>A desktop-like shell for web applications: tabs that dock.</p>
-			<p><a class="by" href="https://tin.cat" target="_blank" rel="noopener">By <svg class="tincat" viewBox="0 0 21 16" aria-hidden="true"><path d="M5 0h1v1H5zM16 0h1v1H16zM5 1h2v1H5zM15 1h2v1H15zM5 2h1v1H5zM7 2h1v1H7zM14 2h1v1H14zM16 2h1v1H16zM5 3h1v1H5zM8 3h6v1H8zM16 3h1v1H16zM5 4h1v1H5zM16 4h1v1H16zM5 5h1v1H5zM16 5h1v1H16zM5 6h1v1H5zM8 6h1v1H8zM13 6h1v1H13zM16 6h1v1H16zM19 6h1v1H19zM5 7h1v1H5zM7 7h1v1H7zM9 7h1v1H9zM12 7h1v1H12zM14 7h1v1H14zM16 7h1v1H16zM19 7h1v1H19zM1 8h2v1H1zM5 8h1v1H5zM16 8h1v1H16zM18 8h1v1H18zM0 9h1v1H0zM3 9h1v1H3zM5 9h1v1H5zM16 9h1v1H16zM18 9h1v1H18zM0 10h1v1H0zM3 10h1v1H3zM5 10h1v1H5zM10 10h2v1H10zM16 10h1v1H16zM18 10h1v1H18zM1 11h5v1H1zM16 11h1v1H16zM19 11h1v1H19zM0 12h1v1H0zM3 12h1v1H3zM5 12h1v1H5zM16 12h1v1H16zM19 12h1v1H19zM0 13h1v1H0zM3 13h1v1H3zM5 13h1v1H5zM16 13h1v1H16zM20 13h1v1H20zM1 14h2v1H1zM5 14h1v1H5zM16 14h1v1H16zM20 14h1v1H20zM6 15h14v1H6z"/></svg> tin.cat</a></p>
+			<p>A desktop-like shell for web applications: tabs that dock. <a class="by" href="https://tin.cat" target="_blank" rel="noopener">By <svg class="tincat" viewBox="0 0 21 16" aria-hidden="true"><path d="M5 0h1v1H5zM16 0h1v1H16zM5 1h2v1H5zM15 1h2v1H15zM5 2h1v1H5zM7 2h1v1H7zM14 2h1v1H14zM16 2h1v1H16zM5 3h1v1H5zM8 3h6v1H8zM16 3h1v1H16zM5 4h1v1H5zM16 4h1v1H16zM5 5h1v1H5zM16 5h1v1H16zM5 6h1v1H5zM8 6h1v1H8zM13 6h1v1H13zM16 6h1v1H16zM19 6h1v1H19zM5 7h1v1H5zM7 7h1v1H7zM9 7h1v1H9zM12 7h1v1H12zM14 7h1v1H14zM16 7h1v1H16zM19 7h1v1H19zM1 8h2v1H1zM5 8h1v1H5zM16 8h1v1H16zM18 8h1v1H18zM0 9h1v1H0zM3 9h1v1H3zM5 9h1v1H5zM16 9h1v1H16zM18 9h1v1H18zM0 10h1v1H0zM3 10h1v1H3zM5 10h1v1H5zM10 10h2v1H10zM16 10h1v1H16zM18 10h1v1H18zM1 11h5v1H1zM16 11h1v1H16zM19 11h1v1H19zM0 12h1v1H0zM3 12h1v1H3zM5 12h1v1H5zM16 12h1v1H16zM19 12h1v1H19zM0 13h1v1H0zM3 13h1v1H3zM5 13h1v1H5zM16 13h1v1H16zM20 13h1v1H20zM1 14h2v1H1zM5 14h1v1H5zM16 14h1v1H16zM20 14h1v1H20zM6 15h14v1H6z"/></svg> tin.cat</a></p>
 		</div>
-		<nav aria-labelledby="foot-learn">
-			<h2 id="foot-learn">Learn</h2>
+		<nav aria-label="Learn">
 			<a href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Getting started</a>
 			<a href="docs/#{{base}}docs/pages/server.html">The server's part</a>
 			<a href="docs/#{{base}}docs/pages/options.html">Options and functions</a>
 			<a href="docs/#{{base}}docs/pages/theming.html">Theming</a>
 		</nav>
-		<nav aria-labelledby="foot-project">
-			<h2 id="foot-project">Project</h2>
+		<nav aria-label="The project">
 			<a href="demo/">Demo</a>
 			<a href="{{repository}}">GitHub</a>
 			<a href="docs/#{{base}}docs/pages/changelog.html">Changelog</a>

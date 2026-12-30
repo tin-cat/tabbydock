@@ -11,10 +11,14 @@ Then open <http://localhost:4340>. `npm run site:build` only builds it, in `dist
 
 | Address | What it is | Made from |
 |---|---|---|
-| `/` | The home page: an ordinary page, the one search engines are told of | `home.html`, `home.css` |
+| `/` | The home page: an ordinary page, the one search engines are told of | `home.html`, `home.css`, `home.js` |
 | `/docs/` | The documentation, read in a Tabbydock shell | `docs/shell.*`, and the pages below |
 | `/docs/pages/` | The pages of the documentation. Each can be read by itself, and offers the shell | The Markdown files of [`docs/`](../docs/README.md), the examples' and the changelog, through `docs/page.*` |
 | `/demo/` | The [showcase](../examples/showcase/server.mjs), to try | `examples/showcase`, and `demo/` here |
+
+Every page loads `theme.js`: the site is shown in light or dark as the system says until the person chooses with the switch (in the home page's header and in the documentation's menu), and the choice is kept in the browser's storage. The demo has its own looks, chosen inside it.
+
+The film at the top of the home page (`film-light.webm`, `film-dark.webm` and the picture each starts with) is recorded from the real demo by `npm run site:video`, and is kept in the repository: record it again when the demo's looks change.
 
 [`scripts/site.mjs`](../scripts/site.mjs) builds it and has the list of the documentation's pages: a new Markdown file
 is added there. A link between Markdown files leads to the page of the file it names; a link to any other file of the
