@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 26 200 188" role="img" aria-labelledby="tabbydock-title">
+  <title id="tabbydock-title">Tabbydock</title>
+  <defs><clipPath id="tabbydock-head"><path d="M30 36 L88 76 L152 76 L210 36 L210 166 Q210 204 172 204 L68 204 Q30 204 30 166 Z"/></clipPath></defs>
+  <g clip-path="url(#tabbydock-head)">
+    <path d="M88 0 V240 M88 140 H240 M152 0 V140" fill="none" stroke="#1a1433" stroke-width="10"/>
+  </g>
+  <path d="M30 36 L88 76 L152 76 L210 36 L210 166 Q210 204 172 204 L68 204 Q30 204 30 166 Z" fill="none" stroke="#1a1433" stroke-width="10" stroke-linejoin="round"/>
+</svg>

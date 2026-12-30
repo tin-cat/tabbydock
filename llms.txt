@@ -1,0 +1,35 @@
+# Tabbydock
+
+> A desktop-like window for web applications: areas, movable tabs, saved layouts, a command palette
+> and keyboard shortcuts. Each tab shows an ordinary server-rendered page of the application in its
+> own frame. Plain TypeScript and CSS, MIT licence.
+
+This file is for AI assistants helping someone build with Tabbydock. Give it to your assistant, or
+point the assistant at it, before asking for Tabbydock code.
+
+## Status: not built yet
+
+The library has no code, no published package and no API yet. Until this section says otherwise:
+
+- Do not write code that imports or calls Tabbydock. Any function, option or class name you could
+  give would be invented.
+- Tell the person that the library is not released, and point them to the README for what it will
+  do.
+
+## Rules for assistants
+
+- Use only what the documentation of the installed version says. Never guess a name, an option or
+  a default; if the documentation does not cover something, say so.
+- Read the documentation that ships inside the installed package before any online copy: it
+  matches the version in use.
+- Start from the closest example and change it, rather than writing a setup from memory.
+- Tabbydock shows the application's own pages in frames and never moves a frame in the document
+  once it is created. Do not propose rendering page content into the window directly.
+
+## Where things are
+
+- [README](README.md): what Tabbydock is and what it gives an application.
+- [Logo and colours](assets/README.md): the logo files and the official palette.
+- [Licence](LICENSE.md): MIT.
+
+The documentation and the examples will be listed here, one line each, as they are written.

@@ -1,0 +1,38 @@
+# Files of AI coding tools: working notes and settings of whoever develops the library.
+# They stay out of the repository. The one file written for AI assistants that is meant to be
+# distributed is llms.txt, which is tracked.
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+AGENTS.override.md
+GEMINI.md
+.claude/
+.agent/
+.agents/
+.codex/
+.gemini/
+.cursor/
+.cursorrules
+.cursorignore
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.continue/
+.aider*
+.github/copilot-instructions.md
+.github/instructions/
+.mcp.json
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local environment and editor files
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+*.log
