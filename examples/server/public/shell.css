@@ -1,0 +1,9 @@
+body {
+	margin: 0;
+}
+
+.tabbydock {
+	--tabbydock-accent: light-dark(#8a2f3c, #f0a3ae);
+	--tabbydock-accent-text: light-dark(#fff, #1d1013);
+	--tabbydock-page: var(--tabbydock-surface);
+}

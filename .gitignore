@@ -27,6 +27,7 @@ GEMINI.md
 # Dependencies and build output
 node_modules/
 dist/
+dist-site/
 coverage/
 
 # Local environment and editor files

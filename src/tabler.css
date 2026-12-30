@@ -1,0 +1,32 @@
+/*
+ * A skin for applications made with Tabler (https://tabler.io): the shell takes its colours, letters and corners from
+ * Tabler's own variables, so a theme or a brand colour set in Tabler is the shell's too. Load it after tabbydock.css,
+ * with Tabler's own styles in the page of the shell. Written for Tabler 1.8.
+ */
+.tabbydock {
+	--tabbydock-font: var(--tblr-body-font-family, system-ui, sans-serif);
+	--tabbydock-text: var(--tblr-body-color, light-dark(#262626, #e5e5e5));
+	--tabbydock-text-quiet: var(--tblr-secondary, light-dark(#6b7280, #a3a3a3));
+	--tabbydock-surface: var(--tblr-bg-surface, light-dark(#fff, #262626));
+	--tabbydock-surface-quiet: var(--tblr-body-bg, light-dark(#fafafa, #171717));
+	--tabbydock-line: var(--tblr-border-color, light-dark(#e5e5e5, #404040));
+	--tabbydock-accent: var(--tblr-primary, #066fd1);
+	--tabbydock-accent-text: var(--tblr-primary-fg, #fff);
+	--tabbydock-attention: var(--tblr-red, #d63939);
+	--tabbydock-attention-text: var(--tblr-red-fg, #fff);
+	--tabbydock-shadow: var(--tblr-shadow-dropdown, 0 1rem 2rem rgb(0 0 0 / 0.18));
+	--tabbydock-page: var(--tabbydock-surface-quiet);
+	--tabbydock-rail-surface: var(--tabbydock-surface);
+	--tabbydock-strip-surface: var(--tabbydock-surface);
+	--tabbydock-control-radius: var(--tblr-border-radius, 6px);
+	--tabbydock-dialog-radius: calc(var(--tabbydock-control-radius) + 2px);
+}
+
+/* Tabler says light or dark with an attribute on the document */
+:is([data-bs-theme="light"], [data-theme="light"]) .tabbydock {
+	color-scheme: light;
+}
+
+:is([data-bs-theme="dark"], [data-theme="dark"]) .tabbydock {
+	color-scheme: dark;
+}

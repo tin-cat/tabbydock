@@ -1,0 +1,78 @@
+{
+	"name": "tabbydock",
+	"version": "0.1.0",
+	"description": "A desktop-like shell for web applications: tabs that dock.",
+	"license": "MIT",
+	"homepage": "https://github.com/tin-cat/tabbydock#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/tin-cat/tabbydock.git"
+	},
+	"keywords": [
+		"tabs",
+		"docking",
+		"layout",
+		"iframe",
+		"command-palette",
+		"split-view",
+		"admin",
+		"server-rendered"
+	],
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"default": "./dist/tabbydock.js"
+		},
+		"./page": {
+			"types": "./dist/types/page.d.ts",
+			"default": "./dist/tabbydock.page.js"
+		},
+		"./tabbydock.css": "./dist/tabbydock.css",
+		"./tabler.css": "./dist/tabbydock.tabler.css",
+		"./dist/*": "./dist/*",
+		"./package.json": "./package.json"
+	},
+	"sideEffects": [
+		"./dist/tabbydock.page.js",
+		"./dist/*.global.js",
+		"*.css"
+	],
+	"files": [
+		"dist",
+		"docs",
+		"examples",
+		"llms.txt",
+		"CHANGELOG.md",
+		"assets/logo.svg"
+	],
+	"devDependencies": {
+		"@playwright/test": "1.66.1",
+		"@tabler/core": "1.8.8",
+		"@types/node": "24.19.5",
+		"esbuild": "0.28.2",
+		"marked": "18.4.5",
+		"shiki": "4.8.3",
+		"typescript": "7.1.2"
+	},
+	"scripts": {
+		"prepack": "npm run build",
+		"build": "node scripts/build.mjs",
+		"check": "tsc",
+		"test": "npm run check && npm run test:unit && npm run test:browser",
+		"test:unit": "node --test \"tests/unit/*.test.ts\"",
+		"test:browser": "npm run build && playwright test",
+		"test:frameworks": "npm run build && node tests/frameworks/run.mjs",
+		"site": "npm run site:build && node scripts/serve-site.mjs",
+		"site:build": "npm run build && node scripts/site.mjs",
+		"site:video": "npm run build && node scripts/site-video.mjs",
+		"examples": "npm run build && node scripts/examples.mjs",
+		"example": "npm run build && node examples/showcase/server.mjs",
+		"example:smallest": "npm run build && node examples/smallest/server.mjs",
+		"example:layouts": "npm run build && node examples/layouts/server.mjs",
+		"example:palette": "npm run build && node examples/palette/server.mjs",
+		"example:page": "npm run build && node examples/page/server.mjs",
+		"example:server": "npm run build && node examples/server/server.mjs",
+		"example:tabler": "npm run build && node examples/tabler/server.mjs"
+	}
+}

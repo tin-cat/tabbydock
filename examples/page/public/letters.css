@@ -1,0 +1,30 @@
+:root {
+	--surface: light-dark(#f7f3ea, #1c1a17);
+	--ink: light-dark(#26231d, #ece6da);
+	--quiet: light-dark(#6d6656, #aaa08d);
+	--line: light-dark(#dcd4c3, #3b372f);
+	--accent: light-dark(#23508a, #9dc0f0);
+	--accent-ink: light-dark(#fff, #10161f);
+}
+
+h1 { font-family: var(--serif); font-weight: 600; }
+.letters { margin: 2rem 0; padding: 0; list-style: none; }
+.letters a { display: grid; gap: 0.2rem; padding: 1.1rem 0; text-decoration: none; border-top: 1px solid var(--line); }
+.letters strong { font: 600 1.375rem/1.2 var(--serif); }
+.letters span { overflow: hidden; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
+.letters a:hover strong { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+
+.letter :is(input, textarea) { padding: 0.25rem 0; font-family: var(--serif); border: 0; border-radius: 0; }
+.letter label { font-size: 0.875rem; color: var(--quiet); }
+.letter input { font-size: 1.75rem; color: var(--ink); border-bottom: 1px solid var(--line); }
+
+/* Ruled paper: the lines are as far apart as the writing's */
+.letter textarea {
+	font-size: 1.1875rem;
+	line-height: 2.25rem;
+	color: var(--ink);
+	resize: vertical;
+	background: linear-gradient(transparent calc(100% - 1px), var(--line) 0) local 0 -0.35rem / 100% 2.25rem;
+}
+
+.letter :is(input, textarea):focus-visible { outline: 0; border-color: var(--accent); }

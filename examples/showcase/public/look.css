@@ -1,0 +1,81 @@
+/* The colours and letters of the garden, for the shell and for the pages in it */
+:root {
+	--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, P052, Georgia, serif;
+	--display: var(--serif);
+
+	/* The ground, the surfaces and the lines are one tone at several lightnesses. The tone is the accent, or the one
+	   chosen for it; --tint is how strong it was asked to be, and --weight how strong each style wears it */
+	--weight: 1;
+	--chroma: calc(var(--tint, 1) * var(--weight));
+	--ground: light-dark(oklch(from var(--tone) 0.925 calc(0.024 * var(--chroma)) h), oklch(from var(--tone) 0.165 calc(0.02 * var(--chroma)) h));
+	--surface: light-dark(oklch(from var(--tone) 0.99 calc(0.004 * var(--chroma)) h), oklch(from var(--tone) 0.215 calc(0.02 * var(--chroma)) h));
+	--raised: light-dark(oklch(from var(--tone) 0.955 calc(0.014 * var(--chroma)) h), oklch(from var(--tone) 0.265 calc(0.022 * var(--chroma)) h));
+	--hover: light-dark(oklch(from var(--tone) 0.89 calc(0.032 * var(--chroma)) h), oklch(from var(--tone) 0.3 calc(0.026 * var(--chroma)) h));
+	--ink: light-dark(oklch(from var(--tone) 0.24 calc(0.025 * var(--chroma)) h), oklch(from var(--tone) 0.94 calc(0.012 * var(--chroma)) h));
+	--quiet: light-dark(oklch(from var(--tone) 0.48 calc(0.03 * var(--chroma)) h), oklch(from var(--tone) 0.74 calc(0.03 * var(--chroma)) h));
+	--line: light-dark(oklch(from var(--tone) 0.875 calc(0.022 * var(--chroma)) h), oklch(from var(--tone) 0.33 calc(0.022 * var(--chroma)) h));
+	--accent-ink: light-dark(#fff, #0c1310);
+	color-scheme: light dark;
+}
+
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
+/* The accents, for a document and for the samples in Look and feel. Each has what is read on it (--accent-ink), and
+   what is drawn with it on a page (--accent-line): the lightest ones are deepened there, to be seen on white */
+[data-accent] { --accent-line: var(--accent); }
+[data-accent="fern"] { --accent: light-dark(#2c6a48, #86cda0); }
+[data-accent="iris"] { --accent: light-dark(#5a4bb0, #b5aaf7); }
+[data-accent="clay"] { --accent: light-dark(#a3452a, #f2a184); }
+[data-accent="lagoon"] { --accent: light-dark(#0b6a80, #79cfe2); }
+[data-accent="pollen"] { --accent: light-dark(#7d5a00, #efc75c); }
+
+[data-accent="poppy"] { --accent: light-dark(#e61e2d, #ff5c5c); }
+[data-accent="marigold"] { --accent: light-dark(#ff6a00, #ff8a2b); }
+[data-accent="clover"] { --accent: light-dark(#00a651, #2bd47d); }
+[data-accent="kingfisher"] { --accent: light-dark(#0098d4, #22b8f5); }
+[data-accent="cornflower"] { --accent: light-dark(#1463ff, #5c97ff); }
+[data-accent="crocus"] { --accent: light-dark(#8a2be2, #b77bff); }
+[data-accent="fuchsia"] { --accent: light-dark(#e2007c, #ff4fae); }
+
+[data-accent="coral"] { --accent: light-dark(#ff7d66, #ff9a87); }
+[data-accent="sunflower"] { --accent: light-dark(#ffc800, #ffd83d); }
+[data-accent="lime"] { --accent: light-dark(#97dd16, #b4f03c); }
+[data-accent="mint"] { --accent: light-dark(#1fd6b0, #4be8c6); }
+[data-accent="sky"] { --accent: light-dark(#45bdff, #74ceff); }
+[data-accent="wisteria"] { --accent: light-dark(#b690ff, #c9adff); }
+[data-accent="blossom"] { --accent: light-dark(#ff85c0, #ffa3d0); }
+
+:is([data-accent="marigold"], [data-accent="clover"], [data-accent="kingfisher"], [data-accent="coral"], [data-accent="sunflower"], [data-accent="lime"], [data-accent="mint"], [data-accent="sky"], [data-accent="wisteria"], [data-accent="blossom"]) { --accent-ink: #1a1410; }
+[data-accent="marigold"] { --accent-line: light-dark(#ec5f00, var(--accent)); }
+:is([data-accent="coral"], [data-accent="sunflower"], [data-accent="lime"], [data-accent="mint"], [data-accent="sky"], [data-accent="wisteria"], [data-accent="blossom"]) { --accent-line: light-dark(color-mix(in oklab, var(--accent), #000 35%), var(--accent)); }
+
+[data-tone="accent"] { --tone: var(--accent); }
+[data-tone="leaf"] { --tone: #4f9d5d; }
+[data-tone="lake"] { --tone: #1f9fb0; }
+[data-tone="dusk"] { --tone: #5b78d8; }
+[data-tone="heather"] { --tone: #a066cc; }
+[data-tone="petal"] { --tone: #dc6a94; }
+[data-tone="sand"] { --tone: #c79a3f; }
+
+/* Paper takes its tone deeper, all over */
+:root[data-style="herbarium"] { --weight: 1.5; }
+
+:root[data-style="studio"] {
+	--weight: 0.4;
+	--display: var(--sans);
+}
+
+:root[data-style="tabler"] {
+	--weight: 0.4;
+	--display: var(--sans);
+	/* In an application made with Tabler these are there, and are its own */
+	--tblr-primary: var(--accent);
+	--tblr-primary-fg: var(--accent-ink);
+	--tblr-body-bg: var(--ground);
+	--tblr-bg-surface: var(--surface);
+	--tblr-body-color: var(--ink);
+	--tblr-secondary: var(--quiet);
+	--tblr-border-color: var(--line);
+}

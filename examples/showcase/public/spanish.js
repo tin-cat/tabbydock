@@ -1,0 +1,28 @@
+/** The shell's words in Spanish: what an application gives for each language it speaks */
+export const SPANISH = {
+	untitled: 'Sin título', closeArea: 'Cerrar esta zona', tabs: 'Pestañas', menu: 'Menú', mainArea: 'Zona principal', leftArea: 'Zona izquierda', topArea: 'Zona superior', rightArea: 'Zona derecha', bottomArea: 'Zona inferior',
+	resizeColumns: 'Ancho de las columnas', resizeRows: 'Alto de las filas', resizeLeft: 'Ancho de la zona izquierda', resizeTop: 'Alto de la zona superior', resizeRight: 'Ancho de la zona derecha', resizeBottom: 'Alto de la zona inferior', more: 'Más sobre esta pestaña', unsaved: 'sin guardar', attention: 'pide atención', attentionCount: 'pide atención: {count}', desktops: 'Escritorios', desktopName: 'Escritorio {number}',
+	cancel: 'Cancelar', close: 'Cerrar', unfoldPart: 'Abrir esta parte', unfoldRail: 'Abrir el menú',
+	search: 'Buscar', searchHint: 'Busca pestañas, pantallas y órdenes', searching: 'Buscando', noResults: 'No se ha encontrado nada', groupPage: 'Esta página', groupTabs: 'Pestañas abiertas',
+	groupScreens: 'Pantallas', groupLayouts: 'Distribuciones guardadas', groupCommands: 'Órdenes', groupWindow: 'Ventana', groupResults: 'Resultados',
+	layoutName: 'Nombre para las pestañas tal como están', saveLayout: 'Guardar', openLayout: 'Abrir la distribución {name}', openLayoutApart: 'Abrir la distribución {name} en un escritorio nuevo', removeLayout: 'Borrar la distribución {name}',
+	noLayouts: 'Todavía no hay ninguna guardada', saveFailed: 'No se ha podido guardar o leer. Prueba otra vez dentro de un momento.',
+	closeUnsaved: '¿Cerrar {tab}?', closeUnsavedText: 'Tiene cambios sin guardar, y se perderán.', closeUnsavedYes: 'Cerrar y perderlos',
+	closeDesktop: '¿Cerrar {desktop}?', closeDesktopText: 'Sus pestañas se cierran con él: {count}.', closeDesktopUnsaved: 'Sus pestañas se cierran con él: {count}. Hay cambios sin guardar en ellas, y se perderán.', closeDesktopYes: 'Cerrarlo',
+	colors: { red: 'Rojo', orange: 'Naranja', yellow: 'Amarillo', green: 'Verde', teal: 'Turquesa', blue: 'Azul', purple: 'Morado', pink: 'Rosa' }, noColor: 'Sin color propio',
+	nameDesktop: 'Nombre del escritorio', nameDesktopYes: 'Cambiar el nombre',
+	popOutUnsaved: '¿Llevar {tab} a otra ventana?', popOutUnsavedText: 'Su página se tiene que cargar allí de nuevo, y los cambios sin guardar se perderán.', popOutUnsavedYes: 'Llevarla y perderlos',
+	popOutBlocked: 'El navegador no ha dejado abrir una ventana. Permítelo para este sitio y prueba otra vez.', mainGone: 'La ventana principal está cerrada. Esta sigue funcionando por su cuenta.',
+	saidMoved: '{tab}, ahora en: {area}', saidClosed: '{tab}, cerrada', saidOpened: '{tab}, abierta detrás', saidSplit: '{tab}, en una columna propia', saidSplitRow: '{tab}, en una fila propia', saidSaved: 'Distribución {name} guardada', saidAttention: '{tab} pide atención', saidDesktop: '{desktop} está en pantalla',
+	keyAlongTabs: 'Recorrer una tira de pestañas', keyCloseFocused: 'Cerrar la pestaña con el foco', keyResize: 'Mover la línea con el foco',
+	actions: {
+		palette: 'Buscar', shortcuts: 'Atajos de teclado', newTab: 'Pestaña nueva', closeTab: 'Cerrar la pestaña', reopenTab: 'Reabrir la última pestaña cerrada', nextTab: 'Pestaña siguiente',
+		previousTab: 'Pestaña anterior', nextArea: 'Columna, fila o zona siguiente', previousArea: 'Columna, fila o zona anterior', back: 'Atrás', forward: 'Adelante', reload: 'Recargar', duplicate: 'Duplicar',
+		tabMenu: 'Menú de la pestaña', moveAhead: 'Avanzar en su tira', moveBack: 'Retroceder en su tira', moveLeft: 'Mover a la izquierda', moveRight: 'Mover a la derecha',
+		moveUp: 'Mover hacia arriba', moveDown: 'Mover hacia abajo', splitLeft: 'Columna nueva a la izquierda', splitRight: 'Columna nueva a la derecha', splitTop: 'Fila nueva encima', splitBottom: 'Fila nueva debajo',
+		popOut: 'Llevar a una ventana propia', bringBack: 'Devolver a la ventana principal', foldRail: 'Plegar o abrir el menú', fold: 'Plegar esta parte', unfold: 'Abrir todo lo plegado',
+		layouts: 'Distribuciones guardadas', resetLayout: 'Reunir todas las pestañas en una tira',
+		newDesktop: 'Escritorio nuevo', nextDesktop: 'Escritorio siguiente', previousDesktop: 'Escritorio anterior', lastDesktop: 'Volver al último escritorio', moveToDesktop: 'Llevar a otro escritorio', renameDesktop: 'Cambiar el nombre de este escritorio', colorDesktop: 'Color de este escritorio',
+		closeDesktop: 'Cerrar este escritorio', nextAttention: 'Ir a la siguiente pestaña que pide atención',
+	},
+};

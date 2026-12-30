@@ -1,0 +1,27 @@
+body {
+	margin: 0;
+}
+
+.tabbydock {
+	--tabbydock-surface: light-dark(#f7f3ea, #1c1a17);
+	--tabbydock-surface-quiet: light-dark(#ece5d6, #131210);
+	--tabbydock-surface-hover: light-dark(#e5dcc9, #2b2822);
+	--tabbydock-line: light-dark(#d6ccb7, #3b372f);
+	--tabbydock-text: light-dark(#26231d, #ece6da);
+	--tabbydock-text-quiet: light-dark(#6d6656, #aaa08d);
+	--tabbydock-accent: light-dark(#23508a, #9dc0f0);
+	--tabbydock-accent-text: light-dark(#fff, #10161f);
+	--tabbydock-page: var(--tabbydock-surface);
+}
+
+/* The icons as a font would give them: a class for each name */
+.sign {
+	display: block;
+	width: 1rem;
+	height: 0.75rem;
+	border: 1.5px solid currentColor;
+	border-radius: 2px;
+}
+
+.sign-letter { background: linear-gradient(to bottom right, transparent 45%, currentColor 46% 54%, transparent 55%) 0 0 / 50% 60% no-repeat, linear-gradient(to bottom left, transparent 45%, currentColor 46% 54%, transparent 55%) 100% 0 / 50% 60% no-repeat; }
+.sign-box { height: 0.875rem; background: linear-gradient(currentColor, currentColor) 0 35% / 100% 1.5px no-repeat; }

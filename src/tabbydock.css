@@ -1,0 +1,1432 @@
+/* Everything the shell is drawn with is a variable of its element: an application changes these and nothing else */
+.tabbydock {
+	/* Words */
+	--tabbydock-font: system-ui, sans-serif;
+	--tabbydock-font-size: 0.8125rem;
+	/* Colours, light and dark. `color-scheme` on the element says which: both, the one of the system, when not set */
+	--tabbydock-text: light-dark(#1f2430, #e4e6eb);
+	--tabbydock-text-quiet: light-dark(#5c6373, #a0a7b5);
+	--tabbydock-surface: light-dark(#fff, #1b1e25);
+	--tabbydock-surface-quiet: light-dark(#f3f4f7, #14161b);
+	/* See-through, so that it takes the tone of whatever it is on */
+	--tabbydock-surface-hover: color-mix(in srgb, var(--tabbydock-text) 8%, transparent);
+	--tabbydock-line: light-dark(#d9dce3, #30343e);
+	--tabbydock-accent: light-dark(#5d5494, #a79fe0);
+	--tabbydock-accent-text: light-dark(#fff, #16131f);
+	/* What asks to be looked at */
+	--tabbydock-attention: light-dark(#b93815, #ff9a6b);
+	--tabbydock-attention-text: light-dark(#fff, #2a0f04);
+	--tabbydock-shadow: 0 1rem 3rem light-dark(rgb(20 24 40 / 0.22), rgb(0 0 0 / 0.6));
+	--tabbydock-backdrop: light-dark(rgb(30 34 48 / 0.22), rgb(0 0 0 / 0.5));
+	/* A page with no background of its own is on white, as in any browser window */
+	--tabbydock-page: #fff;
+	/* The rail and the bar */
+	--tabbydock-rail-surface: var(--tabbydock-surface-quiet);
+	--tabbydock-rail-width: 14rem;
+	--tabbydock-rail-folded-width: 3.25rem;
+	--tabbydock-bar-height: 1.75rem;
+	/* The strips and their tabs */
+	--tabbydock-strip-height: 2.25rem;
+	--tabbydock-strip-surface: var(--tabbydock-surface-quiet);
+	--tabbydock-tab-width: 14rem;
+	--tabbydock-tab-surface: var(--tabbydock-surface);
+	--tabbydock-tab-line: var(--tabbydock-line);
+	--tabbydock-tab-mark: 2px;
+	--tabbydock-tab-inset: 0px;
+	--tabbydock-tab-radius: 0px;
+	/* Between the parts of the shell: with a gap, each column is a card of its own */
+	--tabbydock-gap: 0px;
+	--tabbydock-radius: 0px;
+	--tabbydock-divider: var(--tabbydock-line);
+	--tabbydock-pane-border: 0px;
+	/* What opens over the shell, and buttons */
+	--tabbydock-control-radius: 6px;
+	--tabbydock-dialog-radius: 12px;
+	--tabbydock-speed: 160ms;
+
+	position: relative;
+	display: flex;
+	height: 100dvh;
+	overflow: hidden;
+	font: var(--tabbydock-font-size) / 1.4 var(--tabbydock-font);
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface-quiet);
+	color-scheme: light dark;
+	-webkit-tap-highlight-color: transparent;
+	/* It is a program and not a text: only what is typed in it is selected */
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.tabbydock :is(input, textarea) {
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.tabbydock *,
+.tabbydock ::before,
+.tabbydock ::after {
+	box-sizing: border-box;
+}
+
+.tabbydock [hidden] {
+	display: none;
+}
+
+.tabbydock :where(button, input) {
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+}
+
+.tabbydock :where(button) {
+	cursor: pointer;
+}
+
+.tabbydock :where(ul, h2, h3, p, dl, dd) {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tabbydock :focus-visible {
+	outline: 2px solid var(--tabbydock-accent);
+	outline-offset: -2px;
+}
+
+.tabbydock-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.tabbydock-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.tabbydock-dock {
+	display: grid;
+	flex: 1;
+	min-height: 0;
+	padding: var(--tabbydock-gap);
+}
+
+.tabbydock-body:has(> .tabbydock-bar) > .tabbydock-dock {
+	padding-bottom: 0;
+}
+
+.tabbydock.is-narrow .tabbydock-dock {
+	display: flex;
+	padding: 0;
+}
+
+.tabbydock-rail + .tabbydock-body > .tabbydock-dock {
+	padding-left: 0;
+}
+
+/* Where each area is in the grid, and how big, is set on the elements: see arrangeAreas() in dock.ts */
+.tabbydock-area {
+	display: flex;
+	min-width: 0;
+	min-height: 0;
+}
+
+.tabbydock.is-narrow .tabbydock-area {
+	flex: 1;
+}
+
+.tabbydock-columns,
+.tabbydock-rows {
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+}
+
+.tabbydock-rows {
+	flex-direction: column;
+}
+
+.tabbydock-pane {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--tabbydock-surface);
+	border: var(--tabbydock-pane-border) solid var(--tabbydock-line);
+	border-radius: var(--tabbydock-radius);
+}
+
+.tabbydock-slot {
+	flex: 1;
+	min-height: 0;
+}
+
+.tabbydock.is-starting .tabbydock-slot,
+.tabbydock-pane.is-folded .tabbydock-slot {
+	display: none;
+}
+
+/* The lines between columns and areas: one pixel to the eye, or the gap, and more than that to the pointer */
+
+.tabbydock-line {
+	position: relative;
+	z-index: 2;
+	flex: none;
+	touch-action: none;
+}
+
+/* Beside something folded there is nothing to resize: it is the space between */
+.tabbydock .tabbydock-line.is-still {
+	pointer-events: none;
+}
+
+.tabbydock-line--column {
+	width: max(1px, var(--tabbydock-gap));
+	cursor: col-resize;
+}
+
+.tabbydock-line--row {
+	height: max(1px, var(--tabbydock-gap));
+	cursor: row-resize;
+}
+
+.tabbydock-line::before {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	background: var(--tabbydock-divider);
+	border-radius: 2px;
+	transition: background var(--tabbydock-speed);
+	content: "";
+}
+
+.tabbydock-line--column::before {
+	width: 1px;
+}
+
+.tabbydock-line--row::before {
+	height: 1px;
+}
+
+.tabbydock-line::after {
+	position: absolute;
+	inset: -4px;
+	content: "";
+}
+
+.tabbydock-line:is(:hover, :focus-visible, :active)::before {
+	background: var(--tabbydock-accent);
+}
+
+.tabbydock-line--column:is(:hover, :focus-visible, :active)::before {
+	width: 3px;
+	margin-inline: calc(50% - 1.5px);
+}
+
+.tabbydock-line--row:is(:hover, :focus-visible, :active)::before {
+	height: 3px;
+	margin-block: calc(max(1px, var(--tabbydock-gap)) / 2 - 1.5px);
+}
+
+.tabbydock .tabbydock-line:focus-visible {
+	outline: 0;
+}
+
+/* A strip of tabs */
+
+.tabbydock-strip {
+	display: flex;
+	flex: none;
+	height: var(--tabbydock-strip-height);
+	background: var(--tabbydock-strip-surface);
+	border-bottom: 1px solid var(--tabbydock-line);
+}
+
+.tabbydock-pane.is-folded .tabbydock-strip {
+	border-bottom-color: transparent;
+}
+
+.tabbydock-tabs {
+	display: flex;
+	gap: var(--tabbydock-tab-inset);
+	min-width: 0;
+	padding: var(--tabbydock-tab-inset) 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+	border-left: 1px solid var(--tabbydock-tab-line);
+}
+
+.tabbydock-tab {
+	position: relative;
+	display: flex;
+	flex: 0 1 auto;
+	/* Names stay readable: when they do not fit, the strip scrolls */
+	min-width: 7.25rem;
+	max-width: var(--tabbydock-tab-width);
+	color: var(--tabbydock-text-quiet);
+	border-right: 1px solid var(--tabbydock-tab-line);
+	border-radius: var(--tabbydock-tab-radius);
+	transition: background var(--tabbydock-speed), color var(--tabbydock-speed);
+	-webkit-touch-callout: none;
+}
+
+.tabbydock-tab:hover {
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-tab.is-shown {
+	flex-shrink: 0;
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-tab-surface);
+}
+
+.tabbydock.is-narrow .tabbydock-tab {
+	flex-shrink: 0;
+	max-width: 60vw;
+}
+
+/* The tab worked in is underlined in the accent, the ones the other columns show in grey */
+.tabbydock-tab.is-shown::after {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: var(--tabbydock-tab-mark);
+	background: var(--tabbydock-line);
+	content: "";
+}
+
+.tabbydock-pane.is-focused .tabbydock-tab.is-shown::after {
+	background: var(--tabbydock-accent);
+}
+
+.tabbydock-tab.is-loading :is(.tabbydock-tab-title, .tabbydock-tab-icon) {
+	animation: tabbydock-loading 700ms 200ms ease-in-out infinite alternate;
+}
+
+@keyframes tabbydock-loading {
+	to { opacity: 0.4; }
+}
+
+.tabbydock-tab-button {
+	display: flex;
+	flex: 1;
+	gap: 0.45rem;
+	align-items: center;
+	min-width: 0;
+	padding-left: 0.75rem;
+	border-radius: inherit;
+	touch-action: pan-x;
+}
+
+.tabbydock-tab-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+}
+
+.tabbydock-tab-icon:empty,
+.tabbydock-badge:empty {
+	display: none;
+}
+
+.tabbydock-tab.is-asleep .tabbydock-tab-icon {
+	opacity: 0.5;
+}
+
+.tabbydock-tab-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tabbydock-badge {
+	flex: none;
+	min-width: 1.25rem;
+	padding: 0 0.35rem;
+	font-size: 0.6875rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.25rem;
+	color: var(--tabbydock-text);
+	text-align: center;
+	background: var(--tabbydock-surface-hover);
+	border-radius: 1rem;
+}
+
+/* Asks to be looked at: a dot, or how many things wait there */
+.tabbydock-attention {
+	flex: none;
+	width: 0.5rem;
+	height: 0.5rem;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.125rem;
+	color: var(--tabbydock-attention-text);
+	text-align: center;
+	background: var(--tabbydock-attention);
+	border-radius: 1rem;
+}
+
+.tabbydock-attention.is-count {
+	width: auto;
+	min-width: 1.125rem;
+	height: 1.125rem;
+	padding: 0 0.3rem;
+}
+
+.tabbydock-tab-close {
+	position: relative;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.75rem;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-tab-close .tabbydock-icon {
+	width: 0.875rem;
+	height: 0.875rem;
+	border-radius: 4px;
+	opacity: 0;
+	transition: opacity var(--tabbydock-speed);
+}
+
+:is(.tabbydock-tab:hover, .tabbydock-tab.is-shown) .tabbydock-tab-close .tabbydock-icon {
+	opacity: 1;
+}
+
+.tabbydock-tab-close:hover {
+	color: var(--tabbydock-text);
+}
+
+/* Unsaved work: a dot where the cross is, until the pointer comes for the cross */
+.tabbydock-tab.is-unsaved .tabbydock-tab-close::before {
+	position: absolute;
+	width: 0.5rem;
+	height: 0.5rem;
+	background: var(--tabbydock-accent);
+	border-radius: 50%;
+	content: "";
+}
+
+.tabbydock-tab.is-unsaved:not(:hover) .tabbydock-tab-close .tabbydock-icon,
+.tabbydock-tab.is-unsaved:hover .tabbydock-tab-close::before {
+	opacity: 0;
+}
+
+/* A column folded to its side: its tabs by their icons, one under another */
+.tabbydock-pane.is-upright .tabbydock-strip {
+	flex: 1;
+	flex-direction: column;
+	width: var(--tabbydock-strip-height);
+	height: auto;
+	min-height: 0;
+	border-bottom: 0;
+}
+
+.tabbydock-pane.is-upright .tabbydock-tabs {
+	flex-direction: column;
+	padding: 0 var(--tabbydock-tab-inset);
+	overflow: hidden auto;
+	border-left: 0;
+}
+
+.tabbydock-pane.is-upright .tabbydock-tab {
+	flex: none;
+	min-width: 0;
+	height: calc(var(--tabbydock-strip-height) - 2 * var(--tabbydock-tab-inset));
+	border-right: 0;
+}
+
+.tabbydock-pane.is-upright .tabbydock-tab-button {
+	justify-content: center;
+	padding: 0;
+	touch-action: pan-y;
+}
+
+.tabbydock-pane.is-upright :is(.tabbydock-tab-close, .tabbydock-badge) {
+	display: none;
+}
+
+/* Out of sight, and still its name */
+.tabbydock-pane.is-upright .tabbydock-tab-title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	clip-path: inset(50%);
+}
+
+.tabbydock-pane.is-upright .tabbydock-tab-icon:empty {
+	display: grid;
+}
+
+.tabbydock-pane.is-upright .tabbydock-tab-icon:empty::before {
+	font-weight: 600;
+	text-transform: uppercase;
+	content: attr(data-letter);
+}
+
+.tabbydock-pane.is-upright .tabbydock-attention {
+	position: absolute;
+	top: 0.15rem;
+	right: 0.1rem;
+	font-size: 0.5625rem;
+	box-shadow: 0 0 0 2px var(--tabbydock-strip-surface);
+}
+
+.tabbydock-pane.is-upright .tabbydock-attention.is-count {
+	min-width: 0.875rem;
+	height: 0.875rem;
+	padding: 0 0.2rem;
+	line-height: 0.875rem;
+}
+
+/* Unsaved work, with no cross to be in the place of */
+.tabbydock-pane.is-upright .tabbydock-tab.is-unsaved::before {
+	position: absolute;
+	right: 0.3rem;
+	bottom: 0.3rem;
+	width: 0.375rem;
+	height: 0.375rem;
+	background: var(--tabbydock-accent);
+	border-radius: 50%;
+	content: "";
+}
+
+.tabbydock-button {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2rem;
+	color: var(--tabbydock-text-quiet);
+	border-radius: var(--tabbydock-control-radius);
+	transition: color var(--tabbydock-speed), background var(--tabbydock-speed);
+}
+
+.tabbydock-button:hover:enabled {
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.tabbydock-strip > .tabbydock-button {
+	margin: 3px 0;
+	width: 1.75rem;
+}
+
+.tabbydock .is-upright .tabbydock-strip > .tabbydock-button {
+	flex: none;
+	width: calc(100% - 6px);
+	height: 1.75rem;
+	margin: 3px;
+}
+
+.tabbydock-strip > .tabbydock-button:first-child {
+	margin-left: 3px;
+}
+
+.tabbydock-strip > .tabbydock-button:last-child {
+	margin-right: 3px;
+}
+
+/* What is about the column, and not about its tabs, stands at its end */
+.tabbydock-strip > .tabbydock-button:is([aria-haspopup="menu"], .tabbydock-close-area) {
+	margin-left: auto;
+}
+
+.tabbydock-icon {
+	width: 1rem;
+	height: 1rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.tabbydock-icon--more {
+	stroke-width: 2;
+}
+
+.tabbydock-app-icon {
+	flex: none;
+	width: 1.125em;
+	height: 1.125em;
+	font-size: 1rem;
+	line-height: 1;
+}
+
+/* The rail */
+
+.tabbydock-rail {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: var(--tabbydock-rail-width);
+	padding: 0.625rem;
+	overflow: hidden;
+	background: var(--tabbydock-rail-surface);
+	border-right: 1px solid var(--tabbydock-divider);
+	transition: width var(--tabbydock-speed) ease-out;
+}
+
+.tabbydock-rail.is-folded {
+	width: var(--tabbydock-rail-folded-width);
+}
+
+.tabbydock-brand:empty,
+.tabbydock-foot:empty {
+	display: none;
+}
+
+.tabbydock-brand {
+	flex: none;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.tabbydock-rail-search,
+.tabbydock-rail-item {
+	display: flex;
+	flex: none;
+	gap: 0.625rem;
+	align-items: center;
+	height: 2rem;
+	padding: 0 0.45rem;
+	overflow: hidden;
+	color: var(--tabbydock-text-quiet);
+	text-decoration: none;
+	white-space: nowrap;
+	border-radius: var(--tabbydock-control-radius);
+	transition: color var(--tabbydock-speed), background var(--tabbydock-speed);
+}
+
+.tabbydock-rail-search {
+	background: var(--tabbydock-surface);
+	border: 1px solid var(--tabbydock-line);
+}
+
+:is(.tabbydock-rail-search, .tabbydock-rail-item):hover {
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-rail-item[aria-current] {
+	font-weight: 600;
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-rail-item[aria-current] > :first-child {
+	color: var(--tabbydock-accent);
+}
+
+.tabbydock-rail-title {
+	flex: 1;
+	overflow: hidden;
+	text-align: left;
+	text-overflow: ellipsis;
+}
+
+.tabbydock-rail-letter {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.125rem;
+	font-weight: 600;
+}
+
+.tabbydock-rail-sections {
+	flex: 1;
+	min-height: 0;
+	margin: 0 -0.625rem;
+	padding: 0 0.625rem;
+	overflow: hidden auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--tabbydock-line) transparent;
+}
+
+.tabbydock-rail-section + .tabbydock-rail-section {
+	margin-top: 0.875rem;
+}
+
+.tabbydock-rail-list {
+	display: grid;
+	gap: 1px;
+}
+
+.tabbydock-rail-name {
+	padding: 0 0.45rem 0.25rem;
+	overflow: hidden;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--tabbydock-text-quiet);
+	white-space: nowrap;
+}
+
+.tabbydock-rail-end {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.tabbydock-foot {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.tabbydock-rail-end > .tabbydock-button {
+	height: 2rem;
+}
+
+.tabbydock-rail.is-folded :is(.tabbydock-rail-title, .tabbydock-keys, .tabbydock-foot) {
+	display: none;
+}
+
+.tabbydock-rail.is-folded .tabbydock-rail-name {
+	height: 1px;
+	margin: 0 0.45rem 0.5rem;
+	padding: 0;
+	background: var(--tabbydock-line);
+}
+
+.tabbydock-rail.is-folded .tabbydock-rail-section:first-child .tabbydock-rail-name,
+.tabbydock-rail.is-folded .tabbydock-rail-name span {
+	visibility: hidden;
+}
+
+/* A count has no room beside an icon: that there is one is said by a dot */
+.tabbydock-rail.is-folded .tabbydock-rail-item {
+	position: relative;
+	overflow: visible;
+}
+
+.tabbydock-rail.is-folded .tabbydock-badge {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.25rem;
+	width: 0.45rem;
+	min-width: 0;
+	height: 0.45rem;
+	padding: 0;
+	overflow: hidden;
+	text-indent: 1rem;
+	background: var(--tabbydock-accent);
+}
+
+/* The bar */
+
+.tabbydock-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	height: var(--tabbydock-bar-height);
+	padding: 0 0.375rem 0 0.75rem;
+	font-size: 0.75rem;
+	color: var(--tabbydock-text-quiet);
+	background: var(--tabbydock-rail-surface);
+	border-top: 1px solid var(--tabbydock-divider);
+}
+
+.tabbydock.is-opened .tabbydock-bar {
+	display: none;
+}
+
+.tabbydock-status {
+	display: flex;
+	flex: 1;
+	gap: 1rem;
+	align-items: center;
+	/* At the right, away from the names of the desktops; what does not fit is cut at its end */
+	justify-content: safe flex-end;
+	min-width: 0;
+	margin-right: 0.75rem;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.tabbydock-bar > .tabbydock-button {
+	height: calc(100% - 4px);
+}
+
+.tabbydock.is-narrow .tabbydock-bar {
+	align-items: flex-start;
+	justify-content: space-around;
+	height: auto;
+	padding: 0 0 env(safe-area-inset-bottom);
+}
+
+.tabbydock-bar-button {
+	display: grid;
+	flex: 1;
+	gap: 0.125rem;
+	place-items: center;
+	padding: 0.45rem 0.25rem;
+	font-size: 0.6875rem;
+	text-align: center;
+}
+
+.tabbydock-bar-button .tabbydock-icon {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.tabbydock-bar-button {
+	position: relative;
+}
+
+.tabbydock-bar-name {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* At the corner of the icon */
+.tabbydock-bar-button .tabbydock-attention {
+	position: absolute;
+	top: 0.3rem;
+	left: calc(50% + 0.4rem);
+	box-shadow: 0 0 0 2px var(--tabbydock-rail-surface);
+}
+
+/* The desktops: their names, that of the one on the screen on a ground of its own */
+
+.tabbydock-desktops {
+	display: flex;
+	flex: none;
+	gap: 1px;
+	align-items: center;
+	max-width: 60%;
+	height: 100%;
+	margin: 0 0.75rem 0 -0.5rem;
+}
+
+.tabbydock-desktops-list {
+	display: flex;
+	gap: 1px;
+	min-width: 0;
+	height: 100%;
+	padding: 2px 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.tabbydock-desktop {
+	display: flex;
+	flex: none;
+	gap: 0.4rem;
+	align-items: center;
+	max-width: 12rem;
+	padding: 0 0.6rem;
+	border-radius: var(--tabbydock-control-radius);
+	transition: color var(--tabbydock-speed), background var(--tabbydock-speed);
+}
+
+.tabbydock-desktop:focus-visible {
+	outline-offset: -2px;
+}
+
+.tabbydock-desktop:hover {
+	color: var(--tabbydock-text);
+}
+
+.tabbydock-desktop[aria-current="true"] {
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-desktop-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tabbydock-swatch {
+	flex: none;
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 50%;
+}
+
+.tabbydock-swatch[hidden] {
+	display: none;
+}
+
+.tabbydock-menu-icon .tabbydock-swatch {
+	width: 0.875rem;
+	height: 0.875rem;
+}
+
+/* Unsaved work in one of its tabs: the dot those have */
+.tabbydock-desktop.is-unsaved::after {
+	flex: none;
+	width: 0.375rem;
+	height: 0.375rem;
+	background: var(--tabbydock-accent);
+	border-radius: 50%;
+	content: "";
+}
+
+.tabbydock-desktops .tabbydock-attention.is-count {
+	min-width: 1rem;
+	height: 1rem;
+	line-height: 1rem;
+}
+
+.tabbydock-desktops > .tabbydock-button {
+	width: 1.5rem;
+	height: calc(100% - 4px);
+}
+
+/* The layer of the frames, over the whole shell: the pointer goes through it to the strips */
+
+.tabbydock-frames {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.tabbydock-panel {
+	position: absolute;
+	overflow: hidden;
+	pointer-events: auto;
+	border-radius: 0 0 calc(var(--tabbydock-radius) - var(--tabbydock-pane-border)) calc(var(--tabbydock-radius) - var(--tabbydock-pane-border));
+}
+
+/* Not display: none, which would take from its page the size it is laid out in and where it was scrolled */
+.tabbydock-panel.is-hidden {
+	visibility: hidden;
+}
+
+.tabbydock-frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: var(--tabbydock-page);
+	border: 0;
+}
+
+/* Dragging a tab or a line: the pages keep out of it */
+
+.tabbydock.is-dragging {
+	cursor: grabbing;
+}
+
+.tabbydock.is-sizing-column {
+	cursor: col-resize;
+}
+
+.tabbydock.is-sizing-row {
+	cursor: row-resize;
+}
+
+.tabbydock.is-dragging .tabbydock-panel {
+	pointer-events: none;
+}
+
+.tabbydock-landing {
+	position: absolute;
+	z-index: 3;
+	pointer-events: none;
+	background: color-mix(in srgb, var(--tabbydock-text-quiet) 16%, transparent);
+	border: 1px solid color-mix(in srgb, var(--tabbydock-text-quiet) 45%, transparent);
+	border-radius: max(4px, var(--tabbydock-radius));
+	transition: left 90ms ease-out, top 90ms ease-out, width 90ms ease-out, height 90ms ease-out;
+}
+
+.tabbydock-landing.is-between {
+	background: var(--tabbydock-accent);
+	border: 0;
+	border-radius: 2px;
+	transition: none;
+}
+
+.tabbydock-ghost {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 4;
+	max-width: 14rem;
+	padding: 0.3rem 0.7rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+	background: var(--tabbydock-surface);
+	border: 1px solid var(--tabbydock-line);
+	border-radius: var(--tabbydock-control-radius);
+	box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+}
+
+/* What opens over the shell */
+
+.tabbydock-dialog {
+	max-width: calc(100vw - 2rem);
+	max-height: calc(100dvh - 2rem);
+	padding: 0;
+	overflow: hidden;
+	color: var(--tabbydock-text);
+	background: var(--tabbydock-surface);
+	border: 1px solid var(--tabbydock-line);
+	border-radius: var(--tabbydock-dialog-radius);
+	box-shadow: var(--tabbydock-shadow);
+	animation: tabbydock-appear var(--tabbydock-speed) ease-out;
+}
+
+.tabbydock-dialog::backdrop {
+	background: var(--tabbydock-backdrop);
+	animation: tabbydock-fade var(--tabbydock-speed) ease-out;
+}
+
+@keyframes tabbydock-appear {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes tabbydock-fade {
+	from { opacity: 0; }
+}
+
+.tabbydock-menu {
+	position: fixed;
+	margin: 0;
+	border-radius: calc(var(--tabbydock-control-radius) + 4px);
+	animation-duration: calc(var(--tabbydock-speed) / 2);
+}
+
+.tabbydock-menu::backdrop {
+	background: transparent;
+}
+
+.tabbydock-menu-list {
+	min-width: 13rem;
+	max-height: calc(100dvh - 2rem);
+	padding: 0.3rem;
+	overflow: auto;
+}
+
+.tabbydock-menu-item {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	width: 100%;
+	height: 1.875rem;
+	padding: 0 0.5rem;
+	text-align: left;
+	white-space: nowrap;
+	border-radius: var(--tabbydock-control-radius);
+}
+
+.tabbydock-menu-item:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.tabbydock .tabbydock-menu-item:focus {
+	background: var(--tabbydock-surface-hover);
+	outline: 0;
+}
+
+.tabbydock-menu-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.125rem;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-menu-title {
+	flex: 1;
+	padding-right: 1.5rem;
+}
+
+.tabbydock-menu-line {
+	height: 1px;
+	margin: 0.3rem 0.5rem;
+	background: var(--tabbydock-line);
+}
+
+.tabbydock-keys {
+	display: inline-flex;
+	flex: none;
+	gap: 0.2rem;
+}
+
+.tabbydock-key {
+	min-width: 1.25rem;
+	padding: 0 0.3rem;
+	font: 0.6875rem / 1.25rem var(--tabbydock-font);
+	color: var(--tabbydock-text-quiet);
+	text-align: center;
+	background: var(--tabbydock-surface-quiet);
+	border: 1px solid var(--tabbydock-line);
+	border-radius: 4px;
+}
+
+/* A question, and the saved layouts */
+
+.tabbydock-question-content,
+.tabbydock-layouts-content {
+	width: min(26rem, calc(100vw - 2rem));
+	padding: 1.25rem;
+}
+
+.tabbydock-question-title {
+	font-size: 1rem;
+	font-weight: 600;
+	text-wrap: balance;
+}
+
+.tabbydock-question-text {
+	margin-top: 0.375rem;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-question-form {
+	display: grid;
+	margin-top: 0.875rem;
+}
+
+.tabbydock-question-choices {
+	display: flex;
+	gap: 0.5rem;
+	justify-content: flex-end;
+	margin-top: 1.25rem;
+}
+
+.tabbydock-choice {
+	height: 2rem;
+	padding: 0 0.875rem;
+	font-weight: 500;
+	white-space: nowrap;
+	border: 1px solid var(--tabbydock-line);
+	border-radius: var(--tabbydock-control-radius);
+	transition: background var(--tabbydock-speed);
+}
+
+.tabbydock-choice:hover {
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-choice.is-main {
+	color: var(--tabbydock-accent-text);
+	background: var(--tabbydock-accent);
+	border-color: transparent;
+}
+
+.tabbydock-choice.is-main:hover {
+	background: color-mix(in srgb, var(--tabbydock-accent) 88%, var(--tabbydock-text));
+}
+
+.tabbydock .tabbydock-choice:focus-visible {
+	outline-offset: 2px;
+}
+
+.tabbydock-layouts-form {
+	display: flex;
+	gap: 0.5rem;
+	margin: 1rem 0 0.75rem;
+}
+
+.tabbydock-input {
+	flex: 1;
+	min-width: 0;
+	height: 2rem;
+	padding: 0 0.625rem;
+	background: var(--tabbydock-surface);
+	border: 1px solid var(--tabbydock-line);
+	border-radius: var(--tabbydock-control-radius);
+}
+
+.tabbydock :is(.tabbydock-input, .tabbydock-palette-input)::placeholder {
+	color: var(--tabbydock-text-quiet);
+	opacity: 1;
+}
+
+.tabbydock-layouts-list {
+	max-height: 40dvh;
+	margin: 0 -0.5rem;
+	overflow: auto;
+}
+
+.tabbydock-layouts-row {
+	display: flex;
+}
+
+.tabbydock-layouts-open {
+	display: flex;
+	flex: 1;
+	gap: 0.6rem;
+	align-items: center;
+	min-width: 0;
+	height: 2.125rem;
+	padding: 0 0.5rem;
+	text-align: left;
+	border-radius: var(--tabbydock-control-radius);
+}
+
+.tabbydock-layouts-open .tabbydock-icon {
+	flex: none;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-layouts-open:hover {
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-layouts-none {
+	padding: 0.5rem;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-layouts-problem:not(:empty) {
+	margin-bottom: 0.75rem;
+	padding: 0.5rem 0.625rem;
+	background: var(--tabbydock-surface-hover);
+	border-radius: var(--tabbydock-control-radius);
+}
+
+/* The shortcuts */
+
+.tabbydock-shortcuts-content {
+	display: flex;
+	flex-direction: column;
+	width: min(46rem, calc(100vw - 2rem));
+	max-height: calc(100dvh - 4rem);
+}
+
+.tabbydock-shortcuts-head {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	padding: 1rem 1rem 0.75rem 1.25rem;
+}
+
+.tabbydock-shortcuts-head .tabbydock-button {
+	height: 2rem;
+}
+
+.tabbydock-shortcuts-title {
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.tabbydock-shortcuts-groups {
+	columns: 2 18rem;
+	column-gap: 2.5rem;
+	padding: 0 1.25rem 1.25rem;
+	overflow: auto;
+}
+
+.tabbydock-shortcuts-name {
+	padding: 0.5rem 0 0.25rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-shortcuts-row {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 2rem;
+	border-top: 1px solid var(--tabbydock-line);
+	break-inside: avoid;
+}
+
+.tabbydock-shortcuts-row dd {
+	display: flex;
+	flex: none;
+	gap: 0.35rem;
+}
+
+/* The palette */
+
+.tabbydock-palette {
+	margin-top: 12dvh;
+}
+
+.tabbydock-palette-content {
+	display: flex;
+	flex-direction: column;
+	width: min(38rem, calc(100vw - 2rem));
+	max-height: min(30rem, 70dvh);
+}
+
+.tabbydock-palette-head {
+	display: flex;
+	flex: none;
+	gap: 0.75rem;
+	align-items: center;
+	padding: 0 1rem;
+	color: var(--tabbydock-text-quiet);
+	border-bottom: 1px solid var(--tabbydock-line);
+}
+
+.tabbydock-palette-input {
+	flex: 1;
+	min-width: 0;
+	height: 3rem;
+	font-size: 1rem;
+	color: var(--tabbydock-text);
+}
+
+.tabbydock .tabbydock-palette-input:focus-visible {
+	outline: 0;
+}
+
+.tabbydock-palette-list {
+	min-height: 0;
+	padding: 0 0.5rem;
+	overflow: auto;
+	scroll-padding: 2rem 0.5rem;
+	scrollbar-width: thin;
+}
+
+.tabbydock-palette-name {
+	padding: 0.625rem 0.5rem 0.25rem;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-palette-group:last-child {
+	padding-bottom: 0.5rem;
+}
+
+.tabbydock-palette-item {
+	display: flex;
+	gap: 0.7rem;
+	align-items: center;
+	height: 2.125rem;
+	padding: 0 0.5rem;
+	white-space: nowrap;
+	border-radius: var(--tabbydock-control-radius);
+	cursor: pointer;
+}
+
+.tabbydock-palette-item[aria-selected] {
+	background: var(--tabbydock-surface-hover);
+}
+
+.tabbydock-palette-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.125rem;
+	color: var(--tabbydock-text-quiet);
+}
+
+.tabbydock-palette-title {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tabbydock-found {
+	font-weight: 650;
+	color: inherit;
+	background: none;
+	text-decoration: underline;
+	text-decoration-color: var(--tabbydock-accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+.tabbydock-palette-detail {
+	flex: 0 1 auto;
+	overflow: hidden;
+	color: var(--tabbydock-text-quiet);
+	text-overflow: ellipsis;
+}
+
+.tabbydock-palette-status:not(:empty) {
+	padding: 0.625rem 1rem 0.875rem;
+	color: var(--tabbydock-text-quiet);
+}
+
+/* The rail of a narrow screen, opened over it */
+
+.tabbydock-drawer {
+	max-height: none;
+	height: 100dvh;
+	margin: 0;
+	border-width: 0 1px 0 0;
+	border-radius: 0;
+	animation-name: tabbydock-slide;
+}
+
+@keyframes tabbydock-slide {
+	from { transform: translateX(-100%); }
+}
+
+.tabbydock-drawer .tabbydock-rail {
+	width: min(18rem, 80vw);
+	height: 100%;
+	border: 0;
+}
+
+.tabbydock-drawer .tabbydock-rail-end > .tabbydock-button {
+	display: none;
+}
+
+.tabbydock-drawer :is(.tabbydock-rail-item, .tabbydock-rail-search) {
+	height: 2.75rem;
+}
+
+@media (pointer: coarse) {
+	.tabbydock {
+		--tabbydock-strip-height: 2.75rem;
+	}
+
+	.tabbydock-strip > .tabbydock-button {
+		width: 2.5rem;
+	}
+
+	.tabbydock :is(.tabbydock-menu-item, .tabbydock-palette-item, .tabbydock-layouts-open) {
+		height: 2.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tabbydock {
+		--tabbydock-speed: 0ms;
+	}
+
+	.tabbydock-landing {
+		transition: none;
+	}
+
+	.tabbydock-tab.is-loading :is(.tabbydock-tab-title, .tabbydock-tab-icon) {
+		opacity: 0.6;
+		animation: none;
+	}
+}

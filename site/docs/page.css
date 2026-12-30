@@ -1,0 +1,334 @@
+/* A page of the documentation: read in a tab of the shell, or by itself */
+*,
+::before,
+::after {
+	box-sizing: border-box;
+}
+
+:root {
+	--surface: light-dark(#fff, #17161d);
+	--raised: light-dark(#f6f5fa, #201f28);
+	--ink: light-dark(#1a1433, #e9e6f5);
+	--quiet: light-dark(#5f5a75, #a6a1ba);
+	--line: light-dark(#e1deeb, #33313f);
+	--accent: light-dark(#5d5494, #a79fe0);
+	--accent-ink: light-dark(#fff, #16131f);
+	--mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+	color-scheme: light dark;
+	scroll-padding-top: 1.5rem;
+}
+
+/* What the person chose with the switch (site/theme.js), over what the system says */
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+body {
+	margin: 0;
+	font: 1rem/1.65 system-ui, sans-serif;
+	color: var(--ink);
+	background: var(--surface);
+}
+
+main {
+	max-width: 50rem;
+	margin: 0 auto;
+	padding: clamp(1.25rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 3rem) 4rem;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0 0 0.75rem;
+	font-weight: 680;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+}
+
+h1 {
+	margin-bottom: 1.25rem;
+	font-size: clamp(1.75rem, 1.3rem + 2.2vw, 2.5rem);
+	letter-spacing: -0.025em;
+}
+
+h2 {
+	margin-top: 3rem;
+	padding-top: 1.5rem;
+	font-size: 1.4rem;
+	border-top: 1px solid var(--line);
+}
+
+h3 {
+	margin-top: 2rem;
+	font-size: 1.1rem;
+}
+
+/* A step: its number in a circle before its name */
+.is-step .anchor {
+	display: flex;
+	gap: 0.7rem;
+	align-items: center;
+}
+
+.step {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.9rem;
+	height: 1.9rem;
+	font-size: 0.95rem;
+	letter-spacing: 0;
+	color: var(--accent-ink);
+	background: var(--accent);
+	border-radius: 50%;
+}
+
+h3 .step {
+	width: 1.6rem;
+	height: 1.6rem;
+	font-size: 0.85rem;
+	color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* A drawing */
+main img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 1.25rem 0 1.5rem;
+}
+
+p:has(> img:only-child) {
+	margin: 0;
+}
+
+.anchor {
+	color: inherit;
+	text-decoration: none;
+}
+
+.anchor:hover::after {
+	margin-left: 0.4em;
+	color: var(--quiet);
+	font-weight: 400;
+	content: "#";
+}
+
+p,
+ul,
+ol,
+pre,
+.table {
+	margin: 0 0 1.1rem;
+}
+
+p,
+li {
+	text-wrap: pretty;
+}
+
+ul,
+ol {
+	padding-left: 1.4rem;
+}
+
+li + li {
+	margin-top: 0.3rem;
+}
+
+a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+a:hover {
+	text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+
+code {
+	font: 0.875em/1.5 var(--mono);
+}
+
+:not(pre) > code {
+	padding: 0.12em 0.36em;
+	background: var(--raised);
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	overflow-wrap: anywhere;
+}
+
+a > code {
+	color: inherit;
+}
+
+pre {
+	position: relative;
+	padding: 1rem 1.15rem;
+	overflow-x: auto;
+	tab-size: 4;
+	background: var(--raised);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+
+pre code {
+	font-size: 0.84rem;
+	line-height: 1.6;
+}
+
+pre[data-language]::before {
+	position: absolute;
+	top: 0.35rem;
+	right: 0.6rem;
+	font: 0.7rem/1 var(--mono);
+	color: var(--quiet);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	content: attr(data-language);
+}
+
+.table {
+	overflow-x: auto;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+
+th,
+td {
+	padding: 0.55rem 0.9rem 0.55rem 0;
+	text-align: left;
+	vertical-align: top;
+	border-bottom: 1px solid var(--line);
+}
+
+th {
+	font-weight: 650;
+	font-size: 0.82rem;
+	color: var(--quiet);
+	white-space: nowrap;
+}
+
+/* The first column keeps its names whole, and leaves the room to what explains them */
+td:first-child {
+	min-width: 8rem;
+}
+
+td:first-child code,
+td:first-child > a:only-child,
+td:first-child > strong:only-child {
+	white-space: nowrap;
+}
+
+.is-center { text-align: center; }
+.is-right { text-align: right; }
+
+strong {
+	font-weight: 650;
+}
+
+/* Seen with no shell around it */
+.alone {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.75rem clamp(1.25rem, 5vw, 3rem);
+	background: var(--raised);
+	border-bottom: 1px solid var(--line);
+}
+
+.alone[hidden] {
+	display: none;
+}
+
+.mark {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	font-weight: 650;
+	font-size: 1.1rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.button {
+	padding: 0.45rem 0.9rem;
+	font-weight: 600;
+	font-size: 0.9rem;
+	color: var(--accent-ink);
+	text-decoration: none;
+	background: var(--accent);
+	border-radius: 8px;
+}
+
+/* The pages before and after */
+.beside {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	margin-top: 4rem;
+}
+
+.beside a {
+	display: block;
+	padding: 0.8rem 1rem;
+	font-weight: 600;
+	color: inherit;
+	text-decoration: none;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+
+.beside a:hover {
+	border-color: var(--accent);
+}
+
+.beside small {
+	display: block;
+	font-weight: 400;
+	font-size: 0.8rem;
+	color: var(--quiet);
+}
+
+.beside .next {
+	text-align: right;
+}
+
+.source {
+	margin-top: 1.5rem;
+	font-size: 0.875rem;
+}
+
+.source a {
+	color: var(--quiet);
+}
+
+@media (width < 34rem) {
+	td:first-child {
+		min-width: 0;
+	}
+
+	td:first-child code,
+	td:first-child > a:only-child,
+	td:first-child > strong:only-child {
+		white-space: normal;
+	}
+}

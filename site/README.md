@@ -1,0 +1,46 @@
+# The website
+
+What is published at <https://tabbydock.tin.cat>: files alone, for a host with no server of its own.
+
+```sh
+npm install
+npm run site
+```
+
+Then open <http://localhost:4340>. `npm run site:build` only builds it, in `dist-site/`.
+
+| Address | What it is | Made from |
+|---|---|---|
+| `/` | The home page: an ordinary page, the one search engines are told of | `home.html`, `home.css` |
+| `/docs/` | The documentation, read in a Tabbydock shell | `docs/shell.*`, and the pages below |
+| `/docs/pages/` | The pages of the documentation. Each can be read by itself, and offers the shell | The Markdown files of [`docs/`](../docs/README.md), the examples' and the changelog, through `docs/page.*` |
+| `/demo/` | The [showcase](../examples/showcase/server.mjs), to try | `examples/showcase`, and `demo/` here |
+
+[`scripts/site.mjs`](../scripts/site.mjs) builds it and has the list of the documentation's pages: a new Markdown file
+is added there. A link between Markdown files leads to the page of the file it names; a link to any other file of the
+repository leads to GitHub; a link to nothing stops the build.
+
+## How a site of files has a shell
+
+A host of files gives one answer for each address, so it cannot do [the server's part](../docs/server.md). The two
+shells of the site get round it in two ways:
+
+- The documentation is a shell at one address, `/docs/`, with its pages at others. The address of the tab in
+  front is kept after the `#`: [`addressBar: 'hash'`](../docs/options.md#a-site-of-files).
+- The demo has forms and answers in JSON, which need a server. A service worker (`demo/worker.js`) is that server,
+  in the browser: it runs the showcase's own routes and pages, gives the shell for a document and the page for a
+  frame, and sends the same headers. What the forms change is kept in the browser. The first visit to any address
+  of the demo installs the worker and loads the address again.
+
+## What a host of files cannot do
+
+It sends no headers of yours. The home page, the documentation's shell and its pages carry their content security
+policy in a `<meta>` element, where `frame-ancestors` is not allowed: those pages can be framed by another site. They
+are public text, with no session and nothing to press, so there is nothing to gain from it. The demo's pages are
+answered by its worker, with the whole policy.
+
+## Publishing
+
+[`.github/workflows/site.yml`](../.github/workflows/site.yml) builds the site and publishes it with GitHub Pages. It
+runs only when started by hand until `push` is added to it. The site is written to be at the root of its domain or
+under a path: set `SITE_URL` when it is not at `https://tabbydock.tin.cat/`.

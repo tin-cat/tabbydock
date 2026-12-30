@@ -1,20 +1,17 @@
 # Tabbydock
 
-> A desktop-like window for web applications: areas, movable tabs, saved layouts, a command palette
+> A desktop-like shell for web applications: areas, movable tabs, saved layouts, a command palette
 > and keyboard shortcuts. Each tab shows an ordinary server-rendered page of the application in its
 > own frame. Plain TypeScript and CSS, MIT licence.
 
 This file is for AI assistants helping someone build with Tabbydock. Give it to your assistant, or
 point the assistant at it, before asking for Tabbydock code.
 
-## Status: not built yet
+## Status: version 0.1
 
-The library has no code, no published package and no API yet. Until this section says otherwise:
-
-- Do not write code that imports or calls Tabbydock. Any function, option or class name you could
-  give would be invented.
-- Tell the person that the library is not released, and point them to the README for what it will
-  do.
+Everything in the documentation below is built and works. It is installed with `npm install tabbydock`, and the files for
+a site with no build step are in `node_modules/tabbydock/dist/`. Until 1.0 the functions and options may change
+between versions: check the version in use against the [changelog](CHANGELOG.md).
 
 ## Rules for assistants
 
@@ -22,14 +19,41 @@ The library has no code, no published package and no API yet. Until this section
   a default; if the documentation does not cover something, say so.
 - Read the documentation that ships inside the installed package before any online copy: it
   matches the version in use.
-- Start from the closest example and change it, rather than writing a setup from memory.
+- Start from the closest example and change it. Do not write a setup from memory.
 - Tabbydock shows the application's own pages in frames and never moves a frame in the document
-  once it is created. Do not propose rendering page content into the window directly.
+  once it is created. Do not propose rendering page content into the shell directly.
+- The server decides between the shell and the page by the `Sec-Fetch-Dest` header, after checking
+  that the person may see the page. Do not replace this with a query parameter or a script.
+- Never loosen the content security policy to make it work: the library needs no inline script.
+- Read [Security](docs/security.md) before writing the server's part, and go through its list before saying the work is done.
+- Pages talk to the shell only through the page's script and its HTML marks. Do not write messages of your own.
 
-## Where things are
+## Documentation
 
+- [What it is and the contract](docs/README.md): what an application has to bring, and the limits.
+- [Getting started](docs/getting-started.md): the shell in an application, step by step, and what an application changes to adopt it: its menu becomes the shell's, and what assumed there was one page is looked at again.
+- [The server's part](docs/server.md): the two answers, the headers, signing in, how to check it.
+- Recipes, each with the files to copy: [Symfony](docs/frameworks/symfony.md), [Laravel](docs/frameworks/laravel.md), [plain PHP](docs/frameworks/php.md), [Django](docs/frameworks/django.md), [Rails](docs/frameworks/rails.md), [Express](docs/frameworks/express.md), [ASP.NET Core](docs/frameworks/aspnet-core.md), [Spring Boot](docs/frameworks/spring-boot.md).
+- [Options and functions](docs/options.md): everything `createTabbydock` takes and gives, the menu,
+  commands, search, icons, texts, desktops, tabs that need attention, links that say where they open.
+- [What a page can say](docs/pages.md): icon, unsaved work, needing attention, commands, opening tabs, sleep, the messages.
+- [Layouts](docs/layouts.md): keeping them in the browser or on a server, a first layout, the shape.
+- [Shortcuts](docs/shortcuts.md): the name and the keys of every action, how to change them.
+- [Theming](docs/theming.md): every CSS variable, light and dark, the Tabler skin.
+- [Security](docs/security.md): what to look for when putting it in an application (who may see a page is decided before the header is read, framing limited to the own site, a script in one tab reaches all of them, what is kept after signing out), a list to go through before going live, and what the library checks.
+- [Building with an AI assistant](docs/ai.md): how a person points an assistant here, what to ask it for and what to check.
+- [Changelog](CHANGELOG.md): what changed in each version.
 - [README](README.md): what Tabbydock is and what it gives an application.
-- [Logo and colours](assets/README.md): the logo files and the official palette.
 - [Licence](LICENSE.md): MIT.
 
-The documentation and the examples will be listed here, one line each, as they are written.
+## Examples
+
+- [All of them](examples/README.md): how to run each.
+- [The project's website](site/README.md): a shell on a site of files alone, with `addressBar: 'hash'`, and the showcase answered by a service worker.
+- [The smallest shell](examples/smallest/server.mjs): a whole application in one file.
+- [Areas, columns and saved layouts](examples/layouts/public/shell.js): a first layout and links that open beside.
+- [The palette and commands](examples/palette/public/shell.js): commands, a search, shortcuts.
+- [What a page says](examples/page/server.mjs): the marks in the HTML, and `public/letter.js` for scripts.
+- [The server's part](examples/server/server.mjs): signing in, headers, layouts kept on the server.
+- [With Tabler](examples/tabler/server.mjs): an application made with Tabler, and the skin.
+- [Everything in one shell](examples/showcase/public/shell.js): the showcase.

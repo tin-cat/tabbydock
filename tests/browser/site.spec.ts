@@ -1,0 +1,141 @@
+/** The project's website: its links, the documentation in a shell made of files, and the demo answered by a service worker */
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import type { FrameLocator, Page } from '@playwright/test';
+import { SITE } from './ports.ts';
+import { expect, screen, settled, shownTab, tabs, test } from './shared.ts';
+
+const at = (path: string, host = 'localhost'): string => `http://${host}:${SITE}${path}`;
+const out = resolve(import.meta.dirname, '../../dist-site');
+
+test('every link of the site leads somewhere, and to a place that is there', () => {
+	const ids = (file: string): Set<string> => new Set([...readFileSync(file, 'utf8').matchAll(/ id="([^"]+)"/g)].map(match => match[1]!));
+	/** The file an address of the site is for */
+	const fileOf = (path: string): string => path.endsWith('/') ? path + 'index.html' : path;
+	const wrong: string[] = [];
+	let checked = 0;
+	// The demo's own page is checked by running it: its addresses are answered by its worker
+	for (const file of globSync('**/*.html', { cwd: out }).filter(each => each !== '404.html')) {
+		for (const [, address] of readFileSync(resolve(out, file), 'utf8').matchAll(/ (?:href|src|srcset)="([^"]+)"/g)) {
+			if (/^[a-z][a-z0-9+.-]*:/.test(address!) || address!.startsWith('#'))
+				continue;
+			// The shell's address has the tab's after the #, which is an address too
+			const [path, ...rest] = address!.split('#');
+			const place = rest.join('#');
+			const target = fileOf(resolve(out, dirname(file), path!) + (path!.endsWith('/') ? '/' : ''));
+			const inShell = place.startsWith('/') ? fileOf(out + place.split('#')[0]) : null;
+			checked++;
+			if (!existsSync(target) || (inShell && !existsSync(inShell)))
+				wrong.push(`${file}: ${address}`);
+			else if (place && !inShell && !ids(target).has(place))
+				wrong.push(`${file}: ${address} (no such place)`);
+		}
+	}
+	expect(wrong).toEqual([]);
+	expect(checked).toBeGreaterThan(300);
+});
+
+test('the home page is the one a search engine is told of', async ({ request }) => {
+	const home = await (await request.get(at('/'))).text();
+	expect(home).toContain('<link rel="canonical" href="https://tabbydock.tin.cat/">');
+	expect(home).not.toContain('noindex');
+	expect(await (await request.get(at('/sitemap.xml'))).text()).toContain('<loc>https://tabbydock.tin.cat/</loc>');
+	expect(await (await request.get(at('/robots.txt'))).text()).toContain('Sitemap: https://tabbydock.tin.cat/sitemap.xml');
+});
+
+async function openDocs(page: Page, address = '/docs/'): Promise<void> {
+	await page.goto(at(address));
+	await expect(tabs(page).first()).toBeVisible();
+	await settled(page);
+}
+
+test('the documentation: pages that are files, in tabs, with the address of the one in front after the #', async ({ page }) => {
+	await openDocs(page);
+	await expect(shownTab(page)).toHaveText('Overview');
+	await expect(screen(page).locator('.alone')).toBeHidden();
+
+	await page.getByRole('link', { name: 'Getting started', exact: true }).click();
+	await expect(shownTab(page)).toHaveText('Getting started');
+	await expect(page).toHaveURL(at('/docs/#/docs/pages/getting-started.html'));
+
+	// A link of the Markdown file leads to the page made from the file it named, in the same tab
+	await screen(page).getByRole('link', { name: "The server's part" }).first().click();
+	await expect(shownTab(page)).toHaveText("The server's part");
+	await expect(page).toHaveURL(/#\/docs\/pages\/server\.html/);
+	await expect(screen(page).locator('pre span[class^=k]').first()).toBeVisible();
+
+	// The parts of each page are found from the palette
+	await page.keyboard.press('ControlOrMeta+k');
+	await page.getByRole('combobox').fill('light and dark');
+	await page.getByRole('option', { name: /Theming: Light and dark/ }).click();
+	await expect(page).toHaveURL(at('/docs/#/docs/pages/theming.html#light-and-dark'));
+	await expect(screen(page).getByRole('heading', { name: 'Light and dark' })).toBeInViewport();
+});
+
+test('a page of the documentation seen by itself leads to the shell, with that page at that place', async ({ page }) => {
+	await page.goto(at('/docs/pages/frameworks/symfony.html#then'));
+	await page.getByRole('link', { name: "Read this in the documentation's shell" }).click();
+	await expect(page).toHaveURL(at('/docs/#/docs/pages/frameworks/symfony.html#then'));
+	await expect(shownTab(page)).toHaveText('Symfony');
+	await expect(screen(page).getByRole('heading', { name: 'Then' })).toBeInViewport();
+});
+
+async function openDemo(page: Page, address = '/demo/'): Promise<void> {
+	await page.goto(at(address));
+	await expect(tabs(page).first()).toBeVisible();
+	await settled(page);
+}
+/** The page of Today, whose tab says how many plants wait */
+const today = (page: Page): FrameLocator => page.getByRole('tabpanel', { name: /^Today( \(|$)/ }).locator('iframe').contentFrame();
+const thirsty = async (page: Page): Promise<number> => page.evaluate(async () => (await (await fetch('/demo/counts.json')).json()).thirsty);
+
+test('the demo: the garden, with its forms, answered by a service worker under a path of the site', async ({ page }) => {
+	await openDemo(page);
+	const before = await thirsty(page);
+	await today(page).getByRole('button', { name: /^Water the/ }).first().click();
+	await expect(today(page).getByRole('status')).toBeVisible();
+	await expect(page).toHaveURL(at('/demo/'));
+	expect(await thirsty(page)).toBe(before - 1);
+
+	// A link opens under the same path, and the address is the page's own, with no #
+	await page.getByRole('link', { name: 'Plants', exact: true }).click();
+	await expect(page).toHaveURL(at('/demo/plants'));
+	const answer = await page.evaluate(async () => (await fetch('/demo/plants')).headers.get('Content-Security-Policy'));
+	expect(answer).toContain("frame-ancestors 'self'");
+});
+
+test('the demo starts at any of its addresses, which the site has no file for', async ({ page }) => {
+	await openDemo(page, '/demo/journal');
+	await expect(page.getByRole('tab', { name: 'Journal', selected: true })).toBeVisible();
+	await expect(page.getByRole('tabpanel', { name: 'Journal' }).locator('iframe').contentFrame().getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('the demo keeps what a form changed when its worker is stopped and started again', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'Only Chromium lets a test stop a worker');
+	await openDemo(page);
+	const before = await thirsty(page);
+	await today(page).getByRole('button', { name: /^Water the/ }).first().click();
+	await expect.poll(() => thirsty(page)).toBe(before - 1);
+	const session = await page.context().newCDPSession(page);
+	await session.send('ServiceWorker.enable');
+	await session.send('ServiceWorker.stopAllWorkers');
+	expect(await thirsty(page)).toBe(before - 1);
+});
+
+test('the demo refuses a form sent from another site', async ({ page }) => {
+	await openDemo(page);
+	const before = await thirsty(page);
+	expect(before).toBeGreaterThan(0);
+
+	// From a page of no site at all: the form arrives, and nothing is watered
+	await page.goto('about:blank');
+	await page.evaluate(action => {
+		const form = Object.assign(document.createElement('form'), { method: 'post', action });
+		document.body.append(form);
+		form.submit();
+	}, at('/demo/water-all'));
+	await page.waitForURL(at('/demo/water-all'));
+
+	await openDemo(page);
+	expect(await thirsty(page)).toBe(before);
+});

@@ -1,0 +1,46 @@
+:root {
+	--accent: light-dark(#8a2f3c, #f0a3ae);
+	--accent-ink: light-dark(#fff, #1d1013);
+}
+
+:is(h1, .shelf strong) { font-family: var(--serif); font-weight: 600; }
+
+.shelf {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+	gap: 1.25rem;
+	margin: 2rem 0 2.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+/* Cloth covers, with the spine at the left */
+.shelf a {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	aspect-ratio: 2 / 3;
+	padding: 1.25rem 1rem 1rem 1.5rem;
+	color: #fdf6e6;
+	text-decoration: none;
+	background: linear-gradient(90deg, #0003 0.6rem, #fff2 0.6rem 0.7rem, transparent 0.7rem) var(--cloth);
+	border-radius: 3px 8px 8px 3px;
+	box-shadow: 0 6px 16px #0003;
+	transition: transform 200ms ease-out;
+}
+
+.shelf a:hover { transform: translateY(-5px); }
+.shelf strong { font-size: 1.375rem; line-height: 1.15; }
+.shelf span { font-size: 0.8125rem; opacity: 0.85; }
+.alice { --cloth: #2d6580; }
+.cities { --cloth: #7a2a36; }
+.pride { --cloth: #6b5a1f; }
+.garden { --cloth: #2f6146; }
+
+article h1 { margin-bottom: 0.25rem; }
+.opening { margin: 2rem 0; font: 1.375rem/1.65 var(--serif); }
+.opening::first-letter { float: left; padding: 0.35rem 0.6rem 0 0; font-size: 4.25rem; line-height: 0.75; color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+	.shelf a { transition: none; }
+}

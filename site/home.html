@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tabbydock: a desktop-like shell for web applications</title>
+<meta name="description" content="Tabbydock turns a server-rendered web application into one window that works like a desktop program, with areas, columns and tabs that dock. Each tab is an ordinary page of yours. Open source, TypeScript and CSS, no dependencies.">
+<link rel="canonical" href="{{site}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tabbydock">
+<meta property="og:title" content="Tabbydock: a desktop-like shell for web applications">
+<meta property="og:description" content="Areas, columns and tabs that dock, each tab an ordinary page of your application. Open source, no dependencies.">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}assets/screenshot-light.png">
+<meta property="og:image:alt" content="A Tabbydock shell: a menu on the left, two pages side by side, a list on the right and live readings below">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="home.css">
+<script src="theme.js"></script>
+<script src="home.js" defer></script>
+<link rel="stylesheet" href="docs/pages/code.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+	<symbol id="i-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></symbol>
+	<symbol id="i-play" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5v11l9-5.5Z"/></symbol>
+	<symbol id="i-book" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.5C8.5 4.300 6 4 3.5 4v11c2.5 0 5 .3 6.5 1.5 1.5-1.200 4-1.5 6.5-1.5V4c-2.5 0-5 .3-6.5 1.5ZM10 5.5v11"/></symbol>
+	<symbol id="i-theme" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor"/></symbol>
+</svg>
+<header class="top">
+	<div class="bar">
+		<a class="mark" href="./"><img src="assets/logo.svg" alt="" width="30" height="28">Tabbydock</a>
+		<nav aria-label="The site">
+			<a href="#what">Features</a>
+			<a href="docs/">Documentation</a>
+			<a href="demo/">Demo</a>
+			<a href="{{repository}}">GitHub</a>
+		</nav>
+		<button class="theme" type="button" data-theme-switch hidden aria-label="Switch between light and dark" title="Light or dark"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+		<a class="button main small" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+	</div>
+</header>
+
+<main>
+<section class="hero">
+	<h1>A desktop&#8209;like shell for web applications</h1>
+	<ul class="kicker"><li>MIT Licensed Open Source</li><li>TypeScript and CSS</li><li>No dependencies</li></ul>
+	<p class="lead">Tabbydock turns a server-rendered web application into one window that works like a desktop program, with areas, columns and tabs that dock. Each tab shows an ordinary page of yours in a frame of its own, so your application stays server-rendered, in whatever it is written in.</p>
+	<div class="shot">
+		<video controls muted loop playsinline preload="metadata" width="1280" height="800" aria-label="The demo being used: a page opens from the menu, its tab is dragged to a column of its own, the line between two columns is moved, a tab goes to the area at the side, the palette finds a plant, and two other desktops come up, each in its own colour">
+			<source src="assets/film-dark.webm" type="video/webm" media="(prefers-color-scheme: dark)">
+			<source src="assets/film-light.webm" type="video/webm">
+		</video>
+	</div>
+	<p class="actions">
+		<a class="button main" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+		<a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the demo</a>
+		<a class="button" href="docs/"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Read the documentation</a>
+	</p>
+</section>
+
+<section aria-labelledby="why">
+	<h2 id="why">Each tab is a page of yours, in a frame</h2>
+	<div class="three">
+		<div><h3>Built on the pages you have</h3><p>Your routes, templates, forms and sessions keep working, with whatever your back end is written in. The main change is the menu, which moves to the shell.</p></div>
+		<div><h3>Tabs that cannot collide</h3><p>Each page is a document of its own. Two tabs do not get in each other's way, and a page that breaks does not break the shell.</p></div>
+		<div><h3>Nothing is loaded twice</h3><p>Move a tab anywhere in the shell and its page does not load again. What was typed in it stays.</p></div>
+	</div>
+</section>
+
+<section aria-labelledby="what">
+	<h2 id="what">What it gives an application</h2>
+	<ul class="features">
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="The shell divided into three parts"><rect x="11" y="11" width="66" height="50" rx="3" class="mp"/><rect x="81" y="11" width="68" height="50" rx="3" class="mp"/><rect x="11" y="65" width="138" height="24" rx="3" class="mp"/><rect x="11" y="11" width="24" height="6" rx="3" class="c-sky"/><rect x="81" y="11" width="24" height="6" rx="3" class="c-pink"/><rect x="11" y="65" width="24" height="6" rx="3" class="c-sun"/><rect x="17" y="24" width="44" height="3" rx="1.5" class="ml"/><rect x="17" y="31" width="52" height="3" rx="1.5" class="ml"/><rect x="17" y="38" width="36" height="3" rx="1.5" class="ml"/><rect x="17" y="45" width="48" height="3" rx="1.5" class="ml"/><rect x="87" y="24" width="50" height="3" rx="1.5" class="ml"/><rect x="87" y="31" width="38" height="3" rx="1.5" class="ml"/><rect x="87" y="38" width="54" height="3" rx="1.5" class="ml"/><rect x="87" y="45" width="30" height="3" rx="1.5" class="ml"/><rect x="17" y="76" width="100" height="3" rx="1.5" class="ml"/><rect x="17" y="83" width="80" height="3" rx="1.5" class="ml"/></svg><h3>Pages side by side</h3><p>Put two or three pages next to each other, or one above another, and drag the line between them to give one more room.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="A tab being dragged to the right side of the shell"><rect x="11" y="11" width="138" height="78" rx="3" class="mp"/><rect x="15" y="15" width="26" height="7" rx="3" class="ml"/><rect x="44" y="15" width="26" height="7" rx="3" class="ml"/><rect x="84" y="28" width="60" height="56" rx="4" class="mdrop"/><rect x="17" y="32" width="50" height="3" rx="1.5" class="ml"/><rect x="17" y="39" width="58" height="3" rx="1.5" class="ml"/><rect x="17" y="46" width="40" height="3" rx="1.5" class="ml"/><rect x="17" y="53" width="54" height="3" rx="1.5" class="ml"/><rect x="17" y="60" width="34" height="3" rx="1.5" class="ml"/><g transform="rotate(-6 100 44)"><rect x="86" y="38" width="34" height="10" rx="4" class="c-violet"/><rect x="91" y="42" width="20" height="2.5" rx="1.2" class="mw"/></g><path d="M118 52l2 12 3.500-4 5 0Z" class="mcur"/></svg><h3>Tabs you can move</h3><p>Drag a tab to where you want it in the shell, or send it to a window of its own on another monitor.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="Two saved arrangements with their names, and the one that is open"><rect x="11" y="11" width="64" height="78" rx="3" class="mp"/><text x="17" y="24" class="mt" text-anchor="start">Morning round</text><rect x="17" y="29" width="24" height="16" rx="2" class="ml"/><rect x="43" y="29" width="12" height="7" rx="2" class="c-sky"/><rect x="43" y="38" width="12" height="7" rx="2" class="c-sun"/><text x="17" y="60" class="mt" text-anchor="start">Month end</text><rect x="17" y="65" width="12" height="16" rx="2" class="c-pink"/><rect x="31" y="65" width="24" height="16" rx="2" class="ml"/><rect x="81" y="11" width="68" height="78" rx="3" class="mp"/><rect x="87" y="18" width="36" height="22" rx="2" class="ml"/><rect x="126" y="18" width="17" height="22" rx="2" class="c-sky"/><rect x="87" y="43" width="56" height="14" rx="2" class="c-sun"/><rect x="87" y="66" width="50" height="3" rx="1.5" class="ml"/><rect x="87" y="73" width="38" height="3" rx="1.5" class="ml"/><rect x="87" y="80" width="44" height="3" rx="1.5" class="ml"/></svg><h3>It remembers</h3><p>When you come back the next day, every tab is where you left it. An arrangement you like can be saved under a name and opened again later.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="Three desktops in the bar at the bottom, one of them in front"><rect x="11" y="11" width="138" height="62" rx="3" class="mp"/><rect x="17" y="18" width="60" height="48" rx="3" class="ml"/><rect x="81" y="18" width="62" height="22" rx="3" class="ml"/><rect x="81" y="44" width="62" height="22" rx="3" class="ml"/><rect x="11" y="77" width="40" height="12" rx="6" class="c-sky"/><text x="31" y="85.5" class="mtw" text-anchor="middle">Orders</text><rect x="55" y="77" width="40" height="12" rx="6" class="mp"/><text x="75" y="85.5" class="mt" text-anchor="middle">Billing</text><rect x="99" y="77" width="40" height="12" rx="6" class="mp"/><text x="119" y="85.5" class="mt" text-anchor="middle">Support</text></svg><h3>Several desktops</h3><p>Keep a desktop for each thing you are doing, with its own tabs and its own colour, and go from one to another while the rest stay open.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="A search box with three results, the first one chosen"><rect x="11" y="11" width="138" height="78" rx="3" class="mp"/><rect x="17" y="20" width="60" height="3" rx="1.5" class="mfaint"/><rect x="17" y="27" width="90" height="3" rx="1.5" class="mfaint"/><rect x="17" y="34" width="70" height="3" rx="1.5" class="mfaint"/><rect x="17" y="41" width="84" height="3" rx="1.5" class="mfaint"/><rect x="17" y="48" width="50" height="3" rx="1.5" class="mfaint"/><rect x="17" y="55" width="76" height="3" rx="1.5" class="mfaint"/><rect x="17" y="62" width="64" height="3" rx="1.5" class="mfaint"/><rect x="17" y="69" width="88" height="3" rx="1.5" class="mfaint"/><rect x="26" y="22" width="108" height="58" rx="5" class="mpop"/><rect x="31" y="27" width="98" height="11" rx="3" class="mb"/><text x="36" y="35" class="mt" text-anchor="start">inv</text><rect x="48" y="29" width="0.8" height="7" class="ma"/><rect x="31" y="42" width="98" height="10" rx="3" class="c-violet"/><text x="36" y="49.5" class="mtw" text-anchor="start">Invoices</text><text x="36" y="62" class="mt" text-anchor="start">Invite a colleague</text><text x="36" y="73" class="mt" text-anchor="start">Inventory</text></svg><h3>Find anything</h3><p>Press Ctrl K, type a few letters of a page, a customer or an action, and press Enter to go there.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="Two keyboard shortcuts with what they do"><rect x="26" y="24" width="30" height="22" rx="5" class="mkeyb"/><rect x="26" y="22" width="30" height="22" rx="5" class="mkey"/><text x="41.0" y="37" class="mk" text-anchor="middle">Alt</text><rect x="62" y="24" width="30" height="22" rx="5" class="mkeyb"/><rect x="62" y="22" width="30" height="22" rx="5" class="mkey"/><text x="77.0" y="37" class="mk" text-anchor="middle">S</text><text x="100" y="37" class="mt" text-anchor="start">Split</text><rect x="26" y="56" width="30" height="22" rx="5" class="mkeyb"/><rect x="26" y="54" width="30" height="22" rx="5" class="mkey"/><text x="41.0" y="69" class="mk" text-anchor="middle">Alt</text><rect x="62" y="56" width="30" height="22" rx="5" class="mkeyb"/><rect x="62" y="54" width="30" height="22" rx="5" class="mkey"/><text x="77.0" y="69" class="mk" text-anchor="middle">W</text><text x="100" y="69" class="mt" text-anchor="start">Close</text></svg><h3>The keyboard does it all</h3><p>Splitting, moving, closing and reopening a tab each have a key, and so does everything else. One key shows the whole list.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="A tab with the number three in a red circle"><rect x="11" y="24" width="138" height="65" rx="3" class="mp"/><rect x="11" y="11" width="46" height="14" rx="4" class="mp"/><text x="17" y="20.5" class="mt" text-anchor="start">Inbox</text><circle cx="47" cy="18" r="5" class="c-pink"/><text x="47" y="20.3" class="mtw" text-anchor="middle">3</text><rect x="61" y="12" width="38" height="12" rx="4" class="ml"/><rect x="103" y="12" width="38" height="12" rx="4" class="ml"/><rect x="19" y="36" width="90" height="3" rx="1.5" class="ml"/><rect x="19" y="43" width="110" height="3" rx="1.5" class="ml"/><rect x="19" y="50" width="70" height="3" rx="1.5" class="ml"/><rect x="19" y="57" width="100" height="3" rx="1.5" class="ml"/><rect x="19" y="64" width="60" height="3" rx="1.5" class="ml"/><rect x="19" y="71" width="84" height="3" rx="1.5" class="ml"/></svg><h3>Tabs that call you</h3><p>When something new waits in a tab, the tab shows a mark or a number, so you see it from any other tab.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="Back and forward arrows beside the tabs"><rect x="11" y="11" width="138" height="78" rx="3" class="mp"/><rect x="11" y="11" width="138" height="16" rx="3" class="mb2"/><path d="M22 15l-4 4 4 4M34 15l4 4-4 4" class="marrow"/><rect x="46" y="14" width="40" height="10" rx="3" class="mp"/><rect x="90" y="14" width="40" height="10" rx="3" class="ml"/><rect x="17" y="36" width="56" height="10" rx="3" class="ml"/><path d="M78 41h10m-3-3 3 3-3 3" class="marrow"/><rect x="93" y="36" width="50" height="10" rx="3" class="c-sky"/><rect x="17" y="56" width="110" height="3" rx="1.5" class="ml"/><rect x="17" y="63" width="90" height="3" rx="1.5" class="ml"/><rect x="17" y="70" width="120" height="3" rx="1.5" class="ml"/><rect x="17" y="77" width="70" height="3" rx="1.5" class="ml"/></svg><h3>Back and forward, in each tab</h3><p>Each tab keeps its own history, and going back in one leaves the others where they are.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="A question before closing a tab with unsaved work"><rect x="11" y="11" width="138" height="78" rx="3" class="mp"/><rect x="17" y="20" width="60" height="3" rx="1.5" class="mfaint"/><rect x="17" y="27" width="90" height="3" rx="1.5" class="mfaint"/><rect x="17" y="34" width="70" height="3" rx="1.5" class="mfaint"/><rect x="17" y="41" width="84" height="3" rx="1.5" class="mfaint"/><rect x="17" y="48" width="50" height="3" rx="1.5" class="mfaint"/><rect x="17" y="55" width="76" height="3" rx="1.5" class="mfaint"/><rect x="17" y="62" width="64" height="3" rx="1.5" class="mfaint"/><rect x="17" y="69" width="88" height="3" rx="1.5" class="mfaint"/><rect x="30" y="26" width="100" height="50" rx="5" class="mpop"/><text x="80" y="41" class="mt" text-anchor="middle">Close without saving?</text><rect x="40" y="54" width="36" height="13" rx="4" class="mb"/><text x="58" y="63" class="mt" text-anchor="middle">Cancel</text><rect x="84" y="54" width="36" height="13" rx="4" class="c-violet"/><text x="102" y="63" class="mtw" text-anchor="middle">Close</text></svg><h3>Work is not lost</h3><p>Close a tab with a half-written form and it asks first. A tab you have not looked at for a while rests, and comes back where it was.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="The shell on a phone, with a menu button"><rect x="56" y="10" width="48" height="80" rx="7" class="mphone"/><rect x="59" y="14" width="42" height="72" rx="4" class="mp"/><rect x="62" y="18" width="10" height="2" rx="1" class="ml"/><rect x="62" y="21.5" width="10" height="2" rx="1" class="ml"/><rect x="62" y="25" width="10" height="2" rx="1" class="ml"/><rect x="76" y="17" width="22" height="10" rx="3" class="c-sun"/><rect x="63" y="36" width="32" height="3" rx="1.5" class="ml"/><rect x="63" y="43" width="26" height="3" rx="1.5" class="ml"/><rect x="63" y="50" width="34" height="3" rx="1.5" class="ml"/><rect x="63" y="57" width="20" height="3" rx="1.5" class="ml"/><rect x="63" y="64" width="30" height="3" rx="1.5" class="ml"/><rect x="63" y="71" width="24" height="3" rx="1.5" class="ml"/></svg><h3>On a phone too</h3><p>On a narrow screen the shell shows one page at a time, with the menu behind a button.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="The same shell in light and in dark"><rect x="11" y="11" width="68" height="78" rx="4" class="mlight"/><rect x="81" y="11" width="68" height="78" rx="4" class="mdark"/><rect x="17" y="17" width="22" height="7" rx="3" class="c-pink"/><rect x="87" y="17" width="22" height="7" rx="3" class="c-pink"/><rect x="17" y="32" width="50" height="3" rx="1.5" class="mlightl"/><rect x="17" y="39" width="40" height="3" rx="1.5" class="mlightl"/><rect x="17" y="46" width="54" height="3" rx="1.5" class="mlightl"/><rect x="17" y="53" width="34" height="3" rx="1.5" class="mlightl"/><rect x="17" y="60" width="46" height="3" rx="1.5" class="mlightl"/><rect x="87" y="32" width="50" height="3" rx="1.5" class="mdarkl"/><rect x="87" y="39" width="40" height="3" rx="1.5" class="mdarkl"/><rect x="87" y="46" width="54" height="3" rx="1.5" class="mdarkl"/><rect x="87" y="53" width="34" height="3" rx="1.5" class="mdarkl"/><rect x="87" y="60" width="46" height="3" rx="1.5" class="mdarkl"/><rect x="17" y="72" width="26" height="10" rx="4" class="c-pink"/><rect x="87" y="72" width="26" height="10" rx="4" class="c-pink"/></svg><h3>It looks like your application</h3><p>The shell takes your colours, font and corners from CSS variables, in light and dark. There is a skin ready for Tabler.</p></li>
+		<li><svg class="mock" viewBox="0 0 160 100" role="img" aria-label="Words of the shell in English, Spanish, French and German"><rect x="22" y="16" width="116" height="68" rx="5" class="mpop"/><text x="32" y="32" class="mt" text-anchor="start">New tab</text><text x="128" y="32" class="mq" text-anchor="end">Pestaña nueva</text><text x="32" y="48" class="mt" text-anchor="start">Close</text><text x="128" y="48" class="mq" text-anchor="end">Fermer</text><text x="32" y="64" class="mt" text-anchor="start">Search</text><text x="128" y="64" class="mq" text-anchor="end">Suchen</text><rect x="28" y="37" width="104" height="0.7" rx="0" class="ml"/><rect x="28" y="53" width="104" height="0.7" rx="0" class="ml"/></svg><h3>In your language</h3><p>Every word of the shell can be translated, including what a screen reader says.</p></li>
+	</ul>
+</section>
+
+<section aria-labelledby="how">
+	<h2 id="how">How it works</h2>
+	<p class="wide">Tabbydock adds one page to your application, called <strong>the shell</strong>. It is the frame around everything, with the menu and the tabs. Each tab then loads one of your pages, the way a tab of the browser would.</p>
+	<img class="drawing" src="docs/pages/images/how-it-works.svg" width="760" height="304" alt="First someone opens an address, and your back end sends the shell, which has a menu and a tab. Then the shell asks for the same address for its tab, and your back end sends the page as it does today.">
+	<p class="wide">The browser says which of the two it wants with every request, so your back end always knows.</p>
+
+	<h3 class="part">What you write</h3>
+	<div class="write">
+		<div>
+			<h4>The shell</h4>
+			<p>One HTML page that loads Tabbydock and says what the shell has, such as its menu.</p>
+			<pre><code>{{codeShell}}</code></pre>
+		</div>
+		<div>
+			<h4>One rule in your back end</h4>
+			<p>It goes in one place, before your pages are answered. There are <a href="#where">files to copy</a> for eight frameworks.</p>
+			<pre><code>{{codeRule}}</code></pre>
+		</div>
+	</div>
+	<p class="wide">A small script in your pages is optional. With it a page gives its tab an icon, says that it has unsaved work, or offers commands.</p>
+</section>
+
+<section aria-labelledby="where">
+	<h2 id="where">For the back end you already have</h2>
+	<p class="wide">It works with any back end that renders pages. The documentation has the steps, and files to copy for these, each tested in a real application:</p>
+	<ul class="chips">
+		{{frameworks}}
+	</ul>
+	<p class="actions"><a class="button main" href="docs/#{{base}}docs/pages/getting-started.html">Getting started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="docs/#{{base}}docs/pages/getting-started.html#what-you-change-in-your-application">What you change in your application</a></p>
+</section>
+
+<section class="start" aria-labelledby="start">
+	<h2 id="start">Put it in your application</h2>
+	<p class="install"><code>npm install tabbydock</code></p>
+	<p class="actions"><a class="button main" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Read how to install it<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the demo first</a></p>
+</section>
+</main>
+
+<footer class="foot">
+	<div class="foot-in">
+		<div class="foot-about">
+			<a class="mark" href="./"><img src="assets/logo.svg" alt="" width="30" height="28">Tabbydock</a>
+			<p>A desktop-like shell for web applications: tabs that dock.</p>
+			<p><a class="by" href="https://tin.cat" target="_blank" rel="noopener">By <svg class="tincat" viewBox="0 0 21 16" aria-hidden="true"><path d="M5 0h1v1H5zM16 0h1v1H16zM5 1h2v1H5zM15 1h2v1H15zM5 2h1v1H5zM7 2h1v1H7zM14 2h1v1H14zM16 2h1v1H16zM5 3h1v1H5zM8 3h6v1H8zM16 3h1v1H16zM5 4h1v1H5zM16 4h1v1H16zM5 5h1v1H5zM16 5h1v1H16zM5 6h1v1H5zM8 6h1v1H8zM13 6h1v1H13zM16 6h1v1H16zM19 6h1v1H19zM5 7h1v1H5zM7 7h1v1H7zM9 7h1v1H9zM12 7h1v1H12zM14 7h1v1H14zM16 7h1v1H16zM19 7h1v1H19zM1 8h2v1H1zM5 8h1v1H5zM16 8h1v1H16zM18 8h1v1H18zM0 9h1v1H0zM3 9h1v1H3zM5 9h1v1H5zM16 9h1v1H16zM18 9h1v1H18zM0 10h1v1H0zM3 10h1v1H3zM5 10h1v1H5zM10 10h2v1H10zM16 10h1v1H16zM18 10h1v1H18zM1 11h5v1H1zM16 11h1v1H16zM19 11h1v1H19zM0 12h1v1H0zM3 12h1v1H3zM5 12h1v1H5zM16 12h1v1H16zM19 12h1v1H19zM0 13h1v1H0zM3 13h1v1H3zM5 13h1v1H5zM16 13h1v1H16zM20 13h1v1H20zM1 14h2v1H1zM5 14h1v1H5zM16 14h1v1H16zM20 14h1v1H20zM6 15h14v1H6z"/></svg> tin.cat</a></p>
+		</div>
+		<nav aria-labelledby="foot-learn">
+			<h2 id="foot-learn">Learn</h2>
+			<a href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Getting started</a>
+			<a href="docs/#{{base}}docs/pages/server.html">The server's part</a>
+			<a href="docs/#{{base}}docs/pages/options.html">Options and functions</a>
+			<a href="docs/#{{base}}docs/pages/theming.html">Theming</a>
+		</nav>
+		<nav aria-labelledby="foot-project">
+			<h2 id="foot-project">Project</h2>
+			<a href="demo/">Demo</a>
+			<a href="{{repository}}">GitHub</a>
+			<a href="docs/#{{base}}docs/pages/changelog.html">Changelog</a>
+			<a href="{{repository}}/blob/main/LICENSE.md">Licence</a>
+		</nav>
+	</div>
+</footer>
+</body>
+</html>

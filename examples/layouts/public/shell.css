@@ -1,0 +1,22 @@
+/* The shell in the colours of the pages: always dark, with its columns as cards */
+body {
+	margin: 0;
+	background: #070a14;
+}
+
+.tabbydock {
+	--tabbydock-text: #e6e9f5;
+	--tabbydock-text-quiet: #98a1bd;
+	--tabbydock-surface: #0e1322;
+	--tabbydock-surface-quiet: #070a14;
+	--tabbydock-surface-hover: #1b2238;
+	--tabbydock-line: #232c47;
+	--tabbydock-accent: #ffc978;
+	--tabbydock-accent-text: #1c1405;
+	--tabbydock-page: #0e1322;
+	--tabbydock-gap: 8px;
+	--tabbydock-radius: 12px;
+	--tabbydock-pane-border: 1px;
+	--tabbydock-divider: transparent;
+	color-scheme: dark;
+}

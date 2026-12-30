@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tabbydock's documentation</title>
+<meta name="description" content="Tabbydock's documentation, read in a Tabbydock shell: every page is a tab that can be put beside another.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../tabbydock/tabbydock.css">
+<link rel="stylesheet" href="shell.css">
+<script type="module" src="shell.js"></script>
+</head>
+<body>
+<div id="shell">
+	<a class="brand" data-tabbydock-brand href="../" title="Tabbydock's home page">
+		<img src="../assets/logo.svg" alt="" width="26" height="24">
+		<span class="tabbydock-rail-title">Tabbydock</span>
+	</a>
+	<nav class="elsewhere" data-tabbydock-foot aria-label="The rest of the site">
+		<a href="../">Home</a>
+		<a href="../demo/">Demo</a>
+		<a href="{{repository}}">GitHub</a>
+		<button type="button" data-theme-switch hidden>Light or dark</button>
+	</nav>
+	<span class="version" data-tabbydock-status>Version {{version}}</span>
+</div>
+<noscript><p>The documentation is read in a shell that needs scripts. Its pages can be read without: <a href="pages/index.html">start here</a>.</p></noscript>
+</body>
+</html>

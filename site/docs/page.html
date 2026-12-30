@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{{title}}</title>
+<meta name="tabbydock-icon" content="{{icon}}">
+<link rel="icon" href="{{up}}/../../favicon.svg">
+<script src="{{up}}/../../tabbydock/tabbydock.page.global.js"></script>
+<script src="{{up}}/../../theme.js"></script>
+<link rel="stylesheet" href="{{up}}/page.css">
+<link rel="stylesheet" href="{{up}}/code.css">
+<script src="{{up}}/page.js" defer data-shell="{{up}}/../"></script>
+</head>
+<body>
+<header class="alone" hidden>
+	<a class="mark" href="{{up}}/../../"><img src="{{up}}/../../assets/logo.svg" alt="" width="26" height="24">Tabbydock</a>
+	<a class="button" data-open href="{{up}}/../">Read this in the documentation's shell</a>
+</header>
+<main>
+{{html}}
+<nav class="beside" aria-label="The pages before and after">{{before}}{{next}}</nav>
+<p class="source"><a href="{{source}}">This page on GitHub</a></p>
+</main>
+</body>
+</html>

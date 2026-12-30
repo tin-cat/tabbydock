@@ -1,0 +1,152 @@
+# What a page can say
+
+Your pages work in a tab as they are. With a small script (under 2 kB compressed), a page can also tell the shell
+its icon, that it has unsaved work or needs attention, and what can be done in it. In a page that is in no shell the script
+does nothing, so put it in all of them, in the `<head>`:
+
+```html
+<script src="/assets/tabbydock.page.global.js"></script>
+```
+
+Most pages need only marks in their HTML. [`examples/page`](../examples/page/server.mjs) uses all of them; run
+it with `npm run example:page`.
+
+## Title and icon
+
+A tab has the title of its page, and follows it when it changes. For an icon, by
+[the name your application gives it](options.md#icons):
+
+```html
+<meta name="tabbydock-icon" content="package">
+```
+
+## Unsaved work
+
+```html
+<form method="post" data-tabbydock-unsaved>
+```
+
+Once something in the form changes, the tab shows a dot, never sleeps, and asks before it is closed, until
+the form is sent or reset. A form that comes back with an error has unsaved work from the start:
+
+```html
+<form method="post" data-tabbydock-unsaved="now">
+```
+
+For work a script does, or an editor that saves by itself:
+
+```js
+TabbydockPage.setUnsaved(true);
+```
+
+While there is unsaved work the browser also asks before leaving the page, in a tab or out of one.
+
+## Asking to be looked at
+
+When something in the page waits for the person, its tab can say so with a mark, or with how many things there are:
+
+```html
+<meta name="tabbydock-attention" content="3">
+```
+
+With nothing in `content`, it is a mark alone; with 0, none. A script may change the `content` later, or say it itself:
+
+```js
+TabbydockPage.setAttention(messages.length);
+TabbydockPage.setAttention(true);
+```
+
+The mark is on the tab and on the name of its [desktop](options.md#desktops), and somebody with a screen reader is told if the tab
+is out of sight. It is there until the page says it is over, with 0 or `false`, or gives its place to another page. Being seen does not end it, since
+only the page knows whether what waited is done. If for yours to be seen is enough:
+
+```js
+TabbydockPage.on('shown', () => TabbydockPage.setAttention(false));
+```
+
+A page that is [asleep](#sleep) keeps its mark, but cannot ask for anything new. For news that arrive at any time, let
+[your application ask](options.md#tabs-that-need-attention), or make the page a view, which never sleeps.
+
+## Commands
+
+A button or a link becomes a command of the palette while its tab is the one worked in. Choosing it there
+presses it:
+
+```html
+<button data-tabbydock-command="Archive the order" data-tabbydock-icon="archive" data-tabbydock-keywords="close finish">Archive</button>
+```
+
+With no value, the command has the text of the button. Buttons that are disabled are not offered, and those
+added, removed or changed later are noticed. For commands with no button:
+
+```js
+TabbydockPage.setCommands([{ title: 'Make it lighter', keywords: 'pale', run: () => lighten() }]);
+```
+
+`setCommands` replaces what was given before; the marked buttons are always offered.
+
+## Opening tabs
+
+Links open tabs [by themselves](options.md#links-that-say-where-they-open). From a script:
+
+```js
+TabbydockPage.open('/orders/1042', { area: 'right', background: true });
+```
+
+Both options may be left out. In a page that is in no shell, it opens a tab of the browser.
+
+## Knowing when it is on screen
+
+```js
+const stop = TabbydockPage.on('hidden', () => video.pause());
+TabbydockPage.on('shown', () => refresh());
+```
+
+`TabbydockPage.isOnScreen()` says it at any moment, and `TabbydockPage.isInShell()` whether there is a
+shell at all. A tab behind another keeps running: pause there what costs.
+
+## Sleep
+
+A tab out of sight for a while ([half an hour](options.md#options), if you do not say) is put to sleep: its page is unloaded, and loaded
+again when the tab is shown, at the same address and scrolled to the same place. These never sleep:
+
+- A page with unsaved work, or where something has been typed or changed.
+- A page without this script, since it could not say that it has unsaved work.
+- The answer to a form, which cannot be asked for again.
+- A view (`single`).
+
+What a page shows only through its script (an open panel, a filter not in the address) is not there when it
+wakes. Keep such things in the address.
+
+## With a build step
+
+```js
+import { isInShell, isOnScreen, on, open, setAttention, setCommands, setUnsaved } from 'tabbydock/page';
+```
+
+Include it once, and as early as you can: until it runs, the shell takes the page for one without the
+script.
+
+## The messages
+
+The script and the shell talk with `postMessage`. You do not need this to use them; it is here for whoever
+reads the traffic. Every message is an object with `tabbydock` set to the kind of sender (`page` or
+`shell`) and a `type`:
+
+| From a page | Carries |
+|---|---|
+| `hello` | Nothing: the page has the script |
+| `about` | `title`, `icon` |
+| `unsaved` | `isUnsaved` |
+| `attention` | `attention`: `true`, `false` or a number |
+| `commands` | `commands`: a list of `id`, `title`, `icon`, `keywords` |
+| `open` | `address`, `area`, `background` |
+
+| From the shell | Carries |
+|---|---|
+| `welcome` | `isShown`. The answer to `hello` |
+| `shown`, `hidden` | Nothing |
+| `run` | `command`: the `id` of one the page offered |
+
+A page's messages also carry `page`, a name made by each document as it loads. [Security](security.md) says
+what is checked. Use the script: the messages may change in any version.
