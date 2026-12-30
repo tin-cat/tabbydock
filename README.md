@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.svg">
-    <img src="assets/logo-wordmark.svg" alt="Tabbydock" width="360">
-  </picture>
+  <img src="assets/logo.svg" alt="Tabbydock" width="140">
 </p>
 
 # Tabbydock
