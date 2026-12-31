@@ -4,19 +4,21 @@ import { DECADES, decadeOf, FILMS, length } from './data.mjs';
 import { base } from './where.mjs';
 
 /**
- * [isChanged] is for a page that comes after a form: `public/app.js` then tells the others. [isLive] is for one that
- * shows what the others change, and is drawn again when they do. [script] is a file of its own, besides.
+ * [shows]: what of the archive the page shows: when another tab changes it, the shell loads this page again. [changed]:
+ * what the form that led here has changed. [script] is a file of its own, besides.
  */
-const page = (title, icon, body, { className = '', isChanged = false, isLive = false, script = '' } = {}) => `<!doctype html>
+const page = (title, icon, body, { className = '', shows = [], changed = [], script = '' } = {}) => `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="tabbydock-icon" content="${icon}">
+<meta name="tabbydock-shows" content="${shows.join(' ')}">
+<meta name="tabbydock-changed" content="${changed.join(' ')}">
 <title>${escape(title)}</title>
 <script src="${base}/app.js"></script>
 <script src="${base}/tabbydock/tabbydock.page.global.js"></script>${script && `\n<script src="${base}/${script}" defer></script>`}
 <link rel="stylesheet" href="${base}/app.css">
-<main class="${className}"${isChanged ? ' data-changed' : ''}${isLive ? ' data-live' : ''}>${body}</main>
+<main class="${className}">${body}</main>
 </html>`;
 
 /**
@@ -33,7 +35,7 @@ export function all({ decade }) {
 	const chip = (name, value) => `<a class="chip${value === decade ? ' is-on' : ''}" href="${base}/${value ? '?decade=' + value : ''}"${value === decade ? ' aria-current="true"' : ''}>${name}</a>`;
 	return page('All films', 'film', `
 <header><h1>The collection</h1><nav class="chips" aria-label="Decades">${chip('All', 0)}${DECADES.map(each => chip(each + 's', each)).join('')}</nav></header>
-<ul class="grid">${shown.map(film => `<li><a href="${base}/films/${film.slug}">${poster(film)}<b>${escape(film.title)}</b><span>${film.year}${film.stars ? ' ' + stars(film.stars) : ''}</span></a></li>`).join('')}</ul>`, { isLive: true });
+<ul class="grid">${shown.map(film => `<li><a href="${base}/films/${film.slug}">${poster(film)}<b>${escape(film.title)}</b><span>${film.year}${film.stars ? ' ' + stars(film.stars) : ''}</span></a></li>`).join('')}</ul>`, { shows: ['films'] });
 }
 
 export function film(film, { isChanged }) {
@@ -55,7 +57,7 @@ export function film(film, { isChanged }) {
 		</div>
 	</div>
 </div>
-${near.length ? `<h2>Also from the ${decadeOf(film)}s</h2><ul class="row">${near.map(each => `<li><a href="${base}/films/${each.slug}" title="${escape(each.title)}">${poster(each)}</a></li>`).join('')}</ul>` : ''}`, { isChanged });
+${near.length ? `<h2>Also from the ${decadeOf(film)}s</h2><ul class="row">${near.map(each => `<li><a href="${base}/films/${each.slug}" title="${escape(each.title)}">${poster(each)}</a></li>`).join('')}</ul>` : ''}`, { shows: ['films'], changed: isChanged ? ['films'] : [] });
 }
 
 /** Nothing is shown: pressing play gives the snow of a channel with nothing on it, drawn by `public/player.js` */
@@ -81,12 +83,12 @@ const lines = (films, detail) => `<ol class="lines">${films.map(film => `<li><a 
 
 export function watchlist() {
 	const listed = FILMS.filter(film => film.isListed);
-	return page('Watchlist', 'bookmark', `<h1>Watchlist</h1><p class="quiet">${listed.length} to watch, ${length(listed.reduce((sum, film) => sum + film.minutes, 0))} in all</p>${lines(listed, film => `<em>${length(film.minutes)}</em>`)}`, { className: 'narrow', isLive: true });
+	return page('Watchlist', 'bookmark', `<h1>Watchlist</h1><p class="quiet">${listed.length} to watch, ${length(listed.reduce((sum, film) => sum + film.minutes, 0))} in all</p>${lines(listed, film => `<em>${length(film.minutes)}</em>`)}`, { className: 'narrow', shows: ['films'] });
 }
 
 export function rated() {
 	const mine = FILMS.filter(film => film.stars).sort((one, other) => other.stars - one.stars || other.score - one.score);
-	return page('Your ratings', 'star', `<h1>Your ratings</h1><p class="quiet">${mine.length} of ${FILMS.length} films rated</p>${lines(mine, film => stars(film.stars))}`, { className: 'narrow', isLive: true });
+	return page('Your ratings', 'star', `<h1>Your ratings</h1><p class="quiet">${mine.length} of ${FILMS.length} films rated</p>${lines(mine, film => stars(film.stars))}`, { className: 'narrow', shows: ['films'] });
 }
 
 /** Every year from the first film to the last, and a little more at each end: a year's films stand on it */

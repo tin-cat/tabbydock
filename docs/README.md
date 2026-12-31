@@ -38,6 +38,7 @@ What the library asks of you:
 | The menu, more screens and commands, a search | If you want them | [Options](options.md) |
 | Where layouts are kept | If they are to be kept | [Layouts](layouts.md) |
 | The shell's words in your languages | If not only English | [`texts`](options.md#texts) |
+| The names of what a page shows, and of what a form has changed | If one tab changes what another shows | [Pages](pages.md#saying-what-has-changed) |
 | An address that answers the options again, and their version in your pages | If the menu, the language or the permissions change while the shell is open | [Options](options.md#options-that-change-while-the-shell-is-open) |
 
 ## What it is made of
@@ -47,9 +48,9 @@ What the library asks of you:
 | Written in | TypeScript and CSS, with no dependencies |
 | Licence | MIT |
 | The package | An ES module with its types, and a built file for a site with no build step |
-| Tabbydock's script | 34.0 kB compressed |
-| Tabbydock's styles | 4.8 kB compressed |
-| The script for your pages | 1.9 kB compressed |
+| Tabbydock's script | 34.7 kB compressed |
+| Tabbydock's styles | 4.9 kB compressed |
+| The script for your pages | 2.2 kB compressed |
 | The skin for Tabler | 0.5 kB compressed |
 | Browsers | Chrome and Edge 123, Firefox 147, Safari 26.2, or later |
 | Version | 0.1. Until 1.0 the functions and options may change between versions |

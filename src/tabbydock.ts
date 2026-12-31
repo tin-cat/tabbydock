@@ -19,7 +19,7 @@ import {
 } from './layout.ts';
 import { routeLink } from './links.ts';
 import { openPalette, type OpenPalette, type PaletteGroup, type PaletteItem } from './palette.ts';
-import { fromPage, isAttention, type FarTab, type PageCommand } from './protocol.ts';
+import { fromPage, isAttention, isNames, type FarTab, type PageCommand } from './protocol.ts';
 import { createRail, type MenuSection, type Rail, type Screen } from './rail.ts';
 import { mergeSaved, readSaved, type SavedLayout, type SavedTab, type SavedShell } from './saved.ts';
 import { parse, type LayoutStorage } from './storage.ts';
@@ -134,6 +134,8 @@ export interface TabInfo {
 	isShown: boolean;
 	isAsleep: boolean;
 	isUnsaved: boolean;
+	/** What its page shows has changed since, and it was not loaded again, for the work there is in it */
+	isStale: boolean;
 	/** Whether it asks to be looked at, or for how many things */
 	attention: Attention;
 }
@@ -179,6 +181,8 @@ export interface Tabbydock {
 	update(options: ChangeableOptions): void;
 	/** Asks the application for its options again, with the `refresh` it gave, and takes them. Fails when they cannot be had */
 	refresh(): Promise<void>;
+	/** Says that what the application keeps under these names has changed: the pages that show it are loaded again */
+	changed(names: string[]): void;
 	saveLayout(name: string): Promise<void>;
 	/** Opens a saved layout. False when there is none of that name, or a tab with unsaved work was kept open */
 	openLayout(name: string, options?: OpenLayoutOptions): Promise<boolean>;
@@ -190,6 +194,8 @@ export interface Tabbydock {
 	/** `change`: a tab opened, closed, moved, shown or renamed. `error`: layouts or a search failed. Gives what stops it */
 	on(event: 'change', listener: (state: ShellInfo) => void): () => void;
 	on(event: 'error', listener: (error: unknown) => void): () => void;
+	/** `changed`: a page, the application or another shell of the session said that what is kept under these names has changed */
+	on(event: 'changed', listener: (names: string[]) => void): () => void;
 	/** Takes the shell out of its element, with everything it listens to */
 	destroy(): void;
 }
@@ -211,6 +217,16 @@ interface OpenTab extends Tab {
 	isToPlace: boolean;
 	/** Since when it is out of sight, null on screen */
 	hiddenSince: number | null;
+	/** What its page shows, by names of the application's */
+	shows: string[];
+	/** Its page sees to it itself when what it shows changes, and is not loaded again */
+	isOwn: boolean;
+	/** What it shows has changed, and it has work in it that loading it again would lose */
+	isStale: boolean;
+	/** The shell is loading it again because what it showed had changed: what that page says has changed is old news */
+	isAgain: boolean;
+	/** What changed while its page was on its way, which may have been made before */
+	missed: string[];
 }
 
 /** How long changes rest before they are written, in milliseconds */
@@ -242,7 +258,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 
 	const tabs = new Map<string, OpenTab>();
 	const closed: { saved: SavedTab; desktop: number; area: AreaName; pane: number }[] = [];
-	const listeners = { change: new Set<(state: ShellInfo) => void>(), error: new Set<(error: unknown) => void>() };
+	const listeners = { change: new Set<(state: ShellInfo) => void>(), error: new Set<(error: unknown) => void>(), changed: new Set<(names: string[]) => void>() };
 	let desktops: Desktops = oneDesktop();
 	/** The desktops that were on the screen before this one, the latest first */
 	let left: number[] = [];
@@ -277,6 +293,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			if (options.refresh !== undefined && (version === null || version !== options.version))
 				refresh(version, null, true).catch(onRefreshError);
 		},
+		onChanged: names => tellChanged(names, null, true),
 	});
 	element.classList.toggle('is-opened', windows.isOpened);
 
@@ -284,7 +301,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		onArrive,
 		onLeave: id => {
 			const tab = tabs.get(id)!;
-			Object.assign(tab, { isLoading: true, isUnsaved: false, isHeard: false, commands: [], attention: false });
+			Object.assign(tab, { isLoading: true, isUnsaved: false, isHeard: false, commands: [], attention: false, isOwn: false, missed: [] });
 			render();
 		},
 		onFocus: tab => {
@@ -343,7 +360,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			getTab: id => {
 				const tab = tabs.get(id)!;
 				return {
-					title: tab.title, icon: tab.icon, badge: tab.badge, attention: attentionOf(tab), isUnsaved: tab.isUnsaved, isLoading: tab.isLoading, isAsleep: !frames.has(id),
+					title: tab.title, icon: tab.icon, badge: tab.badge, attention: attentionOf(tab), isUnsaved: tab.isUnsaved, isStale: tab.isStale, isLoading: tab.isLoading, isAsleep: !frames.has(id),
 					canGoBack: canStep(tab, -1), canGoForward: canStep(tab, 1),
 				};
 			},
@@ -504,7 +521,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			tabs: desktops.list.flatMap(desktop => AREA_NAMES.flatMap(area => panesAt(desktop.layout, area).flatMap(pane => pane.tabs.map((id): TabInfo => {
 				const tab = tabs.get(id)!;
 				const isShown = desktop.id === desktops.current && pane.shown === id;
-				return { id, title: tab.title, address: addressOf(tab), desktop: desktop.id, area, isShown, isAsleep: !frames.has(id), isUnsaved: tab.isUnsaved, attention: attentionOf(tab) };
+				return { id, title: tab.title, address: addressOf(tab), desktop: desktop.id, area, isShown, isAsleep: !frames.has(id), isUnsaved: tab.isUnsaved, isStale: tab.isStale, attention: attentionOf(tab) };
 			})))),
 			desktops: desktops.list.map(each => ({ id: each.id, name: nameOf(each), color: colorOf(each)?.id ?? null, isCurrent: each.id === desktops.current, attention: attentionIn(allTabs(each.layout)) })),
 			mainTab: mainTab(layout()),
@@ -650,7 +667,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 	}, { signal });
 
 	function makeOpenTab(id: string, address: string, title: string): OpenTab {
-		return { ...makeTab(id, address, title), badge: null, attention: false, givenAttention: false, isLoading: false, isUnsaved: false, isHeard: false, commands: [], scroll: [0, 0], isToPlace: false, hiddenSince: null };
+		return { ...makeTab(id, address, title), badge: null, attention: false, givenAttention: false, isLoading: false, isUnsaved: false, isHeard: false, commands: [], scroll: [0, 0], isToPlace: false, hiddenSince: null, shows: [], isOwn: false, isStale: false, isAgain: false, missed: [] };
 	}
 
 	/** A saved tab in the shell's list, its page not loaded until it is on screen */
@@ -1081,6 +1098,12 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			case 'refresh':
 				refresh(null, from).catch(onRefreshError);
 				break;
+			case 'changed':
+				tellChanged(message.names, from);
+				break;
+			case 'shows':
+				Object.assign(tab, { shows: message.names, isOwn: message.isOwn });
+				break;
 		}
 		render();
 	}, { signal });
@@ -1094,12 +1117,25 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			window.location.assign(frames.locationOf(id)!);
 			return;
 		}
-		if (!arrived.isSameDocument)
-			tab.isLoading = false;
+		const { isAgain, missed } = tab;
+		if (!arrived.isSameDocument) {
+			Object.assign(tab, { isLoading: false, isStale: false, isAgain: false, missed: [], shows: arrived.shows });
+			// A page the shell asked for again says nothing new: heard, two such pages would load each other without end
+			if (!isAgain)
+				tellChanged(arrived.changed, id);
+		}
 		// A page made with other options than the shell has, or one that says they are stale whatever they are
 		if (arrived.refresh !== null && (arrived.refresh === '' || arrived.refresh !== options.version))
 			refresh(arrived.refresh || null, id).catch(onRefreshError);
 		Object.assign(tab, whereTo(tab, arrived), { title: arrived.title ?? (arrived.address === null ? tab.title : chrome.texts.untitled) });
+		// What it shows changed while it was on its way, and it may have been made before. Nobody has worked in a page
+		// that has just arrived: it is asked for again, unless it came with work in it
+		if (!arrived.isSameDocument && !isAgain && missed.some(name => arrived.shows.includes(name))) {
+			if (tab.isAside || arrived.isUnsaved)
+				tab.isStale = true;
+			else
+				loadAgain(tab);
+		}
 		// The browser's own back may have moved a tab that is behind another: seen, it is understood
 		if (arrived.arrival === 'traverse' && arrived.step === null)
 			changeAll(showAnywhere(desktops, id));
@@ -1431,6 +1467,53 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		}
 	}
 
+	/* What the pages show, and what has changed */
+
+	/**
+	 * What the application keeps under [names] has changed: every page that shows one of them is out of date, but for
+	 * that of [asker], which said so and was made after. [isTold]: another shell of the session said so, which is then
+	 * not told back.
+	 */
+	function tellChanged(names: string[], asker: string | null, isTold = false): void {
+		if (!names.length)
+			return;
+		for (const tab of tabs.values()) {
+			if (tab.id === asker || !frames.has(tab.id))
+				continue;
+			const shown = names.filter(name => tab.shows.includes(name));
+			if (tab.isLoading)
+				tab.missed = [...new Set([...tab.missed, ...names])];
+			else if (shown.length)
+				outdate(tab, shown);
+		}
+		if (!isTold)
+			windows.changed(names);
+		listeners.changed.forEach(listener => listener(names));
+		render();
+	}
+
+	/**
+	 * A page that shows what has changed. One that sees to it itself is told. Another is loaded again as a tab that
+	 * sleeps is, now if it is on screen or a view, when it is shown if not. One with work in it is left, and marked.
+	 */
+	function outdate(tab: OpenTab, names: string[]): void {
+		if (tab.isOwn)
+			frames.tell(tab.id, { type: 'changed', names });
+		else if (!tab.isHeard || tab.isUnsaved || tab.isAside || frames.isTouched(tab.id))
+			tab.isStale = true;
+		else
+			loadAgain(tab);
+	}
+
+	/** As a tab that sleeps: now if it is on screen or a view, when it is shown if not */
+	function loadAgain(tab: OpenTab): void {
+		tab.isAgain = true;
+		if (tab.hiddenSince !== null && tab.single === null)
+			unload(tab);
+		else
+			frames.reload(tab.id);
+	}
+
 	/** The asking that is under way, null with none */
 	let refreshing: Promise<void> | null = null;
 	/** What was asked for meanwhile: once more whatever comes (null), or a version, if what comes is not of it */
@@ -1464,8 +1547,8 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 				const { options: fresh, refused } = readFresh(typeof options.refresh === 'function' ? await options.refresh() : await askOptions(options.refresh!));
 				if (signal.aborted)
 					return;
-				if (refused.length)
-					onError(new Error('Tabbydock: the fresh options named ' + refused.join(', ') + ', which cannot be changed while the shell is open.'));
+				if (refused !== null)
+					onError(new Error('Tabbydock: left out of the fresh options, ' + refused + '.'));
 				apply(fresh, askers);
 				askers.clear();
 				const next = takeNext();
@@ -1551,18 +1634,23 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		announce,
 		update(changed) {
 			const { options: fresh, refused } = readFresh(changed);
-			if (refused.length)
-				throw new Error('Tabbydock: ' + refused.join(', ') + ' cannot be changed while the shell is open.');
+			if (refused !== null)
+				throw new Error('Tabbydock: these cannot be changed while the shell is open, ' + refused + '.');
 			apply(fresh);
 		},
 		refresh: () => refresh(),
+		changed(names) {
+			if (!isNames(names))
+				throw new Error('Tabbydock: what has changed is said as a list of names with no spaces in them, fifty at most.');
+			tellChanged(names, null);
+		},
 		saveLayout,
 		openLayout,
 		get state() {
 			return state();
 		},
 		brand, foot, status,
-		on(event: 'change' | 'error', listener: (value: never) => void) {
+		on(event: 'change' | 'error' | 'changed', listener: (value: never) => void) {
 			const all = listeners[event] as Set<typeof listener>;
 			all.add(listener);
 			return () => all.delete(listener);

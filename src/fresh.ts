@@ -4,7 +4,7 @@
  * `readFresh` gives options of the right shape, or throws and nothing of the shell is changed.
  */
 import { AREA_NAMES } from './layout.ts';
-import type { ChangeableOptions } from './tabbydock.ts';
+import type { ChangeableOptions, TabbydockOptions } from './tabbydock.ts';
 
 type Raw = Record<string, unknown>;
 type Check = (value: unknown) => boolean;
@@ -46,10 +46,13 @@ const CHANGEABLE: Record<keyof ChangeableOptions, Check> = {
 	pagesVersion: isText,
 };
 
+/** The options that are set once, when the shell is made */
+const SET_ONCE: Record<Exclude<keyof TabbydockOptions, keyof ChangeableOptions>, true> = { home: true, scope: true, storage: true, addressBar: true, refresh: true };
+
 export interface Fresh {
 	options: ChangeableOptions;
-	/** What was given besides: options that are set once, or that the shell does not know */
-	refused: string[];
+	/** What was given besides and why it is not taken, to be told to who wrote it; null with nothing */
+	refused: string | null;
 }
 
 /** What [raw] gives the shell to change, or an error that says which option is not as it must be */
@@ -57,10 +60,11 @@ export function readFresh(raw: unknown): Fresh {
 	if (!isObject(raw))
 		throw new Error('Tabbydock: the fresh options are not an object.');
 	const options: Raw = {};
-	const refused: string[] = [];
+	const setOnce: string[] = [];
+	const unknown: string[] = [];
 	for (const [key, value] of Object.entries(raw)) {
 		if (!Object.hasOwn(CHANGEABLE, key))
-			refused.push(key);
+			(Object.hasOwn(SET_ONCE, key) ? setOnce : unknown).push(key);
 		else if (value === undefined)
 			continue;
 		else if (CHANGEABLE[key as keyof ChangeableOptions](value))
@@ -68,5 +72,9 @@ export function readFresh(raw: unknown): Fresh {
 		else
 			throw new Error('Tabbydock: the fresh option "' + key + '" is not what the documentation says it is.');
 	}
-	return { options, refused };
+	const reasons = [
+		...(setOnce.length ? ['set once, when the shell is made: ' + setOnce.join(', ')] : []),
+		...(unknown.length ? ['not options of the shell: ' + unknown.join(', ')] : []),
+	];
+	return { options, refused: reasons.join('; ') || null };
 }

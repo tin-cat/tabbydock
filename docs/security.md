@@ -52,8 +52,8 @@ that change.
 
 A page speaks to the shell through [its marks and its script](pages.md), and each thing it can say is small: its
 title and icon, that it has unsaved work, that it asks to be looked at, the names of its commands, an address to
-open in a tab (of your site and inside the `scope`, or it goes to a tab of the browser), and that the shell's
-options are stale.
+open in a tab (of your site and inside the `scope`, or it goes to a tab of the browser), that the shell's
+options are stale, and the names of what it shows and of what has changed.
 
 - That last one carries nothing. The shell then asks the [`refresh`](options.md#options-that-change-while-the-shell-is-open)
   it was made with, which must be an address of your own site, and takes what that address answers: a page cannot
@@ -63,6 +63,12 @@ options are stale.
   may see: a menu lists screens.
 - What it answers is checked before any of it is used. The menu's titles are shown as text, and its addresses open as
   any other: only pages of your site, inside the `scope`.
+- [What has changed](pages.md#saying-what-has-changed) is said as names, which the shell only compares with the names
+  other pages say they show. Any tab can then make the tabs that show a name load again, each at the address it
+  already has: nothing is opened, and no address comes from the page. A tab with unsaved work, with something
+  typed in it, or that is the answer to a form is never loaded again for it, and a page loaded again for it is not
+  heard if it says the same, so pages cannot keep each other loading. A list with more than fifty names, or a name
+  that is not one, is refused whole.
 - `tabbydock-top` makes the shell go to the address of the page that carries it, which is a page of your site.
 
 ### A script in one page reaches them all

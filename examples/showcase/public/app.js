@@ -1,6 +1,9 @@
-/** What every page of the archive does: wears the colour of the desktop in front, and tells the others what it changed */
+/**
+ * What every page of the archive does: it wears the colour of the desktop in front. That a page is loaded again when
+ * another tab has changed what it shows is not here: the marks `tabbydock-shows` and `tabbydock-changed` of each page
+ * say it, and the shell does the rest.
+ */
 const DESK_KEY = 'parallax:desk';
-const archive = new BroadcastChannel('parallax');
 
 /** The shell writes the colour of its desktop there, and none when the desktop has none */
 function wear() {
@@ -16,22 +19,10 @@ window.addEventListener('storage', event => {
 		wear();
 });
 
+// What a form changed is said once, by the page that follows it: back here, or loaded again, it is not news
 document.addEventListener('DOMContentLoaded', () => {
-	if (document.querySelector('[data-changed]')) {
-		archive.postMessage({ changed: true });
-		// Said once: back here, or loaded again, it is not news
+	if (document.querySelector('meta[name=tabbydock-changed]').content)
 		history.replaceState(history.state, '', location.pathname);
-	}
-});
-
-/** The page's content as it is now on the server, in place: it stays scrolled where it is */
-async function refresh() {
-	const fresh = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
-	document.querySelector('main').replaceChildren(...document.importNode(fresh.querySelector('main'), true).childNodes);
-}
-archive.addEventListener('message', ({ data }) => {
-	if (data.changed && document.querySelector('main[data-live]'))
-		void refresh();
 });
 
 /** The timeline goes along: the wheel of a mouse, which goes down, moves it too */

@@ -47,8 +47,14 @@ function changeable(session) {
 	return { ...options, version: createHash('sha256').update(JSON.stringify(options)).digest('hex').slice(0, 12) };
 }
 
-const page = (title, body, head = '') => `<!doctype html>
-<html lang="en">
+/**
+ * 6. What the shell's own document has that is no option of the shell: its language, and the words of the parts we
+ * fill. It goes in the same answer, under a name that `shell.js` takes out before the shell has the rest.
+ */
+const own = session => ({ lang: session.language, brand: WORDS[session.language].shelfOf + ' ' + PEOPLE[session.person] });
+
+const page = (title, body, head = '', lang = 'en') => `<!doctype html>
+<html lang="${lang}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${title}</title>
@@ -66,22 +72,22 @@ const shelf = (session, words = WORDS[session.language]) => page(words.shelf, `
 <ul class="shelf">${Object.entries(BOOKS).map(([slug, [title, author]]) => `<li><a class="${slug}" href="/books/${slug}"><strong>${title}</strong><span>${author}</span></a></li>`).join('')}</ul>
 <p class="quiet">${words.hint}</p>
 <form method="post" action="/lists" class="row">${tokenField(session)}<input name="title" required maxlength="40" aria-label="${words.newList}" placeholder="${words.newList}"><button>${words.add}</button></form>
-<form method="post" action="/language" class="row">${tokenField(session)}<button>${words.other}</button><button formaction="/sign-out">${words.signOut}</button></form>`, versionOf(session));
-const book = ([title, author, text], session) => page(title, `<article><h1>${title}</h1><p class="quiet">${author}</p><p class="opening">${text}</p><p><a href="/">${WORDS[session.language].shelf}</a></p></article>`, versionOf(session));
+<form method="post" action="/language" class="row">${tokenField(session)}<button>${words.other}</button><button formaction="/sign-out">${words.signOut}</button></form>`, versionOf(session), session.language);
+const book = ([title, author, text], session) => page(title, `<article><h1>${title}</h1><p class="quiet">${author}</p><p class="opening">${text}</p><p><a href="/">${WORDS[session.language].shelf}</a></p></article>`, versionOf(session), session.language);
 // What a person wrote is escaped wherever it is shown
-const list = (title, session) => page(escape(title), `<h1>${escape(title)}</h1><p class="quiet">${WORDS[session.language].empty}</p>`, versionOf(session));
+const list = (title, session) => page(escape(title), `<h1>${escape(title)}</h1><p class="quiet">${WORDS[session.language].empty}</p>`, versionOf(session), session.language);
 // 4. A login page in a tab takes the whole browser window: this mark says so
 const login = () => page('Sign in', `<h1>Whose shelf?</h1><form method="post" action="/login" class="row">${Object.entries(PEOPLE).map(([person, name]) => `<button class="main" name="person" value="${person}">${name}</button>`).join('')}</form><p class="quiet">An example: there is no password.</p>`, '<meta name="tabbydock-top">\n');
 
 const tabbydockShell = session => `<!doctype html>
-<html lang="en">
+<html lang="${own(session).lang}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Shelf</title>
 <link rel="stylesheet" href="/assets/tabbydock.css">
 <link rel="stylesheet" href="/assets/shell.css">
 <script type="module" src="/assets/shell.js"></script>
-<body data-person="${session.person}" data-token="${session.token}" data-options="${escape(JSON.stringify(changeable(session)))}"><div id="shell"></div></body>
+<body data-person="${session.person}" data-token="${session.token}" data-options="${escape(JSON.stringify(changeable(session)))}"><div id="shell"><p data-tabbydock-brand><span class="tabbydock-rail-title">${own(session).brand}</span></p></div></body>
 </html>`;
 
 const assets = Object.fromEntries([
@@ -133,7 +139,7 @@ async function answer(request, response) {
 
 	// 6. The options of the moment, for a shell that a page has told they are stale
 	if (pathname === '/shell.json')
-		return response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(changeable(session)));
+		return response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ ...changeable(session), own: own(session) }));
 
 	if (request.method === 'POST') {
 		if (!isSame(form.get('token'), session.token))

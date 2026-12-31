@@ -89,7 +89,8 @@ its styles: allow them with `img-src 'self' data:` in your policy.
 | `--tabbydock-tab-width` | The most a tab is wide |
 | `--tabbydock-tab-surface` | The background of the tab shown |
 | `--tabbydock-tab-line` | The lines at the sides of the tab shown |
-| `--tabbydock-tab-mark` | The thickness of the mark on the tab shown |
+| `--tabbydock-tab-surface-focused` | The background of the tab shown in the column worked in: as it comes, that of the others with a little of the accent |
+| `--tabbydock-tab-mark` | The thickness of a line under the tab shown, in the accent in the column worked in. `0px` as it comes: no line |
 | `--tabbydock-tab-inset` | The space around a tab in its strip: with some, a tab is a pill |
 | `--tabbydock-tab-radius` | The corners of a tab |
 

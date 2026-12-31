@@ -2,6 +2,32 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
+## 0.1.0-beta.4
+
+- Tabs know when another tab has changed what they show. A page says what it shows with
+  `<meta name="tabbydock-shows" content="orders order:1042">`, by names the application makes up, and the page that
+  follows a form says what was changed with `<meta name="tabbydock-changed">`. The shell loads again the tabs that
+  show it: those on screen now, the others when they are next shown. A tab with unsaved work, with something typed in
+  it, or that is the answer to a form is left alone and marked as out of date. `TabbydockPage.changed()` says it from
+  a script, a page that listens with `TabbydockPage.on('changed')` brings itself up to date and is not loaded,
+  `dock.changed()` and `dock.on('changed')` do the same from the shell, and each tab of `dock.state` has `isStale`.
+  The other windows of the person are told. New text `stale`.
+- **Changed:** the tab shown has no line under it. The one in the column worked in is told by its background, which
+  takes a little of the accent (`--tabbydock-tab-surface-focused`). For the line, set `--tabbydock-tab-mark` to its
+  thickness, which is now `0px` as it comes.
+- New example, `changed`: the orders of a bakery. The showcase uses the same marks in place of a channel of its own.
+- The Symfony recipe says what a form changed with a flash.
+- When fresh options name something that is not taken, `on('error')` says which are set once and which are not options
+  of the shell at all. It said of both that they cannot be changed while the shell is open. `dock.update()` says it the
+  same way. What is taken and what is not has not changed.
+- Documentation: options left out of a `refresh` answer stay, and those named are taken whole; what the shell does with
+  one it does not know; how the application's own parts and the `lang` of the document follow a change of language, in a
+  `refresh` that is a function; tabs keep their old titles until their pages are loaded again. The Symfony recipe has
+  the whole entry point for AssetMapper with layouts on the server, and a cheaper version for a large menu.
+- The server example changes its brand and the language of its document with the rest.
+- The showcase, `npm run example` and the demo of the website, is another: an archive of science fiction films in
+  three desktops, given as a first layout, in place of the botanic garden.
+
 ## 0.1.0-beta.3
 
 - The shell takes a new menu, new words and the other options that can change while it is open, with no page loaded
@@ -23,8 +49,6 @@ Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and 
 - The menu's items light up at once under the pointer.
 - With the menu folded, a screen reader says the name of an item that has a count, and not the count alone.
 - The line under the selected tab follows the corners of the tab when they are round.
-- The showcase, `npm run example` and the demo of the website, is another: an archive of science fiction films in
-  three desktops, given as a first layout, in place of the botanic garden.
 
 ## 0.1.0-beta.2
 

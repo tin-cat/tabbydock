@@ -1,0 +1,15 @@
+body {
+	margin: 0;
+}
+
+.tabbydock {
+	--tabbydock-surface: light-dark(#fbf6ee, #1d1a16);
+	--tabbydock-surface-quiet: light-dark(#f1e8d9, #14120f);
+	--tabbydock-surface-hover: light-dark(#e9dcc7, #2c2721);
+	--tabbydock-line: light-dark(#dccfb8, #3d362d);
+	--tabbydock-text: light-dark(#2a241c, #eee6d8);
+	--tabbydock-text-quiet: light-dark(#6f6453, #ac9f8a);
+	--tabbydock-accent: light-dark(#a4481a, #f0a877);
+	--tabbydock-accent-text: light-dark(#fff, #1f1108);
+	--tabbydock-page: var(--tabbydock-surface);
+}

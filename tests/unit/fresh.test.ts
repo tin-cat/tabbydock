@@ -11,16 +11,18 @@ it('fresh options are taken as they are given, each one that may change', () => 
 		shortcuts: { palette: 'Ctrl+P', closeTab: null },
 		desktopColors: [{ id: 'sales', name: 'Sales', color: '#0a7f5a' }],
 	};
-	assert.deepEqual(readFresh(given), { options: given, refused: [] });
+	assert.deepEqual(readFresh(given), { options: given, refused: null });
 	const run = (): void => {};
 	assert.deepEqual(readFresh({ commands: [{ title: 'New', run }], search: run, icons: run }).options, { commands: [{ title: 'New', run }], search: run, icons: run });
-	assert.deepEqual(readFresh({ name: undefined }), { options: {}, refused: [] });
+	assert.deepEqual(readFresh({ name: undefined }), { options: {}, refused: null });
 });
 
-it('what is set once, or is not an option, is left out and named', () => {
+it('what is set once, or is not an option, is left out and named, each as what it is', () => {
 	assert.deepEqual(readFresh({ name: 'Office', home: '/other', scope: '/', storage: 'x', addressBar: 'hash', refresh: '/again', constructor: 1, color: 'red' }), {
-		options: { name: 'Office' }, refused: ['home', 'scope', 'storage', 'addressBar', 'refresh', 'constructor', 'color'],
+		options: { name: 'Office' }, refused: 'set once, when the shell is made: home, scope, storage, addressBar, refresh; not options of the shell: constructor, color',
 	});
+	assert.equal(readFresh({ menus: [] }).refused, 'not options of the shell: menus');
+	assert.equal(readFresh({ home: '/other' }).refused, 'set once, when the shell is made: home');
 });
 
 it('an option that is not as it must be is refused with all the others', () => {

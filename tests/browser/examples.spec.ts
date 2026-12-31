@@ -59,6 +59,49 @@ test('page: a letter names its tab, has unsaved work, and is kept', async ({ pag
 	await expect(shownTab(page)).toHaveAccessibleName('The postman (unsaved work)');
 });
 
+test('changed: the list is loaded again, the board draws itself again, and a note being written is left alone', async ({ page }, info) => {
+	// It keeps the orders in its memory: each run has a server of its own
+	const port = 4350 + info.parallelIndex;
+	const server = spawn(process.execPath, ['examples/changed/server.mjs'], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] });
+	try {
+		await once(server.stdout, 'data');
+		await page.goto(`http://localhost:${port}/`);
+		await expect(tabs(page).first()).toBeVisible();
+		await settled(page);
+		const list = pageOf(page, 'Orders');
+		const board = pageOf(page, 'Board');
+		await expect(list.locator('.orders li').first()).toContainText('In the oven');
+		await expect(board.locator('[data-count]')).toHaveText(['2', '1', '1']);
+
+		// A second tab of the same order, with a note begun in it
+		const ofOrder = () => page.frames().filter(frame => frame.url().endsWith('/orders/0'));
+		await expect.poll(() => ofOrder().length).toBe(1);
+		const [order] = ofOrder();
+		await list.getByRole('link', { name: /Two rye loaves/ }).click(newTab);
+		await expect.poll(() => ofOrder().length).toBe(2);
+		const written = ofOrder().find(frame => frame !== order)!;
+		// It opened behind the list: it is brought in front, as whoever writes in it would
+		await tabs(page).nth(1).click();
+		await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+		await written.getByLabel('Note').fill('And one more');
+		await expect(page.getByRole('tab', { name: 'Two rye loaves (unsaved work)' })).toHaveCount(1);
+
+		await order!.getByRole('button', { name: 'Ready' }).click();
+		// The list is behind now: it is loaded again when it is next shown
+		await page.getByRole('tab', { name: 'Orders', exact: true }).click();
+		await expect(list.locator('.orders li').first()).toContainText('Ready');
+		await expect(board.locator('[data-count]')).toHaveText(['2', '0', '2']);
+		await expect(board.getByRole('status')).toContainText('Drawn again once with nothing loaded');
+		await expect(page.getByRole('tab', { name: /out of date/ })).toHaveCount(1);
+		await page.getByRole('tab', { name: /out of date/ }).click();
+		await expect(written.getByLabel('Note')).toHaveValue('And one more');
+	}
+	finally {
+		server.kill();
+		await once(server, 'exit');
+	}
+});
+
 test('server: each person has their own layouts, which nobody without the token changes', async ({ page, context }, info) => {
 	// It keeps the layouts in its memory: each run has a server of its own
 	const port = 4330 + info.parallelIndex;
@@ -101,6 +144,9 @@ test('server: each person has their own layouts, which nobody without the token 
 		await screen(page).getByRole('button', { name: 'Leer en español' }).click();
 		await expect(menu.getByRole('button', { name: 'Buscar' })).toBeVisible();
 		await expect(menu.getByRole('link', { name: 'Estante' })).toBeVisible();
+		// And what is the application's in the shell's document, which its own `refresh` sees to
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+		await expect(menu.getByText('El estante de Inés')).toBeVisible();
 		await tab(page, 'Pride and Prejudice').click();
 		await expect(screen(page).getByRole('link', { name: 'Estante' })).toBeVisible();
 		await tab(page, 'Estante').click();

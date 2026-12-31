@@ -145,10 +145,12 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 | `showDesktop(id)` | Shows another [desktop](#desktops) |
 | `announce(text)` | Says something to a screen reader |
 | `update(options)` | Changes [options](#options-that-change-while-the-shell-is-open) you have at hand; those not named stay |
+| `changed(names)` | Says that something your application keeps [has changed](pages.md#saying-what-has-changed), as a list of names: the tabs that show it are loaded again, or marked as out of date. For a change no page says, such as one your server tells of. It refuses a list that is not names |
 | `refresh()` | Asks your application for its options again, with the `refresh` it was given, and takes them. A promise, which fails when they could not be had |
 | `saveLayout(name)`, `openLayout(name, options)` | Saves the arrangement, or opens a saved one. Promises. `openLayout` gives false when there is none of that name, or a tab with unsaved work was kept open. With `newDesktop: true` in the options, it opens in a [desktop](#desktops) of its own and closes nothing |
 | `on('change', listener)` | Calls it, with the state, when a tab is opened, closed, moved, shown or renamed. Gives back what stops it |
-| `on('error', listener)` | Calls it when layouts could not be read or kept, a search failed, or fresh options could not be had |
+| `on('changed', listener)` | Calls it, with the names, each time a page, `changed()` or another window of the person says that something has changed |
+| `on('error', listener)` | Calls it when layouts could not be read or kept, a search failed, or fresh options could not be had or [had something the shell does not take](#options-that-change-while-the-shell-is-open) |
 | `destroy()` | Takes the shell out of its element |
 
 `open` takes:
@@ -165,7 +167,7 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 
 | | |
 |---|---|
-| `tabs` | Those of every desktop, each with `id`, `title`, `address`, `desktop` (the id of the one it is in), `area`, `isShown`, `isAsleep`, `isUnsaved` and `attention` |
+| `tabs` | Those of every desktop, each with `id`, `title`, `address`, `desktop` (the id of the one it is in), `area`, `isShown`, `isAsleep`, `isUnsaved`, `isStale` (it shows something that [has changed since](pages.md#saying-what-has-changed), and was not loaded again) and `attention` |
 | `desktops` | Each with `id`, `name`, the id of its `color` (null with none), `isCurrent` and `attention`, what its tabs ask for together |
 | `mainTab` | The tab the menu and the address bar follow |
 | `focusedTab` | The one the keys act on |
@@ -197,8 +199,12 @@ and put the version in every page, in the `<head>` of your layout:
 ```
 
 The version is any text that is another when the options would be: a hash of the menu, the language and the
-permissions, a counter, a date. When a page arrives in a tab with a version that is not the shell's, the shell asks
-`refresh` and takes the answer, which is the options that can change and their new `version`:
+permissions, a counter, a date. It is worked out for every page, so a hash of the whole costs each page the making of
+the menu: nothing in a small application, and in a larger one a counter kept with what the menu depends on
+[is cheaper](frameworks/symfony.md#a-cheaper-version).
+
+When a page arrives in a tab with a version that is not the shell's, the shell asks `refresh` and takes the answer,
+which is the options that can change and their new `version`:
 
 ```json
 { "version": "9a20", "menu": [{ "items": [{ "title": "Orders", "address": "/office/orders" }] }], "texts": { "search": "Buscar" } }
@@ -216,7 +222,8 @@ Other ways to say it:
 | `TabbydockPage.refreshShell()` | The same from [the page's script](pages.md#saying-that-the-shells-options-are-stale), for a page that saves without being loaded again |
 | `dock.refresh()` | The same from your own script in the shell |
 
-`refresh` can be a function, for options JSON cannot hold: `refresh: async () => ({ commands: await commands() })`.
+`refresh` can be a function, for options JSON cannot hold: `refresh: async () => ({ commands: await commands() })`. It
+is also where you change [what is yours in the shell's document](#your-own-parts-and-the-documents-language).
 
 What happens:
 
@@ -224,6 +231,14 @@ What happens:
   `addressBar` and `refresh` itself are set once: named in an answer, they are left out and
   [`on('error')`](#functions) is told. When one of them has to change, it is another person or another
   application: load the window again, with [`tabbydock-top`](server.md#4-the-sign-in-page).
+- **What is not named stays as it was**, as with `update()`: a `search` or `icons` given as a function when the shell was
+  made is still there after an answer in JSON. What is named takes the place of the old one whole. So `texts` has all
+  your words each time, since those not in it are in English again, and to take the menu away the answer says
+  `"menu": []`.
+- **What the shell does not know** is left out too, the rest is taken, and `on('error')` is told its name: it may be
+  an option written wrong. To send something of your own in the same answer, take it out in a `refresh` that is a
+  function, [as below](#your-own-parts-and-the-documents-language). `update()` is stricter: given an option that is set
+  once or that it does not know, it throws and changes nothing.
 - **A page hands nothing over.** It can only make the shell ask, and what the shell takes is what your address
   answers. [Security](security.md#what-a-page-can-make-the-shell-do) has more.
 - **An answer that is not right** (an error, something that is no JSON, a menu that is not a menu) changes nothing:
@@ -236,6 +251,45 @@ What happens:
 - **The other windows** of the person (a [tab in a window of its own](#tabs-in-windows-of-their-own), the shell in
   another tab of the browser) are told, and each asks for itself.
 - **Asked many times at once**, the shell asks once, and once more after if it was asked meanwhile.
+
+### Your own parts and the document's language
+
+The [parts you fill](#parts-of-the-shell-you-fill) (the brand, the foot, the status) and the `lang` of the shell's own
+document are yours: the shell never changes them, and after a change of language they stay in the old one. Change them
+in a `refresh` that is a function. It asks your address, changes what is yours, and gives the shell the rest:
+
+```js
+const signOut = document.querySelector('#sign-out');
+
+async function refresh() {
+	const response = await fetch('/office/shell.json', { cache: 'no-store', redirect: 'error' });
+	if (!response.ok)
+		throw new Error('The options answered ' + response.status);
+	const { own, ...fresh } = await response.json();
+	document.documentElement.lang = own.lang;
+	signOut.textContent = own.signOut;
+	return fresh;
+}
+
+createTabbydock(element, { ...options, refresh });
+```
+
+```json
+{ "version": "9a20", "texts": { "search": "Buscar" }, "own": { "lang": "es", "signOut": "Salir" } }
+```
+
+`own` is a name of this example, for whatever your address adds to the options. Take it out, as here, or the shell
+tells `on('error')` of it. Whatever it depends on has to change the `version` too, or nobody asks.
+
+- `options` is what the shell is made with, its `version` among it. The `version` of each answer is in `fresh`.
+- An answer that cannot be had throws before anything is changed. One that the shell then refuses, such as a menu that
+  is not a menu, leaves the shell as it was, but your parts are already changed.
+- Each window of the person calls its own `refresh`, so your parts change in all of them.
+- With `dock.update()`, change your parts beside it.
+- It needs a script of yours that makes the shell. The `data-tabbydock` attribute holds JSON, which has no functions:
+  with the built file, leave the attribute out and call `Tabbydock.createTabbydock`.
+
+[`examples/server`](../examples/server/public/shell.js) does it, with its brand.
 
 ### The pages in the tabs
 
@@ -250,7 +304,13 @@ pages were made with, such as the language.
 When an answer's is not the one the shell had, the pages nothing is lost with are loaded again, by the rules of
 [sleep](pages.md#sleep): those on screen now, at the same address, and the others when they are next shown. A page
 with unsaved work, one something was typed in, and the answer to a form stay as they are, and so does the page that
-said the options were stale, which was made after the change. Leave `pagesVersion` as it was and no page is loaded.
+said the options were stale, which was made after the change.
+
+The title of a tab is its page's. Until a page is loaded again its tab keeps the title it had, so after a change of
+language the tabs you have not been to since are still in the old one, beside others in the new. Each changes when you
+show it. That is not a fault: to have the titles at once, every page would have to be loaded at once.
+
+Leave `pagesVersion` as it was and no page is loaded.
 
 ## Parts of the shell you fill
 

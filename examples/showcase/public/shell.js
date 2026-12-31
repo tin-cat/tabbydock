@@ -114,10 +114,8 @@ async function count() {
 	const { listed } = await (await fetch(at('/counts.json'))).json();
 	dock.update({ menu: menuWith(listed || null) });
 }
-new BroadcastChannel('parallax').addEventListener('message', ({ data }) => {
-	if (data.changed)
-		void count();
-});
+// Whoever says that a film has changed (a page, another window), the menu counts again
+dock.on('changed', () => void count());
 void count();
 
 /** The pages wear the colour of the desktop in front, as the shell does: app.js reads it, and hears when it changes */

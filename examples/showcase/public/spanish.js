@@ -1,7 +1,7 @@
 /** The shell's words in Spanish: what an application gives for each language it speaks */
 export const SPANISH = {
 	untitled: 'Sin título', closeArea: 'Cerrar esta zona', tabs: 'Pestañas', menu: 'Menú', mainArea: 'Zona principal', leftArea: 'Zona izquierda', topArea: 'Zona superior', rightArea: 'Zona derecha', bottomArea: 'Zona inferior',
-	resizeColumns: 'Ancho de las columnas', resizeRows: 'Alto de las filas', resizeLeft: 'Ancho de la zona izquierda', resizeTop: 'Alto de la zona superior', resizeRight: 'Ancho de la zona derecha', resizeBottom: 'Alto de la zona inferior', more: 'Más sobre esta pestaña', unsaved: 'sin guardar', attention: 'pide atención', attentionCount: 'pide atención: {count}', desktops: 'Escritorios', desktopName: 'Escritorio {number}',
+	resizeColumns: 'Ancho de las columnas', resizeRows: 'Alto de las filas', resizeLeft: 'Ancho de la zona izquierda', resizeTop: 'Alto de la zona superior', resizeRight: 'Ancho de la zona derecha', resizeBottom: 'Alto de la zona inferior', more: 'Más sobre esta pestaña', unsaved: 'sin guardar', stale: 'desactualizada', attention: 'pide atención', attentionCount: 'pide atención: {count}', desktops: 'Escritorios', desktopName: 'Escritorio {number}',
 	cancel: 'Cancelar', close: 'Cerrar', unfoldPart: 'Abrir esta parte', unfoldRail: 'Abrir el menú',
 	search: 'Buscar', searchHint: 'Busca pestañas, pantallas y órdenes', searching: 'Buscando', noResults: 'No se ha encontrado nada', groupPage: 'Esta página', groupTabs: 'Pestañas abiertas',
 	groupScreens: 'Pantallas', groupLayouts: 'Distribuciones guardadas', groupCommands: 'Órdenes', groupWindow: 'Ventana', groupResults: 'Resultados',
