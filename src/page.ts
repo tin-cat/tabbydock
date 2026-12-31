@@ -11,12 +11,16 @@
  * - `<meta name="tabbydock-refresh" content="7">`: the version of the shell's options the page was made with. A shell
  *   that has another asks the application for them again; with nothing in `content`, it always does. The shell reads
  *   this mark itself, so it works in a page without this script too.
+ * - `<meta name="tabbydock-shows" content="orders">`: what the page shows, by names of the application's. When a page
+ *   says one of them has changed, this one is loaded again, if nothing is lost with it.
+ * - `<meta name="tabbydock-changed" content="orders order:1042">`: what has changed, in the page that follows the
+ *   change. The shell reads these two marks itself, so they work in a page without this script too.
  * - `<button data-tabbydock-command="Archive">`: offered in the palette, where choosing it presses it. With
  *   `data-tabbydock-icon` and `data-tabbydock-keywords` if wanted.
  */
 import type { Attention } from './attention.ts';
 import type { AreaName } from './layout.ts';
-import { fromShell, PAGE_KEY, toShell, type PageCommand, type PageMessage } from './protocol.ts';
+import { fromShell, namesOf, PAGE_KEY, toShell, type PageCommand, type PageMessage } from './protocol.ts';
 
 export interface OfferedCommand {
 	title: string;
@@ -45,7 +49,9 @@ let attention: Attention = false;
 let marked: string | null = null;
 let offered: OfferedCommand[] = [];
 let runnable = new Map<string, () => void>();
-const listeners = { shown: new Set<() => void>(), hidden: new Set<() => void>() };
+const listeners = { shown: new Set<() => void>(), hidden: new Set<() => void>(), changed: new Set<(names: string[]) => void>() };
+/** What was last said of what the page shows: at first, nothing, and that it is loaded again */
+let shown = JSON.stringify([[], false]);
 
 /** Whether the page is in a tab of a shell; known a moment after it loads */
 export const isInShell = (): boolean => isWelcome;
@@ -96,10 +102,41 @@ export function refreshShell(): void {
 	say({ type: 'refresh' });
 }
 
-/** Calls [listener] each time the page's tab comes on screen, or leaves it. Gives back what stops it */
-export function on(event: 'shown' | 'hidden', listener: () => void): () => void {
-	listeners[event].add(listener);
-	return () => listeners[event].delete(listener);
+/**
+ * Says that something the application keeps has changed, by names of its own such as `orders` or `order:1042`: the
+ * pages that show it, in the other tabs, are then out of date. For a page that changes it without being loaded again;
+ * one that is loaded after the change says it with its `tabbydock-changed` mark.
+ */
+export function changed(...names: string[]): void {
+	say({ type: 'changed', names: namesOf(names.join(' ')) });
+}
+
+/**
+ * Calls [listener] each time the page's tab comes on screen, or leaves it. With `changed`, each time something the
+ * page shows has changed, with the names of what did: the page then sees to it itself and is not loaded again.
+ * Gives back what stops it.
+ */
+export function on(event: 'shown' | 'hidden', listener: () => void): () => void;
+export function on(event: 'changed', listener: (names: string[]) => void): () => void;
+export function on(event: 'shown' | 'hidden' | 'changed', listener: (names: string[]) => void): () => void {
+	const all = listeners[event] as Set<typeof listener>;
+	all.add(listener);
+	sayShows();
+	return () => {
+		all.delete(listener);
+		sayShows();
+	};
+}
+
+/** What the page shows, and whether it sees to its changes itself: said when either is another */
+function sayShows(): void {
+	const names = namesOf(document.querySelector<HTMLMetaElement>('meta[name="tabbydock-shows"]')?.content);
+	const isOwn = listeners.changed.size > 0;
+	const now = JSON.stringify([names, isOwn]);
+	if (now === shown)
+		return;
+	shown = now;
+	say({ type: 'shows', names, isOwn });
 }
 
 function sayCommands(): void {
@@ -124,6 +161,7 @@ function sayCommands(): void {
 function sayHead(): void {
 	const icon = document.querySelector<HTMLMetaElement>('meta[name="tabbydock-icon"]');
 	say({ type: 'about', title: document.title.trim().slice(0, 300) || null, icon: icon?.content || null });
+	sayShows();
 	const mark = document.querySelector<HTMLMetaElement>('meta[name="tabbydock-attention"]');
 	const written = mark && mark.content.trim();
 	// Only when the mark is another: what a script has said since is not undone by a change of title
@@ -155,6 +193,8 @@ function start(): void {
 		const message = fromShell(event, origin, window.parent);
 		if (message?.type === 'run')
 			runnable.get(message.command)?.();
+		else if (message?.type === 'changed')
+			listeners.changed.forEach(listener => listener(message.names));
 		else if (message) {
 			isWelcome = true;
 			const wasShown = isShown;

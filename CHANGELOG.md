@@ -2,6 +2,22 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
+## 0.1.0-beta.4
+
+- Tabs know when another tab has changed what they show. A page says what it shows with
+  `<meta name="tabbydock-shows" content="orders order:1042">`, by names the application makes up, and the page that
+  follows a form says what was changed with `<meta name="tabbydock-changed">`. The shell loads again the tabs that
+  show it: those on screen now, the others when they are next shown. A tab with unsaved work, with something typed in
+  it, or that is the answer to a form is left alone and marked as out of date. `TabbydockPage.changed()` says it from
+  a script, a page that listens with `TabbydockPage.on('changed')` brings itself up to date and is not loaded,
+  `dock.changed()` and `dock.on('changed')` do the same from the shell, and each tab of `dock.state` has `isStale`.
+  The other windows of the person are told. New text `stale`.
+- **Changed:** the tab shown has no line under it. The one in the column worked in is told by its background, which
+  takes a little of the accent (`--tabbydock-tab-surface-focused`). For the line, set `--tabbydock-tab-mark` to its
+  thickness, which is now `0px` as it comes.
+- New example, `changed`: the orders of a bakery. The showcase uses the same marks in place of a channel of its own.
+- The Symfony recipe says what a form changed with a flash.
+
 ## 0.1.0-beta.3
 
 - The shell takes a new menu, new words and the other options that can change while it is open, with no page loaded

@@ -7,7 +7,7 @@
  */
 import { tabAddress, type Site } from './addresses.ts';
 import { make, panelElementId, tabElementId } from './elements.ts';
-import { PAGE_KEY, toPage, type ShellMessage } from './protocol.ts';
+import { namesOf, PAGE_KEY, toPage, type ShellMessage } from './protocol.ts';
 import type { Arrival } from './tabs.ts';
 
 /** What a frame shows once it has arrived somewhere */
@@ -32,6 +32,12 @@ export interface Arrived {
 	 * mark's `content`, empty for a page that only says they are stale. Null with no mark
 	 */
 	refresh: string | null;
+	/** What the page says has changed, with `<meta name="tabbydock-changed">`: names of the application's */
+	changed: string[];
+	/** What the page shows, with `<meta name="tabbydock-shows">`, by the same names */
+	shows: string[];
+	/** It has unsaved work as it arrives: a form marked so from the start, which came back with an error */
+	isUnsaved: boolean;
 }
 
 export interface FrameEvents {
@@ -119,7 +125,7 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 		const page = framed.frame.contentDocument;
 		if (!view || !page) {
 			// A page of another site, or one the browser refused to frame: nothing of it can be read
-			events.onArrive(tab, { address: null, title: null, arrival: 'push', step: null, isFormAnswer: false, isSameDocument: false, isFirst, isTop: false, refresh: null });
+			events.onArrive(tab, { address: null, title: null, arrival: 'push', step: null, isFormAnswer: false, isSameDocument: false, isFirst, isTop: false, refresh: null, changed: [], shows: [], isUnsaved: false });
 			return;
 		}
 
@@ -136,6 +142,9 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 			isFirst,
 			isTop: page.querySelector('meta[name="tabbydock-top"]') !== null,
 			refresh: page.querySelector<HTMLMetaElement>('meta[name="tabbydock-refresh"]')?.content.trim() ?? null,
+			changed: namesOf(page.querySelector<HTMLMetaElement>('meta[name="tabbydock-changed"]')?.content),
+			shows: namesOf(page.querySelector<HTMLMetaElement>('meta[name="tabbydock-shows"]')?.content),
+			isUnsaved: page.querySelector('form[data-tabbydock-unsaved="now"]') !== null,
 		});
 		listen(tab, framed, view, page);
 		if (framed.scroll) {
@@ -189,6 +198,9 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 				isFirst: false,
 				isTop: false,
 				refresh: null,
+				changed: [],
+				shows: [],
+				isUnsaved: false,
 			});
 		});
 	}

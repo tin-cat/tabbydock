@@ -18,6 +18,8 @@ export interface TabView {
 	badge: string | null;
 	attention: Attention;
 	isUnsaved: boolean;
+	/** What it shows has changed since, and it could not be loaded again */
+	isStale: boolean;
 	isLoading: boolean;
 	isAsleep: boolean;
 	canGoBack: boolean;
@@ -390,7 +392,7 @@ export function createDock(root: HTMLElement, element: HTMLElement, texts: Texts
 		setText(part.title, view.title);
 		setText(part.badge, view.badge ?? '');
 		part.mark.set(view.attention);
-		setText(part.unsaved, view.isUnsaved ? ' (' + texts.unsaved + ')' : '');
+		setText(part.unsaved, (view.isUnsaved ? ' (' + texts.unsaved + ')' : '') + (view.isStale ? ' (' + texts.stale + ')' : ''));
 		if (part.iconName !== view.icon) {
 			part.iconName = view.icon;
 			const drawn = view.icon === null ? null : events.drawIcon(view.icon);
@@ -398,11 +400,12 @@ export function createDock(root: HTMLElement, element: HTMLElement, texts: Texts
 		}
 		// In place of an icon, for a tab that has none and is seen by it alone
 		part.icon.dataset.letter = [...view.title][0] ?? '';
-		part.element.title = view.title;
+		part.element.title = view.isStale ? view.title + ' (' + texts.stale + ')' : view.title;
 		part.element.classList.toggle('is-shown', isShown);
 		part.element.classList.toggle('is-loading', view.isLoading);
 		part.element.classList.toggle('is-asleep', view.isAsleep);
 		part.element.classList.toggle('is-unsaved', view.isUnsaved);
+		part.element.classList.toggle('is-stale', view.isStale);
 		part.button.setAttribute('aria-selected', String(isShown));
 		// One stop for the Tab key in each strip; the arrows go along it
 		part.button.tabIndex = isShown ? 0 : -1;

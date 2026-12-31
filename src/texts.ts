@@ -38,6 +38,8 @@ export interface Texts {
 	more: string;
 	/** Added to the name of a tab with unsaved work, for a screen reader */
 	unsaved: string;
+	/** Added to the name of a tab whose page shows something that has changed since, and was not loaded again */
+	stale: string;
 	/** Added in the same way to what asks to be looked at. {count}: how many things wait there */
 	attention: string;
 	attentionCount: string;
@@ -133,6 +135,7 @@ export const ENGLISH: Texts = {
 	resizeBottom: 'Height of the bottom area',
 	more: 'More about this tab',
 	unsaved: 'unsaved work',
+	stale: 'out of date',
 	attention: 'needs attention',
 	attentionCount: 'needs attention: {count}',
 	desktops: 'Desktops',

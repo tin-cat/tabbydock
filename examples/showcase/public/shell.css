@@ -28,15 +28,12 @@ body {
 	--tabbydock-strip-surface: var(--surface);
 	--tabbydock-strip-height: 2.5rem;
 	--tabbydock-tab-surface: var(--raised);
+	--tabbydock-tab-surface-focused: color-mix(in srgb, var(--accent) 15%, var(--surface));
 	--tabbydock-tab-line: transparent;
 	--tabbydock-tab-mark: 0px;
 	--tabbydock-tab-inset: 4px;
 	--tabbydock-tab-radius: calc(var(--radius) * 0.6);
 	--tabbydock-control-radius: calc(var(--radius) * 0.6);
-}
-
-[data-style="glasshouse"] .tabbydock-pane.is-focused .tabbydock-tab.is-shown {
-	background: color-mix(in srgb, var(--accent) 15%, var(--surface));
 }
 
 [data-style="herbarium"] .tabbydock {

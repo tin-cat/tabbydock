@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { fromPage, fromPeer, fromShell, toPage, toPeer, toShell } from '../../src/protocol.ts';
+import { fromPage, fromPeer, fromShell, namesOf, toPage, toPeer, toShell } from '../../src/protocol.ts';
 
 const origin = 'https://app.test';
 const frame = {} as Window;
@@ -17,6 +17,20 @@ it('a page is heard, and known by the shell it speaks from', () => {
 
 it('a page that says the options are stale hands nothing over: the shell asks the application', () => {
 	assert.deepEqual(page({ type: 'refresh', menu: [{ items: [{ title: 'Its own', address: '/x' }] }], texts: { search: 'Its own' }, options: {} })?.message, { page: 'p', type: 'refresh' });
+});
+
+it('what has changed and what is shown are names with no spaces, not too many and not too long', () => {
+	assert.deepEqual(page({ type: 'changed', names: ['orders', 'order:1042'] })?.message, { page: 'p', type: 'changed', names: ['orders', 'order:1042'] });
+	assert.deepEqual(page({ type: 'shows', names: [], isOwn: true })?.message, { page: 'p', type: 'shows', names: [], isOwn: true });
+	for (const names of ['orders', ['two words'], [''], [3], ['x'.repeat(101)], Array.from({ length: 51 }, (_, index) => 'n' + index), null])
+		assert.equal(page({ type: 'changed', names }), null, JSON.stringify(names));
+	assert.equal(page({ type: 'shows', names: ['orders'] }), null);
+	assert.deepEqual(namesOf('  orders  order:1042\norders '), ['orders', 'order:1042']);
+	assert.deepEqual(namesOf(null), []);
+	assert.deepEqual(namesOf('x'.repeat(101) + ' kept'), ['kept']);
+	assert.equal(namesOf(Array.from({ length: 60 }, (_, index) => 'n' + index).join(' ')).length, 50);
+	assert.deepEqual(fromShell(event({ tabbydock: 'shell', type: 'changed', names: ['orders'] }), origin, frame), { type: 'changed', names: ['orders'] });
+	assert.equal(fromShell(event({ tabbydock: 'shell', type: 'changed', names: 'orders' }), origin, frame), null);
 });
 
 it('no other site is heard, no window that is not one of ours, and nothing in another shape', () => {

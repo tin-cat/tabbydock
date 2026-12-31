@@ -1,13 +1,14 @@
-/** What every page of the garden does: tells the others when it has changed something, and is drawn again when they have */
+/**
+ * What every page of the garden does. That a page is loaded again when another tab has changed what it shows is not
+ * here: the marks `tabbydock-shows` and `tabbydock-changed` of each page say it, and the shell does the rest.
+ */
 const garden = new BroadcastChannel('garden');
 /** Where a chore is ticked: beside this file, wherever the garden is on its site */
 const round = new URL('round', document.currentScript.src);
 
-if (document.querySelector('[data-changed]')) {
-	garden.postMessage({ changed: true });
-	// Said once: back here, or loaded again, it is not news
+// What a form changed is said once, by the page that follows it: back here, or loaded again, it is not news
+if (document.querySelector('meta[name=tabbydock-changed]').content)
 	history.replaceState(history.state, '', location.pathname);
-}
 
 /** The page's content as it is now on the server, in place: nothing is loaded again and it stays scrolled where it is */
 async function refresh() {
@@ -19,18 +20,13 @@ async function refresh() {
 	attention(document).content = attention(fresh).content;
 }
 
-const isTouched = () => [...document.querySelectorAll('textarea, input[type=search]')].some(field => field.value !== field.defaultValue);
-garden.addEventListener('message', ({ data }) => {
-	if (data.changed && document.querySelector('main[data-live]') && !isTouched())
-		void refresh();
-});
-
 document.addEventListener('change', async event => {
 	if (!event.target.matches('[data-chore]'))
 		return;
 	const { value, checked } = event.target;
 	await fetch(round, { method: 'POST', body: new URLSearchParams({ chore: value, done: checked ? '1' : '0' }) });
-	garden.postMessage({ changed: true });
+	// Saved with no page loaded: the page says what changed, for the other tabs, and draws itself again
+	TabbydockPage.changed('chores');
 	await refresh();
 	document.querySelector(`[data-chore][value="${CSS.escape(value)}"]`)?.focus();
 });

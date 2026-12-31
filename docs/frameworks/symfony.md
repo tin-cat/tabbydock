@@ -187,6 +187,32 @@ Nothing is kept between requests. After the form that changes the language answe
 another version: the shell asks, takes the new menu and words, and, since `pagesVersion` is another too, loads the
 other tabs again in the new language, leaving those with unsaved work.
 
+## Tabs that follow what another tab changes
+
+Each page says what it shows, and the page after a form says what the form changed: the shell then loads again the
+tabs that show it, as [What a page can say](../pages.md#saying-what-has-changed) explains. The flash bag is the place
+for the second, since it lasts until the next page and no longer. In the controller that takes the form:
+
+```php
+$this->addFlash('tabbydock-changed', 'orders order:' . $order->getId());
+
+return $this->redirectToRoute('office_order', ['id' => $order->getId()]);
+```
+
+In the `<head>` of your layout, with a block that each template fills with what it shows:
+
+```twig
+<meta name="tabbydock-shows" content="{% block shows %}{% endblock %}">
+<meta name="tabbydock-changed" content="{{ app.flashes('tabbydock-changed')|join(' ') }}">
+```
+
+```twig
+{# templates/office/order.html.twig #}
+{% block shows %}orders order:{{ order.id }}{% endblock %}
+```
+
+Reading the flashes empties them, so the names are said once, by the page the redirect leads to.
+
 ## With AssetMapper
 
 The recipe above uses the built files, copied from `node_modules/tabbydock/dist` (or from the package's archive) to

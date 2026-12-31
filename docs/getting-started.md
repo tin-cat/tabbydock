@@ -172,7 +172,7 @@ This step is optional, and recommended. Put it in the `<head>` of every page:
 <script src="/assets/tabbydock.page.global.js"></script>
 ```
 
-It is under 2 kB, and does nothing in a page that is in no shell.
+It is 2.2 kB, and does nothing in a page that is in no shell.
 
 | With it | |
 |---|---|
@@ -220,6 +220,7 @@ assumed otherwise:
 | Uses `window.top`, or links with `target="_top"` | They now reach the shell |
 | Keeps one thing for "the page in front", such as a draft in `localStorage` or a lock on a record | Two tabs may now want it at the same time |
 | Opens a dialog or an overlay over the whole page | It covers only its tab |
+| Shows in one page what is changed in another, such as a list and its records | The list stays as it was while the record is changed beside it: [say what each page shows, and what a form has changed](pages.md#saying-what-has-changed), and the shell loads again the tabs that show it |
 
 ### What stays as it is
 

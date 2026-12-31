@@ -25,6 +25,10 @@ export type PageMessage = { page: string } & (
 	| { type: 'open'; address: string; area: AreaName | null; background: boolean }
 	/** What the shell was made with is no longer current. It carries nothing: the shell asks the application */
 	| { type: 'refresh' }
+	/** What the application keeps under these names has changed: the pages that show it are out of date */
+	| { type: 'changed'; names: string[] }
+	/** What the page shows, by the same names; and whether it sees to itself when that changes, or is loaded again */
+	| { type: 'shows'; names: string[]; isOwn: boolean }
 );
 
 /** From the shell to a page */
@@ -32,7 +36,9 @@ export type ShellMessage =
 	| { type: 'welcome'; isShown: boolean }
 	| { type: 'shown' }
 	| { type: 'hidden' }
-	| { type: 'run'; command: string };
+	| { type: 'run'; command: string }
+	/** Something the page shows has changed, and it said it sees to that itself */
+	| { type: 'changed'; names: string[] };
 
 /** A tab that is open in another window of the session */
 export interface FarTab {
@@ -61,6 +67,14 @@ const isText = (value: unknown, most = 300): value is string => typeof value ===
 /** Whether something is a mark, none, or how many things there are: none of them is false, and not 0 */
 export const isAttention = (value: unknown): value is Attention => typeof value === 'boolean' || (Number.isSafeInteger(value) && value as number > 0);
 const isTextOrNull = (value: unknown): value is string | null => value === null || isText(value);
+
+/** The most names a page says at once, and the longest of them */
+const NAMES = 50;
+const NAME = 100;
+/** Names of what an application keeps (`orders`, `order:1042`), as a page or another shell says them */
+export const isNames = (value: unknown): value is string[] => Array.isArray(value) && value.length <= NAMES && value.every(name => isText(name, NAME) && /^\S+$/.test(name));
+/** The names written in a mark of a page, one after another with spaces between; what is too long or too many is left out */
+export const namesOf = (written: string | null | undefined): string[] => [...new Set((written ?? '').split(/\s+/).filter(name => name !== '' && name.length <= NAME))].slice(0, NAMES);
 
 /**
  * What [event] carries when it comes from this site ([origin]), from a window [who] knows and in a shape [read]
@@ -98,6 +112,10 @@ export function fromPage(event: MessageEvent, origin: string, tabOf: (source: Me
 			case 'commands':
 				return Array.isArray(raw.commands) && raw.commands.length <= 200 && raw.commands.every(isCommand)
 					? { page, type, commands: raw.commands.map(({ id, title, icon, keywords }) => ({ id, title, icon, keywords })) } : null;
+			case 'changed':
+				return isNames(raw.names) ? { page, type, names: raw.names } : null;
+			case 'shows':
+				return isNames(raw.names) && typeof raw.isOwn === 'boolean' ? { page, type, names: raw.names, isOwn: raw.isOwn } : null;
 			case 'open':
 				return isText(raw.address, 4000) && (raw.area === null || AREAS.includes(raw.area)) && typeof raw.background === 'boolean'
 					? { page, type, address: raw.address, area: raw.area as AreaName | null, background: raw.background } : null;
@@ -123,6 +141,8 @@ export function fromShell(event: MessageEvent, origin: string, parent: Window): 
 				return typeof raw.isShown === 'boolean' ? { type: 'welcome', isShown: raw.isShown } : null;
 			case 'run':
 				return isText(raw.command, 64) ? { type: 'run', command: raw.command } : null;
+			case 'changed':
+				return isNames(raw.names) ? { type: 'changed', names: raw.names } : null;
 			default:
 				return null;
 		}

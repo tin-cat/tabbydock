@@ -145,9 +145,11 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 | `showDesktop(id)` | Shows another [desktop](#desktops) |
 | `announce(text)` | Says something to a screen reader |
 | `update(options)` | Changes [options](#options-that-change-while-the-shell-is-open) you have at hand; those not named stay |
+| `changed(names)` | Says that something your application keeps [has changed](pages.md#saying-what-has-changed), as a list of names: the tabs that show it are loaded again, or marked as out of date. For a change no page says, such as one your server tells of. It refuses a list that is not names |
 | `refresh()` | Asks your application for its options again, with the `refresh` it was given, and takes them. A promise, which fails when they could not be had |
 | `saveLayout(name)`, `openLayout(name, options)` | Saves the arrangement, or opens a saved one. Promises. `openLayout` gives false when there is none of that name, or a tab with unsaved work was kept open. With `newDesktop: true` in the options, it opens in a [desktop](#desktops) of its own and closes nothing |
 | `on('change', listener)` | Calls it, with the state, when a tab is opened, closed, moved, shown or renamed. Gives back what stops it |
+| `on('changed', listener)` | Calls it, with the names, each time a page, `changed()` or another window of the person says that something has changed |
 | `on('error', listener)` | Calls it when layouts could not be read or kept, a search failed, or fresh options could not be had |
 | `destroy()` | Takes the shell out of its element |
 
@@ -165,7 +167,7 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 
 | | |
 |---|---|
-| `tabs` | Those of every desktop, each with `id`, `title`, `address`, `desktop` (the id of the one it is in), `area`, `isShown`, `isAsleep`, `isUnsaved` and `attention` |
+| `tabs` | Those of every desktop, each with `id`, `title`, `address`, `desktop` (the id of the one it is in), `area`, `isShown`, `isAsleep`, `isUnsaved`, `isStale` (it shows something that [has changed since](pages.md#saying-what-has-changed), and was not loaded again) and `attention` |
 | `desktops` | Each with `id`, `name`, the id of its `color` (null with none), `isCurrent` and `attention`, what its tabs ask for together |
 | `mainTab` | The tab the menu and the address bar follow |
 | `focusedTab` | The one the keys act on |

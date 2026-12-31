@@ -30,8 +30,11 @@
 	--tabbydock-strip-surface: var(--tabbydock-surface-quiet);
 	--tabbydock-tab-width: 14rem;
 	--tabbydock-tab-surface: var(--tabbydock-surface);
+	/* The tab shown in the column worked in: a little of the accent, which is what tells it from the others */
+	--tabbydock-tab-surface-focused: color-mix(in srgb, var(--tabbydock-accent) 14%, var(--tabbydock-tab-surface));
 	--tabbydock-tab-line: var(--tabbydock-line);
-	--tabbydock-tab-mark: 2px;
+	/* A line under the tab shown, for a look that wants one: none as it comes */
+	--tabbydock-tab-mark: 0px;
 	--tabbydock-tab-inset: 0px;
 	--tabbydock-tab-radius: 0px;
 	/* Between the parts of the shell: with a gap, each column is a card of its own */
@@ -299,13 +302,15 @@
 	max-width: 60vw;
 }
 
-/* The tab worked in is underlined in the accent, the ones the other columns show in grey. Drawn as a shadow inside
-   the tab, the line follows its corners when they are round */
+/* The tab worked in is told from the ones the other columns show by its background. With a `--tabbydock-tab-mark`
+   it is underlined too, in the accent, and the others in grey: drawn as a shadow inside the tab, the line follows
+   its corners when they are round */
 .tabbydock-tab.is-shown {
 	box-shadow: inset 0 calc(var(--tabbydock-tab-mark) * -1) 0 var(--tabbydock-line);
 }
 
 .tabbydock-pane.is-focused .tabbydock-tab.is-shown {
+	background: var(--tabbydock-tab-surface-focused);
 	box-shadow: inset 0 calc(var(--tabbydock-tab-mark) * -1) 0 var(--tabbydock-accent);
 }
 
@@ -407,6 +412,13 @@
 
 .tabbydock-tab-close:hover {
 	color: var(--tabbydock-text);
+}
+
+/* A page that shows what has changed since, and has work in it that loading it again would lose */
+.tabbydock-tab.is-stale .tabbydock-tab-title {
+	font-style: italic;
+	text-decoration: underline dotted;
+	text-underline-offset: 0.2em;
 }
 
 /* Unsaved work: a dot where the cross is, until the pointer comes for the cross */

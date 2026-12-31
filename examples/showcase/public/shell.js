@@ -123,8 +123,8 @@ const dock = createTabbydock(document.getElementById('shell'), {
 async function waterAll() {
 	await fetch(at('/water-all'), { method: 'POST' });
 	dock.announce('Everything is watered');
-	channel.postMessage({ changed: true });
-	await count();
+	// The pages that show the plants are loaded again, and the count below follows
+	dock.changed(['plants']);
 }
 
 /** What is left to do, on the menu */
@@ -181,9 +181,9 @@ const TOUR = {
 };
 
 const isMain = window.name === '';
+// Whoever says that something of the garden has changed (a page, this shell, another window), the menu counts again
+dock.on('changed', () => void count());
 channel.addEventListener('message', ({ data }) => {
-	if (data.changed)
-		void count();
 	// A window opened from this one hears it too: only one of them answers
 	if (!isMain)
 		return;

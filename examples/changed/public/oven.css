@@ -1,0 +1,28 @@
+:root {
+	--surface: light-dark(#fbf6ee, #1d1a16);
+	--ink: light-dark(#2a241c, #eee6d8);
+	--quiet: light-dark(#6f6453, #ac9f8a);
+	--line: light-dark(#dccfb8, #3d362d);
+	--accent: light-dark(#a4481a, #f0a877);
+	--accent-ink: light-dark(#fff, #1f1108);
+}
+
+h1 { font-family: var(--serif); font-weight: 600; }
+
+.orders { margin: 2rem 0; padding: 0; list-style: none; }
+.orders li { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.orders a { display: grid; gap: 0.1rem; min-width: 0; text-decoration: none; }
+.orders strong { font: 600 1.25rem/1.2 var(--serif); }
+.orders span { color: var(--quiet); }
+.orders a:hover strong { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+
+/* The state of an order: said in words, and by how full its mark is */
+.state { display: inline-flex; gap: 0.45rem; align-items: center; font-size: 0.875rem; font-weight: 550; white-space: nowrap; color: var(--ink); }
+.state::before { content: ""; width: 0.7rem; height: 0.7rem; border: 1.5px solid var(--accent); border-radius: 50%; }
+.state-1::before { background: linear-gradient(to right, var(--accent) 50%, transparent 0); }
+.state-2::before { background: var(--accent); }
+
+.board { display: grid; gap: 0.75rem; margin: 2rem 0; }
+.board div { display: flex; align-items: baseline; justify-content: space-between; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; }
+.board dt { color: var(--quiet); }
+.board dd { margin: 0; font: 600 2rem/1 var(--serif); font-variant-numeric: tabular-nums; }

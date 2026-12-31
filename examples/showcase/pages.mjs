@@ -7,10 +7,14 @@ import { base } from './where.mjs';
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="${base}/icons.svg#${name}"/></svg>`;
 const thirsty = () => PLANTS.filter(isThirsty);
 /** Said by the page that a change leads to, and passed on to the other tabs */
-const said = text => text ? `<p class="said" role="status" data-changed>${text}</p>` : '';
+const said = text => text ? `<p class="said" role="status">${text}</p>` : '';
 
-/** [live]: drawn again when something changes in another tab. [attention]: how many things wait in it, or '' for a mark alone */
-function page({ title, icon: name, body, attention = 0, className = '', live = false, scripts = [] }) {
+/**
+ * [shows]: what of the garden the page shows (`plants`, `chores`, `journal`): when another tab changes one of them, the
+ * shell loads this page again. [changed]: what the form that led here has changed. [attention]: how many things wait
+ * in it, or '' for a mark alone.
+ */
+function page({ title, icon: name, body, attention = 0, className = '', shows = [], changed = [], scripts = [] }) {
 	return `<!doctype html>
 <html lang="en">
 <head>
@@ -19,6 +23,8 @@ function page({ title, icon: name, body, attention = 0, className = '', live = f
 <title>${escape(title)}</title>
 <meta name="tabbydock-icon" content="${name}">
 <meta name="tabbydock-attention" content="${attention}">
+<meta name="tabbydock-shows" content="${shows.join(' ')}">
+<meta name="tabbydock-changed" content="${changed.join(' ')}">
 <script src="${base}/look.js"></script>
 <script src="${base}/tabbydock/tabbydock.page.global.js"></script>
 <link rel="stylesheet" href="${base}/look.css">
@@ -27,7 +33,7 @@ function page({ title, icon: name, body, attention = 0, className = '', live = f
 ${['app', ...scripts].map(script => `<script src="${base}/${script}.js" defer></script>`).join('\n')}
 </head>
 <body>
-<main class="${className}"${live ? ' data-live' : ''}>
+<main class="${className}">
 ${body}
 </main>
 </body>
@@ -43,7 +49,7 @@ export function today({ watered }) {
 	const greeting = hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 	const star = due[0] ?? PLANTS[15];
 	return page({
-		title: 'Today', icon: 'sun', live: true, attention: due.length, body: `
+		title: 'Today', icon: 'sun', shows: ['plants', 'chores'], changed: watered ? ['plants'] : [], attention: due.length, body: `
 <section class="hero hue-${star.hue}">
 	<div class="hero-words">
 		<h1>${greeting}</h1>
@@ -78,7 +84,7 @@ export function plants({ house, query }) {
 	const found = PLANTS.filter(plant => (!house || plant.house === house) && `${plant.name} ${plant.latin} ${plant.origin}`.toLowerCase().includes(wanted));
 	const chosen = houseBySlug(house);
 	return page({
-		title: chosen ? chosen.name : 'Plants', icon: 'leaf', live: true, body: `
+		title: chosen ? chosen.name : 'Plants', icon: 'leaf', shows: ['plants'], body: `
 <h1>${chosen ? chosen.name : 'The collection'}</h1>
 <p class="lead">${chosen ? chosen.kind + '.' : 'Eighteen plants, each drawn by a few lines of code.'} Hold <kbd>Ctrl</kbd> and choose several: each opens in a tab behind this one.</p>
 <div class="filters">
@@ -101,7 +107,7 @@ export function plant(plant, { watered, saved }) {
 	const other = PLANTS[(PLANTS.indexOf(plant) + 7) % PLANTS.length];
 	const entries = JOURNAL.filter(each => each.plant === plant.slug);
 	return page({
-		title: plant.name, icon: 'leaf', live: true, attention: isThirsty(plant) ? '' : 0, body: `
+		title: plant.name, icon: 'leaf', shows: ['plants', 'journal'], changed: watered || saved ? ['plants'] : [], attention: isThirsty(plant) ? '' : 0, body: `
 ${said(watered ? `Watered just now. Next time: ${plant.every === 1 ? 'tomorrow' : `in ${plant.every} days`}.` : saved ? 'Saved.' : '')}
 <div class="plant">
 	<div class="plate hue-${plant.hue}">${drawing(plant)}</div>
@@ -148,7 +154,7 @@ function entry({ plant: slug, day, text }) {
 
 export function journal({ written }) {
 	return page({
-		title: 'Journal', icon: 'book', live: true, body: `
+		title: 'Journal', icon: 'book', shows: ['journal'], changed: written ? ['journal'] : [], body: `
 <h1>Journal</h1>
 ${said(written ? 'Written.' : '')}
 <form method="post" action="${base}/journal" data-tabbydock-unsaved>
@@ -171,7 +177,7 @@ export function map({ house }) {
 	const ribs = d => `<path class="ribs" d="${d}"/>`;
 	const trees = [[70, 80, 24], [102, 62, 17], [60, 420, 26], [96, 446, 18], [730, 70, 26], [700, 46, 16], [742, 420, 24], [710, 452, 20], [396, 44, 18], [424, 60, 13], [250, 454, 20], [540, 462, 17], [36, 250, 17], [770, 246, 18]];
 	return page({
-		title: 'Map', icon: 'map', live: true, body: `
+		title: 'Map', icon: 'map', shows: ['plants'], body: `
 <h1>The garden from above</h1>
 <div class="map-page">
 <svg class="map" viewBox="0 0 800 500" role="group" aria-label="Map of the garden">
@@ -204,7 +210,7 @@ export function round() {
 	const done = CHORES.filter(chore => chore.isDone).length;
 	const share = done / CHORES.length;
 	return page({
-		title: "Today's round", icon: 'round', className: 'round', live: true, body: `
+		title: "Today's round", icon: 'round', className: 'round', shows: ['plants', 'chores'], body: `
 <header class="round-head">
 	<svg class="ring" viewBox="0 0 60 60" role="img" aria-label="${done} of ${CHORES.length} done"><circle cx="30" cy="30" r="25"/><circle class="done" cx="30" cy="30" r="25" pathLength="100" stroke-dasharray="${Math.round(share * 100)} 100"${done ? '' : ' visibility="hidden"'}/><text x="30" y="30">${done}/${CHORES.length}</text></svg>
 	<div><h1>Today's round</h1><p class="quiet">${done === CHORES.length ? 'All done. Put the kettle on.' : 'Tick them off as you go'}</p></div>

@@ -29,6 +29,9 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - Pages talk to the shell only through the page's script and its HTML marks. Do not write messages of your own.
 - When the menu, the language or the permissions of the person change, do not load the window again: use
   `tabbydock-refresh`. `tabbydock-top` is for a change of person, signing out included.
+- When one page changes what another shows, do not write a channel, a poll or a timer between pages: each page says
+  what it shows with `tabbydock-shows`, the page after a form says what it changed with `tabbydock-changed`, and the
+  shell loads again the tabs that show it.
 - Every link of this file leads to a file of the installed package, unless it is a full address.
 
 ## Documentation
@@ -40,7 +43,7 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - [Options and functions](docs/options.md): everything `createTabbydock` takes and gives, the menu,
   commands, search, icons, texts, desktops, tabs that need attention, links that say where they open, and how the
   shell takes a new menu, new words or new permissions while it is open (`refresh`, `version`, `dock.update()`).
-- [What a page can say](docs/pages.md): icon, unsaved work, needing attention, commands, opening tabs, that the shell's options are stale (`tabbydock-refresh`), sleep, the messages.
+- [What a page can say](docs/pages.md): icon, unsaved work, needing attention, commands, opening tabs, that the shell's options are stale (`tabbydock-refresh`), what a page shows and what has changed, so that tabs follow each other (`tabbydock-shows`, `tabbydock-changed`), sleep, the messages.
 - [Layouts](docs/layouts.md): keeping them in the browser or on a server, a first layout, the shape.
 - [Shortcuts](docs/shortcuts.md): the name and the keys of every action, how to change them.
 - [Theming](docs/theming.md): every CSS variable, light and dark, the Tabler skin.
@@ -58,6 +61,7 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - [Areas, columns and saved layouts](examples/layouts/public/shell.js): a first layout and links that open beside.
 - [The palette and commands](examples/palette/public/shell.js): commands, a search, shortcuts.
 - [What a page says](examples/page/server.mjs): the marks in the HTML, and `public/letter.js` for scripts.
+- [Tabs that know what changed](examples/changed/server.mjs): the two marks, a page that draws itself again (`public/board.js`), and a tab with unsaved work marked as out of date.
 - [The server's part](examples/server/server.mjs): signing in, headers, layouts kept on the server, and the menu and the language changed while the shell is open (`refresh`, `version`, `pagesVersion`).
 - [With Tabler](examples/tabler/server.mjs): an application made with Tabler, and the skin.
 - [Everything in one shell](examples/showcase/public/shell.js): the showcase.

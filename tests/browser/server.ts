@@ -22,6 +22,9 @@ function desk(): Record<string, string> {
 		// Made with the version of the shell's options that its address says
 		'/desk/made': spoken('Made', '', '<meta name="tabbydock-refresh" content="MADE">'),
 		'/desk/stale': spoken('Stale', '', '<meta name="tabbydock-refresh">'),
+		// Shows and says has changed what its address says, under the title it says
+		'/desk/data': spoken('DATA_TITLE', '<input id="typed"><button id="tell">Tell</button><script src="/tell.js"></script>', '<meta name="tabbydock-shows" content="DATA_SHOWS"><meta name="tabbydock-changed" content="DATA_CHANGED">'),
+		'/desk/own': spoken('Own', '<script src="/own.js"></script>', '<meta name="tabbydock-shows" content="orders">'),
 		'/desk/says': spoken('Says', '<button id="say">Say</button><script src="/says.js"></script>'),
 	};
 }
@@ -54,6 +57,8 @@ const ASSETS: Record<string, [string, string | URL]> = {
 	'/shell.css': ['text/css', 'body { margin: 0 }'],
 	'/app.js': ['text/javascript', 'document.getElementById("taken").addEventListener("click", event => { event.preventDefault(); document.title = "Taken"; });'],
 	'/focus.js': ['text/javascript', 'document.getElementById("taker").focus();'],
+	'/tell.js': ['text/javascript', 'document.getElementById("tell").addEventListener("click", () => TabbydockPage.changed("orders", "order:7"));'],
+	'/own.js': ['text/javascript', 'TabbydockPage.on("changed", names => document.title = "Heard " + names.join(" "));'],
 	'/says.js': ['text/javascript', 'document.getElementById("say").addEventListener("click", () => TabbydockPage.refreshShell());'],
 };
 const SHELL = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Window</title><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/tabbydock.css">
@@ -109,6 +114,10 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
 		send('text/html', WRITTEN);
 	else if (pathname === '/desk/made' && request.headers['sec-fetch-dest'] !== 'document')
 		send('text/html', PAGES[pathname]!.replace('MADE', (searchParams.get('version') ?? '').replace(/\W/g, '')));
+	else if (pathname === '/desk/data' && request.headers['sec-fetch-dest'] !== 'document') {
+		const said = (name: string): string => (searchParams.get(name) ?? '').replace(/[^\w: ]/g, '');
+		send('text/html', PAGES[pathname]!.replaceAll('DATA_TITLE', said('title')).replace('DATA_SHOWS', said('shows')).replace('DATA_CHANGED', said('changed')));
+	}
 	else if (pathname === '/still/')
 		send('text/html', STILL);
 	else if (pathname.startsWith('/still/') && PAGES[pathname])
