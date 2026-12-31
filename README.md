@@ -1,11 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.svg">
-    <img src="assets/logo-wordmark.svg" alt="Tabbydock" width="360">
-  </picture>
+  <img src="assets/logo.svg" alt="" width="120">
 </p>
 
-<h3 align="center">A desktop-like shell for web applications: tabs that dock.</h3>
+<h1 align="center">Tabbydock</h1>
+
+<p align="center"><b>A desktop-like shell for web applications: tabs that dock.</b></p>
 
 <p align="center">
   <a href="https://tabbydock.tin.cat/"><b>Website</b></a>&nbsp;&nbsp;&nbsp;&nbsp;
