@@ -1,15 +1,14 @@
 # Builds the project's website (the home page, the documentation and the demo) and publishes it with GitHub Pages.
 #
-# Not switched on yet: it runs only when started by hand, from the Actions tab. To publish at every change of main,
-# add under "on":
-#
-#   push:
-#     branches: [main]
+# It runs at every change of main, and when started by hand from the Actions tab. Only for the owner of the
+# repository: a change of main by anyone else builds and publishes nothing.
 #
 # In the repository's settings, under Pages, the source must be "GitHub Actions", and the custom domain is set there.
 name: Website
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
