@@ -3,21 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, viewport-fit=cover">
-<title>Fernhollow</title>
-<script src="{{base}}/look.js"></script>
+<title>Parallax</title>
 <link rel="stylesheet" href="{{base}}/tabbydock/tabbydock.css">
-<link rel="stylesheet" href="{{base}}/look.css">
 <link rel="stylesheet" href="{{base}}/shell.css">
 <script type="module" src="{{base}}/shell.js"></script>
 </head>
 <body>
 <div id="shell">
 	<div class="brand" data-tabbydock-brand>
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C11 14 5.5 12.500 3 6c5 0 8 2 9 5.5C13 6.5 16 3 21 2c0 7-3 11.5-7.800 13L13 22Z"/></svg>
-		<span class="tabbydock-rail-title">Fernhollow</span>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><circle cx="15" cy="12" r="6.5"/></svg>
+		<span class="tabbydock-rail-title">Parallax</span>
 	</div>
-	<div class="duty" data-tabbydock-foot>Wren is on duty</div>
-	<div class="conditions" data-tabbydock-status></div>
+	<div class="count" data-tabbydock-foot>{{films}}</div>
 </div>
 </body>
 </html>

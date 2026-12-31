@@ -16,11 +16,11 @@ Then open <http://localhost:4340>. `npm run site:build` only builds it, in `dist
 | `/docs/pages/` | The pages of the documentation. Each can be read by itself, and offers the shell | The Markdown files of [`docs/`](../docs/README.md), the examples' and the changelog, through `docs/page.*` |
 | `/demo/` | The [showcase](../examples/showcase/server.mjs), to try | `examples/showcase`, and `demo/` here |
 
-The site is in light only. The demo has its own looks, chosen inside it.
+The site is in light only. The demo is dark.
 
 Headings, the menu and buttons are set in [Onest](https://fonts.google.com/specimen/Onest), served from the site itself (`fonts/onest.woff2`, the Latin part, under the SIL Open Font License beside it); the text is in the system's font.
 
-The film at the top of the home page (`film-light.webm` and the picture it starts with) is recorded from the real demo by `npm run site:video`, and is kept in the repository: record it again when the demo's looks change.
+The film at the top of the home page (`film.webm` and the picture it starts with) is recorded from the real demo by `npm run site:video`, and is kept in the repository: record it again when the demo's looks change.
 
 [`scripts/site.mjs`](../scripts/site.mjs) builds it and has the list of the documentation's pages: a new Markdown file
 is added there. A link between Markdown files leads to the page of the file it names; a link to any other file of the

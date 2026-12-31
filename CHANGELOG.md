@@ -23,6 +23,8 @@ Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and 
 - The menu's items light up at once under the pointer.
 - With the menu folded, a screen reader says the name of an item that has a count, and not the count alone.
 - The line under the selected tab follows the corners of the tab when they are round.
+- The showcase, `npm run example` and the demo of the website, is another: an archive of science fiction films in
+  three desktops, given as a first layout, in place of the botanic garden.
 
 ## 0.1.0-beta.2
 

@@ -1,218 +1,130 @@
-/** Makes the garden's shell: its menu, its commands, where its layouts are kept, and what the tour and the settings ask of it */
+/** Makes the archive's shell: its menu, its search, and the three desktops someone finds the first time */
 import { browserStorage, createTabbydock } from './tabbydock/tabbydock.js';
 import { SPANISH } from './spanish.js';
 
-/** An address of the garden, which may be under a path of its site: this file is at its root */
+/** An address of the archive, which may be under a path of its site: this file is at its root */
 const BASE = new URL('.', import.meta.url).pathname.slice(0, -1);
 const at = address => BASE + address;
 
-const OPTIONS_KEY = 'garden:window';
-const channel = new BroadcastChannel('garden');
+const DESK_KEY = 'parallax:desk';
+const LANGUAGE_KEY = 'parallax:language';
 
-/* What was chosen in Look and feel for the shell itself */
+/** The colours a desktop can be given. Bright ones: the archive is dark, and what is written on them is too */
+const desktopColors = [
+	['nebula', 'Nebula', '#a78bfa'], ['ember', 'Ember', '#ff8a4c'], ['aurora', 'Aurora', '#3ddbb4'],
+	['signal', 'Signal', '#ff5d73'], ['sodium', 'Sodium', '#f5c542'], ['ion', 'Ion', '#4cc2ff'],
+].map(([id, name, color]) => ({ id, name, color, text: '#0d0f14' }));
 
-function chosen() {
-	let kept = null;
-	try {
-		kept = JSON.parse(localStorage.getItem(OPTIONS_KEY));
-	}
-	catch {
-		// Not ours, or cut short: as if nothing had been chosen
-	}
-	return { texts: kept?.language === 'es' ? SPANISH : {}, sleepAfter: Number(kept?.sleep ?? 1800) };
-}
+/* The first layout: written as the shell itself writes one, without the parts that are as usual */
 
-/* The first layout, and two saved ones: written as the shell itself writes them, without the parts that are as usual */
-
-const ADDRESSES = {
-	today: ['Today', 'sun', at('/')], plants: ['Plants', 'leaf', at('/plants')], map: ['Map', 'map', at('/map')], tour: ['Tour', 'compass', at('/tour')], journal: ['Journal', 'book', at('/journal')],
-	round: ["Today's round", 'round', at('/round'), true], readings: ['Readings', 'gauge', at('/readings'), true],
-	aloe: ['Spiral aloe', 'leaf', at('/plants/aloe-polyphylla')], agave: ['Queen Victoria agave', 'leaf', at('/plants/agave-victoriae-reginae')],
+const film = (slug, title) => ({ title, icon: 'film', history: [at('/films/' + slug)] });
+const watching = (slug, title) => ({ title, icon: 'play', history: [at('/watch/' + slug)] });
+const view = (address, title, icon) => ({ title, icon, history: [at(address)], single: at(address) });
+const TABS = {
+	all: { title: 'All films', icon: 'film', history: [at('/')] },
+	planet: film('forbidden-planet', 'Forbidden Planet'),
+	watchlist: view('/watchlist', 'Watchlist', 'bookmark'),
+	rated: view('/rated', 'Your ratings', 'star'),
+	arrivalon: watching('arrival', 'Arrival'),
+	odysseyon: watching('2001', '2001: A Space Odyssey'),
+	arrival: film('arrival', 'Arrival'),
+	encounters: film('close-encounters', 'Close Encounters of the Third Kind'),
+	colossus: film('colossus', 'Colossus: The Forbin Project'),
+	odyssey: film('2001', '2001: A Space Odyssey'),
+	runner: film('blade-runner', 'Blade Runner'),
+	matrix: film('the-matrix', 'The Matrix'),
+	timeline: view('/timeline', 'Timeline', 'clock'),
 };
 
-function arrangement(main, right = [], bottom = []) {
-	const tabs = [...main, right, bottom].flat();
-	const column = (names, index) => ({ id: index + 1, tabs: names, shown: names[0], size: 1 });
+/** A desktop: its main area as columns, each with the ids of its tabs, and the areas at its sides, each with its size first */
+function desktop(id, name, color, main, sides) {
+	let strips = id * 10;
+	const strip = tabs => ({ id: ++strips, tabs, shown: tabs[0], size: 1 });
+	const columns = main.map(strip);
 	return {
-		version: 1,
-		tabs: tabs.map(id => {
-			const [title, icon, address, isView] = ADDRESSES[id];
-			return { id, title, icon, single: isView ? address : null, history: [address], position: 0 };
-		}),
+		id, name, color,
 		layout: {
-			main: { columns: main.map(column) },
-			sides: [
-				{ side: 'bottom', columns: bottom.length ? [column(bottom, 20)] : [], size: 262 },
-				{ side: 'right', columns: right.length ? [column(right, 10)] : [], size: 330 },
-			],
-			sizes: { bottom: 262, right: 330 },
-			mainPane: 1,
-			focusedPane: 1,
+			main: { columns },
+			sides: Object.entries(sides).map(([side, [size, ...tabs]]) => ({ side, size, columns: [strip(tabs)] })),
+			mainPane: columns[0].id,
+			focusedPane: columns[0].id,
 		},
 	};
 }
 
-function gardenStorage() {
-	const kept = browserStorage('greenhouse');
-	if (localStorage.getItem('greenhouse:seeded') === null) {
-		kept.write('Morning round', arrangement([['today', 'map']], ['round'], ['readings']));
-		kept.write('Two succulents, side by side', arrangement([['aloe'], ['agave']], [], ['readings']));
-		localStorage.setItem('greenhouse:seeded', 'yes');
-	}
-	return { ...kept, readLast: () => kept.readLast() ?? arrangement([['today', 'plants', 'tour']], ['round'], ['readings']) };
-}
+const first = () => ({
+	version: 1,
+	tabs: Object.entries(TABS).map(([id, tab]) => ({ id, position: 0, ...tab })),
+	desktops: {
+		current: 1,
+		list: [
+			desktop(1, 'Collection', 'nebula', [['all', 'planet']], { right: [340, 'watchlist', 'rated'] }),
+			desktop(2, 'Screening room', 'ember', [['arrivalon', 'odysseyon']], { right: [380, 'arrival', 'encounters'] }),
+			desktop(3, 'Thinking machines', 'aurora', [['colossus'], ['odyssey', 'runner', 'matrix']], { bottom: [300, 'timeline'] }),
+		],
+	},
+});
+
+const kept = browserStorage('parallax');
 
 /* The shell */
 
-const menuWith = ({ chores, thirsty }) => [
+const menuWith = listed => [
 	{
 		items: [
-			{ title: 'Today', address: at('/'), icon: 'sun', badge: thirsty || null, keywords: 'home start water' },
-			{ title: 'Plants', address: at('/plants'), icon: 'leaf', keywords: 'collection species' },
-			{ title: 'Map', address: at('/map'), icon: 'map', keywords: 'houses beds' },
-			{ title: 'Journal', address: at('/journal'), icon: 'book', keywords: 'notes diary' },
+			{ title: 'All films', address: at('/'), icon: 'film', keywords: 'collection home posters' },
+			{ title: 'Timeline', address: at('/timeline'), icon: 'clock', area: 'bottom', single: true, keywords: 'years decades' },
 		],
 	},
 	{
-		title: 'Always at hand',
+		title: 'Yours',
 		items: [
-			{ title: "Today's round", address: at('/round'), icon: 'round', area: 'right', single: true, badge: chores || null, keywords: 'tasks chores' },
-			{ title: 'Readings', address: at('/readings'), icon: 'gauge', area: 'bottom', single: true, keywords: 'temperature humidity light' },
-		],
-	},
-	{
-		title: 'This example',
-		items: [
-			{ title: 'Tour', address: at('/tour'), icon: 'compass', keywords: 'help guide' },
-			{ title: 'Look and feel', address: at('/look'), icon: 'look', keywords: 'theme colours dark settings language' },
+			{ title: 'Watchlist', address: at('/watchlist'), icon: 'bookmark', area: 'right', single: true, badge: listed, keywords: 'later queue' },
+			{ title: 'Your ratings', address: at('/rated'), icon: 'star', area: 'right', single: true, keywords: 'stars best' },
 		],
 	},
 ];
 
-const isDark = () => getComputedStyle(document.documentElement).colorScheme === 'dark' || (GardenLook.read().mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-const houses = ['palm-house', 'fern-gully', 'desert-house', 'orchid-room', 'alpine-terrace', 'water-garden'];
-
-/** The colours a desktop can be given: accents of the garden, each read from its own style (look.css) */
-const desktopColors = ['poppy', 'marigold', 'sunflower', 'lime', 'clover', 'mint', 'kingfisher', 'cornflower', 'crocus', 'wisteria', 'fuchsia', 'coral'].map(id => {
-	const sample = document.createElement('i');
-	sample.dataset.accent = id;
-	document.body.append(sample);
-	const style = getComputedStyle(sample);
-	const [color, text] = ['--accent', '--accent-ink'].map(name => style.getPropertyValue(name));
-	sample.remove();
-	return { id, name: id[0].toUpperCase() + id.slice(1), color, text };
-});
+/** The shell's own words, in the language chosen from the palette. The archive's pages are in English only */
+const texts = () => localStorage.getItem(LANGUAGE_KEY) === 'es' ? SPANISH : {};
 
 const dock = createTabbydock(document.getElementById('shell'), {
 	home: at('/'),
 	scope: at('/'),
-	name: 'Fernhollow',
-	storage: gardenStorage(),
+	name: 'Parallax',
+	storage: { ...kept, readLast: () => kept.readLast() ?? first() },
 	icons: { sprite: at('/icons.svg') },
-	menu: menuWith({ chores: null, thirsty: null }),
-	screens: houses.map(slug => ({ title: slug.replace('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase()), address: at('/plants?house=') + slug, icon: 'leaf', keywords: 'house glasshouse' })),
+	menu: menuWith(null),
 	search: at('/search.json?q='),
 	commands: [
-		{ title: 'Light or dark', icon: 'moon', shortcut: 'Own+D', keywords: 'theme mode night', run: () => GardenLook.write({ mode: isDark() ? 'light' : 'dark' }) },
-		{ title: 'Water everything that is waiting', icon: 'drop', run: waterAll },
+		{
+			title: 'English or Spanish (español)', icon: 'globe', keywords: 'language idioma lengua',
+			run() {
+				localStorage.setItem(LANGUAGE_KEY, localStorage.getItem(LANGUAGE_KEY) === 'es' ? 'en' : 'es');
+				dock.update({ texts: texts() });
+			},
+		},
 	],
 	desktopColors,
-	...chosen(),
+	texts: texts(),
 });
 
-async function waterAll() {
-	await fetch(at('/water-all'), { method: 'POST' });
-	dock.announce('Everything is watered');
-	channel.postMessage({ changed: true });
-	await count();
-}
-
-/** What is left to do, on the menu */
+/** How many films wait, on the menu */
 async function count() {
-	const counts = await (await fetch(at('/counts.json'))).json();
-	dock.update({ menu: menuWith(counts) });
+	const { listed } = await (await fetch(at('/counts.json'))).json();
+	dock.update({ menu: menuWith(listed || null) });
 }
-
-/* The bar: what it is like in the houses, one after another */
-
-const conditions = document.createElement('span');
-const thermometer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-thermometer.setAttribute('aria-hidden', 'true');
-thermometer.append(document.createElementNS('http://www.w3.org/2000/svg', 'use'));
-thermometer.firstChild.setAttribute('href', at('/icons.svg#thermometer'));
-dock.status.firstElementChild.append(thermometer, conditions);
-
-let turn = 0;
-async function showConditions() {
-	const slug = houses[turn++ % houses.length];
-	const { warmth, damp } = (await (await fetch(at('/readings.json?house=') + slug)).json()).at(-1);
-	const name = slug.replace('-', ' ').replace(/^\w/, letter => letter.toUpperCase());
-	conditions.textContent = `${name}: ${warmth.toFixed(1)}°, ${Math.round(damp)}% humidity`;
-}
-
-/* The skin for Tabler is a file of its own, there only while it is chosen */
-
-function wearSkin() {
-	const isWorn = GardenLook.read().style === 'tabler';
-	const skin = document.getElementById('skin');
-	if (isWorn && !skin)
-		document.head.append(Object.assign(document.createElement('link'), { id: 'skin', rel: 'stylesheet', href: at('/tabbydock/tabbydock.tabler.css') }));
-	else if (!isWorn)
-		skin?.remove();
-}
-
-/* What other pages of the garden ask: the tour, the settings, and any that has changed something */
-
-const TOUR = {
-	compare() {
-		dock.open(at('/plants/aloe-polyphylla'));
-		dock.open(at('/plants/agave-victoriae-reginae'), { split: 'right' });
-	},
-	fold() {
-		dock.open(at('/round'), { area: 'right', single: true });
-		dock.run('fold');
-	},
-	edit: () => dock.open(at('/plants/nelumbo-nucifera/edit')),
-	look: () => dock.open(at('/look'), { split: 'right' }),
-	popOut() {
-		dock.open(at('/plants/nelumbo-nucifera'));
-		dock.run('popOut');
-	},
-};
-
-const isMain = window.name === '';
-channel.addEventListener('message', ({ data }) => {
+new BroadcastChannel('parallax').addEventListener('message', ({ data }) => {
 	if (data.changed)
 		void count();
-	// A window opened from this one hears it too: only one of them answers
-	if (!isMain)
-		return;
-	if (data.do)
-		(TOUR[data.do] ?? (() => dock.run(data.do)))();
-	if (data.ask === 'state')
-		channel.postMessage({ state: dock.state });
 });
-/** The pages wear the colour of the desktop in front, as the shell does */
-function wearDesktop({ desktops }) {
-	const { color } = desktops.find(each => each.isCurrent);
-	if ((GardenLook.read().desktop ?? null) !== color)
-		GardenLook.write({ desktop: color });
-}
-dock.on('change', state => {
-	if (isMain) {
-		wearDesktop(state);
-		channel.postMessage({ state });
-	}
-});
-window.addEventListener('storage', event => {
-	if (event.key === OPTIONS_KEY)
-		dock.update(chosen());
-	wearSkin();
-});
-
-wearSkin();
 void count();
-if (isMain) {
-	void showConditions();
-	setInterval(showConditions, 5000);
+
+/** The pages wear the colour of the desktop in front, as the shell does: app.js reads it, and hears when it changes */
+function wearDesktop({ desktops }) {
+	const worn = desktopColors.find(each => each.id === desktops.find(desktop => desktop.isCurrent).color)?.color ?? '';
+	if ((localStorage.getItem(DESK_KEY) ?? '') !== worn)
+		localStorage.setItem(DESK_KEY, worn);
 }
+dock.on('change', wearDesktop);
+wearDesktop(dock.state);

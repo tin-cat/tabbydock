@@ -1,6 +1,6 @@
 /**
  * The server's part of the showcase, done in the browser: the site has only files, so this service worker answers the
- * garden's addresses as `examples/showcase/server.mjs` does, with the same routes, pages and headers.
+ * archive's addresses as `examples/showcase/server.mjs` does, with the same routes, pages and headers.
  */
 import { headersOf } from '../../examples/shared/html.mjs';
 import { kept, restore } from '../../examples/showcase/data.mjs';
@@ -17,9 +17,9 @@ const FILES = new Set(['worker.js', 'start.js', ...Object.keys(DEMO_FILES)]);
 
 /*
  * A worker is stopped when idle and started again later, so what the forms change is kept in a cache and taken up at
- * each start. The cache is named after the garden as it is written: when that changes, what was kept is of no use.
+ * each start. The cache is named after the archive as it is written: when that changes, what was kept is of no use.
  */
-const KEEPS = 'garden-' + [...kept()].reduce((sum, sign) => (sum * 31 + sign.charCodeAt(0)) >>> 0, 7).toString(36);
+const KEEPS = 'demo-' + [...kept()].reduce((sum, sign) => (sum * 31 + sign.charCodeAt(0)) >>> 0, 7).toString(36);
 const KEPT = new URL('kept.json', home).href;
 const taken = (async () => {
 	const had = await (await caches.open(KEEPS)).match(KEPT);
@@ -63,11 +63,11 @@ self.addEventListener('fetch', event => {
 	event.respondWith(answer(event.request, url));
 });
 
-// A newer worker takes over at once, and what older ones kept is cleared
+// A newer worker takes over at once, and what older ones kept is cleared: `garden-` is what their caches were called before
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil((async () => {
 	for (const name of await caches.keys())
-		if (name.startsWith('garden-') && name !== KEEPS)
+		if (/^(demo|garden)-/.test(name) && name !== KEEPS)
 			await caches.delete(name);
 	await self.clients.claim();
 })()));

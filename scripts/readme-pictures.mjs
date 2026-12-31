@@ -26,7 +26,7 @@ const ALIKE = `
 function film() {
 	const raw = OUT + 'film-raw.gif';
 	const filter = 'fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle';
-	execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', fileURLToPath(new URL('site/film-light.webm', ROOT)), '-vf', filter, raw]);
+	execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', fileURLToPath(new URL('site/film.webm', ROOT)), '-vf', filter, raw]);
 	execFileSync('gifsicle', ['-O3', '--lossy=30', raw, '-o', OUT + 'film.gif']);
 	execFileSync('rm', [raw]);
 }

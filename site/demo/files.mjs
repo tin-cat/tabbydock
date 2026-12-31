@@ -3,5 +3,5 @@ import { FILES } from '../../examples/showcase/routes.mjs';
 
 export const DEMO_FILES = {
 	...Object.fromEntries(FILES.map(name => [name, 'examples/showcase/public/' + name])),
-	...Object.fromEntries(['tabbydock.js', 'tabbydock.css', 'tabbydock.tabler.css', 'tabbydock.page.global.js'].map(name => ['tabbydock/' + name, 'dist/' + name])),
+	...Object.fromEntries(['tabbydock.js', 'tabbydock.css', 'tabbydock.page.global.js'].map(name => ['tabbydock/' + name, 'dist/' + name])),
 };

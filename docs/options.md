@@ -328,7 +328,7 @@ letters, digits and hyphens, is what is kept with the desktop, so `color` can ch
 are none to choose.
 
 Your pages take no colour from the shell. For them to follow, listen to `change` and tell them the `color` of the desktop
-that `isCurrent`: the showcase does ([`shell.js`](../examples/showcase/public/shell.js)). A desktop that is alone wears none.
+that `isCurrent`: the showcase does ([`shell.js`](../examples/showcase/public/shell.js), and [`app.js`](../examples/showcase/public/app.js) in its pages). A desktop that is alone wears none.
 
 ### Where pages open
 

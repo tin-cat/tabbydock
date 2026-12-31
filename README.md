@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/readme/film.gif" alt="The showcase in use: tabs are dragged into columns and rows, the lines between them resize them, and the desktops change" width="100%">
+  <img src="assets/readme/film.gif" alt="The showcase in use: a tab is dragged to a column of its own, the line between the columns resizes them, the palette finds a film, and the desktops change" width="100%">
 </p>
 
 Tabbydock turns a server-rendered web application into one window that works like a desktop
@@ -65,8 +65,8 @@ npm install
 npm run example
 ```
 
-Then open <http://localhost:4300>: a botanic garden that does not exist, with everything Tabbydock has.
-*Tour* goes through it, and *Look and feel* changes its style, colours and language while you look.
+Then open <http://localhost:4300>: an archive of science fiction films that does not exist, in three desktops,
+each with its colour and its pages already arranged. Drag the tabs about.
 There are [smaller examples](examples/README.md), for one thing each.
 
 ## Use it

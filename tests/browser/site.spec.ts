@@ -1,9 +1,9 @@
 /** The project's website: its links, the documentation in a shell made of files, and the demo answered by a service worker */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { FrameLocator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { SITE } from './ports.ts';
-import { expect, screen, settled, shownTab, tabs, test } from './shared.ts';
+import { expect, pageOf, screen, settled, shownTab, tab, tabs, test } from './shared.ts';
 
 const at = (path: string, host = 'localhost'): string => `http://${host}:${SITE}${path}`;
 const out = resolve(import.meta.dirname, '../../dist-site');
@@ -119,57 +119,62 @@ async function openDemo(page: Page, address = '/demo/'): Promise<void> {
 	await expect(tabs(page).first()).toBeVisible();
 	await settled(page);
 }
-/** The page of Today, whose tab says how many plants wait */
-const today = (page: Page): FrameLocator => page.getByRole('tabpanel', { name: /^Today( \(|$)/ }).locator('iframe').contentFrame();
-const thirsty = async (page: Page): Promise<number> => page.evaluate(async () => (await (await fetch('/demo/counts.json')).json()).thirsty);
+/** How many films wait on the watchlist */
+const listed = async (page: Page): Promise<number> => page.evaluate(async () => (await (await fetch('/demo/counts.json')).json()).listed);
+/** Keeps for later the film that the first desktop has a tab of */
+async function keepOne(page: Page): Promise<void> {
+	await tab(page, 'Forbidden Planet').click();
+	await settled(page);
+	await pageOf(page, 'Forbidden Planet').getByRole('button', { name: 'Add to watchlist' }).click();
+	await expect(pageOf(page, 'Forbidden Planet').getByRole('button', { name: 'On your watchlist' })).toBeVisible();
+}
 
-test('the demo: the garden, with its forms, answered by a service worker under a path of the site', async ({ page }) => {
+test('the demo: the archive, with its forms, answered by a service worker under a path of the site', async ({ page }) => {
 	await openDemo(page);
-	const before = await thirsty(page);
-	await today(page).getByRole('button', { name: /^Water the/ }).first().click();
-	await expect(today(page).getByRole('status')).toBeVisible();
-	await expect(page).toHaveURL(at('/demo/'));
-	expect(await thirsty(page)).toBe(before - 1);
+	const before = await listed(page);
+	await keepOne(page);
+	await expect(page).toHaveURL(at('/demo/films/forbidden-planet'));
+	expect(await listed(page)).toBe(before + 1);
 
 	// A link opens under the same path, and the address is the page's own, with no #
-	await page.getByRole('link', { name: 'Plants', exact: true }).click();
-	await expect(page).toHaveURL(at('/demo/plants'));
-	const answer = await page.evaluate(async () => (await fetch('/demo/plants')).headers.get('Content-Security-Policy'));
+	await tab(page, 'All films').click();
+	await pageOf(page, 'All films').getByRole('link', { name: /^Alien/ }).click();
+	await expect(page).toHaveURL(at('/demo/films/alien'));
+	const answer = await page.evaluate(async () => (await fetch('/demo/films/alien')).headers.get('Content-Security-Policy'));
 	expect(answer).toContain("frame-ancestors 'self'");
 });
 
 test('the demo starts at any of its addresses, which the site has no file for', async ({ page }) => {
-	await openDemo(page, '/demo/journal');
-	await expect(page.getByRole('tab', { name: 'Journal', selected: true })).toBeVisible();
-	await expect(page.getByRole('tabpanel', { name: 'Journal' }).locator('iframe').contentFrame().getByRole('heading', { level: 1 })).toBeVisible();
+	await openDemo(page, '/demo/films/alien');
+	await expect(page.getByRole('tab', { name: 'Alien', selected: true })).toBeVisible();
+	await expect(pageOf(page, 'Alien').getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('the demo keeps what a form changed when its worker is stopped and started again', async ({ page, browserName }) => {
 	test.skip(browserName !== 'chromium', 'Only Chromium lets a test stop a worker');
 	await openDemo(page);
-	const before = await thirsty(page);
-	await today(page).getByRole('button', { name: /^Water the/ }).first().click();
-	await expect.poll(() => thirsty(page)).toBe(before - 1);
+	const before = await listed(page);
+	await keepOne(page);
+	await expect.poll(() => listed(page)).toBe(before + 1);
 	const session = await page.context().newCDPSession(page);
 	await session.send('ServiceWorker.enable');
 	await session.send('ServiceWorker.stopAllWorkers');
-	expect(await thirsty(page)).toBe(before - 1);
+	expect(await listed(page)).toBe(before + 1);
 });
 
 test('the demo refuses a form sent from another site', async ({ page }) => {
 	await openDemo(page);
-	const before = await thirsty(page);
-	expect(before).toBeGreaterThan(0);
+	const before = await listed(page);
 
-	// From a page of no site at all: the form arrives, and nothing is watered
+	// From a page of no site at all: the form arrives, and nothing is kept for later
 	await page.goto('about:blank');
 	await page.evaluate(action => {
 		const form = Object.assign(document.createElement('form'), { method: 'post', action });
 		document.body.append(form);
 		form.submit();
-	}, at('/demo/water-all'));
-	await page.waitForURL(at('/demo/water-all'));
+	}, at('/demo/films/alien/list'));
+	await page.waitForURL(at('/demo/films/alien/list'));
 
 	await openDemo(page);
-	expect(await thirsty(page)).toBe(before);
+	expect(await listed(page)).toBe(before);
 });

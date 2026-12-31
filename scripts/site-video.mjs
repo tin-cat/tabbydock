@@ -1,7 +1,6 @@
 /**
- * Records the film of the home page: the showcase used by a hand, in light as the site is. Run it with
- * `npm run site:video` after a change to how the window looks; it writes site/film-light.webm and the picture
- * it starts with.
+ * Records the film of the home page: the showcase used by a hand. Run it with `npm run site:video` after a change to
+ * how the window looks; it writes site/film.webm and the picture it starts with.
  *
  * The showcase is real and so is what happens in it: a browser is driven with a mouse, and what it draws is kept,
  * frame by frame. The arrow is an element put over the page, since a browser does not draw its own in a picture.
@@ -14,7 +13,7 @@ import { chromium } from '@playwright/test';
 const ROOT = new URL('../', import.meta.url);
 const PORT = 4391;
 const HOME = `http://localhost:${PORT}`;
-const [WIDTH, HEIGHT, SCALE] = [1280, 800, 1.5];
+const [WIDTH, HEIGHT, SCALE] = [1440, 900, 1.5];
 const RATE = 30;
 const wait = time => new Promise(resolve => setTimeout(resolve, time));
 
@@ -43,10 +42,10 @@ async function createHand(page) {
 		shape.setAttribute('stroke-width', '1.6');
 		shape.setAttribute('stroke-linejoin', 'round');
 		arrow.append(shape);
-		Object.assign(arrow.style, { position: 'fixed', left: '0', top: '0', width: '26px', height: '26px', zIndex: '2147483647', pointerEvents: 'none', translate: '640px 420px', filter: 'drop-shadow(0 1px 2px #0006)', transformOrigin: '5px 3px' });
+		Object.assign(arrow.style, { position: 'fixed', left: '0', top: '0', width: '26px', height: '26px', zIndex: '2147483647', pointerEvents: 'none', translate: '720px 470px', filter: 'drop-shadow(0 1px 2px #0006)', transformOrigin: '5px 3px' });
 		document.body.append(arrow);
 	});
-	let at = { x: 640, y: 420 };
+	let at = { x: 720, y: 470 };
 	const hand = {
 		/** To a point, slowing as it arrives */
 		async to(x, y, time = 650) {
@@ -99,73 +98,17 @@ const desktop = (page, place) => page.getByRole('navigation', { name: 'Desktops'
 const settled = page => page.waitForFunction(() => document.querySelector('[role=tab]') && !document.querySelector('.is-loading'));
 const boxOf = async (page, selector) => page.locator(selector).first().boundingBox();
 
-/** The window as the film finds it: three desktops, each with its colour and its pages */
-async function prepare(browser, scheme) {
-	const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, colorScheme: scheme });
-	const page = await context.newPage();
-	await page.goto(HOME);
-	await settled(page);
-	await page.evaluate(mode => window.GardenLook.write({ mode }), scheme);
-	const color = async (place, name) => {
-		await desktop(page, place).click({ button: 'right' });
-		await page.getByRole('menuitem', { name: 'Colour of this desktop' }).click();
-		await page.getByRole('menuitemradio', { name }).click();
-	};
-	const rename = async (place, name) => {
-		await desktop(page, place).click({ button: 'right' });
-		await page.getByRole('menuitem', { name: 'Rename this desktop' }).click();
-		await page.getByRole('dialog').getByRole('textbox').fill(name);
-		await page.getByRole('dialog').getByRole('button', { name: 'Rename' }).click();
-	};
-	/** A new desktop starts with the first page, which these two do without */
-	const closeFirst = async () => {
-		await page.getByRole('tab', { name: /^Today \(/ }).focus();
-		await page.keyboard.press('Delete');
-		await settled(page);
-	};
-	/** What the tour's buttons ask of the window */
-	const ask = what => page.evaluate(asked => new BroadcastChannel('garden').postMessage({ do: asked }), what);
-
-	// The second desktop: two plants side by side
-	await page.getByRole('button', { name: 'New desktop', exact: true }).click();
-	await settled(page);
-	await ask('compare');
-	await withTabs(page, 3);
-	await closeFirst();
-	await rename(2, 'Succulents');
-	await color(2, 'Fuchsia');
-	// The third: the map
-	await page.getByRole('button', { name: 'New desktop', exact: true }).click();
-	await settled(page);
-	await page.getByRole('link', { name: 'Map', exact: true }).click();
-	await withTabs(page, 2);
-	await closeFirst();
-	await rename(3, 'Grounds');
-	await color(3, 'Clover');
-	await rename(1, 'Morning round');
-	await desktop(page, 1).click();
-	await page.keyboard.press('Escape');
-	await settled(page);
-	await wait(500);
-	const kept = await context.storageState();
-	await context.close();
-	return kept;
-}
-
-/** Waits until the window has that many tabs */
-const withTabs = (page, count) => page.waitForFunction(wanted => document.querySelectorAll('[role=tab]').length >= wanted && !document.querySelector('.is-loading'), count);
-
-/** What the hand does, from the first frame to the last */
+/** What the hand does, from the first frame to the last. The window is as someone finds it the first time: three desktops */
 async function act(page, hand) {
 	await wait(900);
-	// A screen from the menu
-	await hand.click(page.getByRole('link', { name: 'Map', exact: true }), 800);
+	// The tab behind, a film
+	await hand.click(tab(page, 'Forbidden Planet'), 800);
 	await settled(page);
 	await wait(700);
 
-	// Its tab is taken to the right half of the page: a column of its own
+	// It is taken to the right half of the page: a column of its own
 	const main = await boxOf(page, '.tabbydock-area--main');
-	await hand.drag(tab(page, 'Map'), main.x + main.width * 0.86, main.y + main.height * 0.55, 1000);
+	await hand.drag(tab(page, 'Forbidden Planet'), main.x + main.width * 0.86, main.y + main.height * 0.55, 1000);
 	await wait(800);
 
 	// The line between the two columns
@@ -179,32 +122,43 @@ async function act(page, hand) {
 	await hand.press(false);
 	await wait(500);
 
-	// A tab goes to the area at the right, beside the one there
-	const round = await tab(page, "Today's round").boundingBox();
-	await hand.drag(tab(page, 'Tour'), round.x + round.width + 40, round.y + round.height / 2, 1000);
-	await wait(700);
-
-	// The palette finds a plant
+	// The palette finds another film
 	await page.keyboard.press('Control+k');
 	await wait(500);
-	await page.keyboard.type('lotus', { delay: 110 });
+	await page.keyboard.type('solaris', { delay: 110 });
+	await page.getByRole('option', { name: /Solaris/ }).waitFor();
 	await wait(700);
 	await page.keyboard.press('Enter');
 	await settled(page);
-	await wait(1100);
+	await wait(1000);
 
-	// The other desktops, each as it was left
+	// Its tab goes to the area at the right, among those there
+	const beside = await tab(page, 'Your ratings').boundingBox();
+	await hand.drag(tab(page, 'Solaris'), beside.x + beside.width / 2, beside.y + beside.height / 2, 1000);
+	await wait(900);
+
+	// The other desktops, each as it was left. No film is played: the snow of one with no signal is all change, from
+	// one frame to the next, and two seconds of it weigh more than the rest of the film
 	await hand.click(desktop(page, 2), 900);
-	await wait(1700);
-	await hand.click(desktop(page, 3), 500);
-	await wait(1700);
+	await settled(page);
+	await wait(1900);
+	await hand.click(desktop(page, 3), 600);
+	await settled(page);
+	await wait(1100);
+	// The timeline is gone along with the wheel
+	await hand.over(page.getByRole('tabpanel', { name: 'Timeline' }), 700);
+	for (let turn = 0; turn < 40; turn++) {
+		await page.mouse.wheel(0, 30);
+		await wait(30);
+	}
+	await wait(1200);
 	await hand.click(desktop(page, 1), 500);
 	await wait(1400);
 }
 
-/** Films [act] in a window prepared as [kept], and gives the frames with the moment of each */
-async function film(browser, scheme, kept) {
-	const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: SCALE, colorScheme: scheme, storageState: kept });
+/** Films [act] in a new window, and gives the frames with the moment of each */
+async function film(browser) {
+	const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: SCALE });
 	const page = await context.newPage();
 	await page.goto(HOME);
 	await settled(page);
@@ -246,7 +200,7 @@ async function write(frames, name) {
 
 await withShowcase(async () => {
 	const browser = await chromium.launch();
-	const frames = await film(browser, 'light', await prepare(browser, 'light'));
-	console.log(`film-light: ${await write(frames, 'film-light')} seconds, ${frames.length} frames drawn`);
+	const frames = await film(browser);
+	console.log(`film: ${await write(frames, 'film')} seconds, ${frames.length} frames drawn`);
 	await browser.close();
 });

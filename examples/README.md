@@ -9,13 +9,18 @@ npm run examples
 
 That starts them all, each at its own address. To start only one, use its own command.
 
-## Everything, in one shell
+## The one to look at first
 
-**[The showcase](showcase/server.mjs)**: Fernhollow, a botanic garden that does not exist.
+**[The showcase](showcase/server.mjs)**: Parallax, an archive of science fiction films that does not exist.
 `npm run example`, then <http://localhost:4300>.
 
-It uses all that Tabbydock has. *Tour* goes through it. *Look and feel* changes the shell while you look:
-its style, light or dark, its accent and background, its corners and sizes, its language, and how soon tabs sleep.
+It opens with three desktops, each with its colour and its pages already arranged: a collection with two lists at
+its side, two films being watched, and films side by side over a timeline. Its pages do little, so that what there
+is to try is the shell: drag the tabs about. A film can be rated, kept for later and watched in a tab, and the
+palette finds films and changes the shell's language.
+
+The posters are those of the films, small, as Wikipedia shows them. They belong to whoever owns each film, and are
+not under the licence of this project.
 
 ## One thing each
 

@@ -9,8 +9,8 @@ The shell is drawn with CSS variables of its element. Change them after loading 
 }
 ```
 
-To see them change live, run `npm run example` and open *Look and feel*: its styles are made
-with these variables ([`shell.css`](../examples/showcase/public/shell.css)).
+The showcase, `npm run example`, is a dark shell of cards with round corners, made with these variables
+alone ([`shell.css`](../examples/showcase/public/shell.css)).
 
 ## Light and dark
 
@@ -27,8 +27,9 @@ Give a colour for each with `light-dark()`:
 ```
 
 Your pages are documents of their own, and take none of this from the shell: they choose light or dark as
-they always did. When the person can change it while the shell is open, tell the pages. The showcase does it
-with `localStorage` and its `storage` event ([`look.js`](../examples/showcase/public/look.js)).
+they always did. When the person can change it while the shell is open, tell the pages. The showcase tells its
+pages the colour of the desktop in front in a way that serves for this too: with `localStorage` and its `storage`
+event ([`app.js`](../examples/showcase/public/app.js)).
 
 ## Tabler
 

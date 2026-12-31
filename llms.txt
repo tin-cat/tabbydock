@@ -60,4 +60,4 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - [What a page says](examples/page/server.mjs): the marks in the HTML, and `public/letter.js` for scripts.
 - [The server's part](examples/server/server.mjs): signing in, headers, layouts kept on the server, and the menu and the language changed while the shell is open (`refresh`, `version`, `pagesVersion`).
 - [With Tabler](examples/tabler/server.mjs): an application made with Tabler, and the skin.
-- [Everything in one shell](examples/showcase/public/shell.js): the showcase.
+- [The showcase](examples/showcase/public/shell.js): three desktops given as a first layout, each with its colour, which the pages wear too.

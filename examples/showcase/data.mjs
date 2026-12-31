@@ -1,78 +1,37 @@
-/** The garden of the example: it lives in this program's memory, and is new each time it starts */
+/** The films of the archive: they live in this program's memory, and are as new each time it starts */
 
-export const HOUSES = [
-	{ slug: 'palm-house', name: 'Palm House', kind: 'Warm and humid', warmth: 24, damp: 78, light: 42 },
-	{ slug: 'fern-gully', name: 'Fern Gully', kind: 'Cool shade', warmth: 16, damp: 88, light: 14 },
-	{ slug: 'desert-house', name: 'Desert House', kind: 'Dry and bright', warmth: 29, damp: 24, light: 81 },
-	{ slug: 'orchid-room', name: 'Orchid Room', kind: 'Mist and filtered sun', warmth: 22, damp: 82, light: 30 },
-	{ slug: 'alpine-terrace', name: 'Alpine Terrace', kind: 'Open air, sharp drainage', warmth: 9, damp: 55, light: 64 },
-	{ slug: 'water-garden', name: 'Water Garden', kind: 'Ponds and margins', warmth: 18, damp: 70, light: 58 },
-];
+/** [stars] is the rating of whoever is looking, none at 0; [score], what the archive gives it, out of 100 */
+export const FILMS = [
+	['forbidden-planet', 'jpg', 'Forbidden Planet', 1956, 'Fred M. Wilcox', 98, 'Walter Pidgeon, Anne Francis, Leslie Nielsen', 'A rescue ship lands on Altair IV and finds two survivors, a robot, and the machines of a people who vanished in a single night.', 86, 4, false],
+	['2001', 'png', '2001: A Space Odyssey', 1968, 'Stanley Kubrick', 149, 'Keir Dullea, Gary Lockwood, Douglas Rain', 'A black slab on the Moon points to Jupiter. The ship sent after it is run by a computer that has never made a mistake.', 98, 5, false],
+	['planet-of-the-apes', 'jpg', 'Planet of the Apes', 1968, 'Franklin J. Schaffner', 112, 'Charlton Heston, Roddy McDowall, Kim Hunter', 'An astronaut comes down on a world where apes talk and rule, and people are hunted.', 88, 0, false],
+	['colossus', 'jpg', 'Colossus: The Forbin Project', 1970, 'Joseph Sargent', 100, 'Eric Braeden, Susan Clark, Gordon Pinsent', 'The computer given charge of the missiles finds that there is another like it on the other side, and asks to talk to it.', 84, 4, true],
+	['solaris', 'jpg', 'Solaris', 1972, 'Andrei Tarkovsky', 167, 'Donatas Banionis, Natalya Bondarchuk, Jüri Järvet', 'On a station above an ocean that thinks, a psychologist is visited by his wife, who died years ago.', 93, 0, true],
+	['close-encounters', 'jpg', 'Close Encounters of the Third Kind', 1977, 'Steven Spielberg', 137, 'Richard Dreyfuss, François Truffaut, Teri Garr', 'A lineman sees lights over Indiana and cannot stop shaping a mountain out of whatever is at hand.', 94, 5, false],
+	['alien', 'jpg', 'Alien', 1979, 'Ridley Scott', 117, 'Sigourney Weaver, Tom Skerritt, John Hurt', 'The crew of a towing ship answers a signal from a dead moon and brings something back on board.', 96, 4, false],
+	['stalker', 'jpg', 'Stalker', 1979, 'Andrei Tarkovsky', 162, 'Alexander Kaidanovsky, Anatoly Solonitsyn, Nikolai Grinko', 'A guide leads a writer and a professor into the Zone, to a room said to grant what one most wants.', 92, 0, true],
+	['blade-runner', 'png', 'Blade Runner', 1982, 'Ridley Scott', 117, 'Harrison Ford, Rutger Hauer, Sean Young', 'Los Angeles, 2019. A tired policeman is sent to retire four replicants who came back to ask for more life.', 97, 5, false],
+	['the-thing', 'png', 'The Thing', 1982, 'John Carpenter', 109, 'Kurt Russell, Keith David, Wilford Brimley', 'Something dug out of the Antarctic ice can pass for any of the twelve men at the station.', 91, 0, false],
+	['brainstorm', 'jpg', 'Brainstorm', 1983, 'Douglas Trumbull', 106, 'Christopher Walken, Natalie Wood, Louise Fletcher', 'A machine records what a person feels and plays it back to another. One of the tapes was made by someone dying.', 74, 3, true],
+	['terminator-2', 'png', 'Terminator 2: Judgment Day', 1991, 'James Cameron', 137, 'Arnold Schwarzenegger, Linda Hamilton, Edward Furlong', 'Two machines arrive from the future for the same boy: one to kill him, the other to keep him alive.', 94, 0, false],
+	['gattaca', 'jpg', 'Gattaca', 1997, 'Andrew Niccol', 106, 'Ethan Hawke, Uma Thurman, Jude Law', 'Born the old way in a world that reads your genes at the door, a man borrows the identity of another to reach Titan.', 87, 4, false],
+	['contact', 'jpg', 'Contact', 1997, 'Robert Zemeckis', 150, 'Jodie Foster, Matthew McConaughey, John Hurt', 'A radio astronomer hears a signal from Vega. Inside it are the plans of a machine for one passenger.', 85, 0, true],
+	['the-matrix', 'png', 'The Matrix', 1999, 'Lana and Lilly Wachowski', 136, 'Keanu Reeves, Carrie-Anne Moss, Laurence Fishburne', 'A programmer learns that the world he knows is a simulation, and is offered a way out of it.', 95, 5, false],
+	['moon', 'jpg', 'Moon', 2009, 'Duncan Jones', 97, 'Sam Rockwell, Kevin Spacey', 'Two weeks from the end of three years alone at a lunar mine, its only worker meets someone he knows very well.', 89, 4, false],
+	['interstellar', 'jpg', 'Interstellar', 2014, 'Christopher Nolan', 169, 'Matthew McConaughey, Anne Hathaway, Jessica Chastain', 'With the crops failing, a pilot leaves his children to look for another home through a wormhole near Saturn.', 90, 0, false],
+	['arrival', 'jpg', 'Arrival', 2016, 'Denis Villeneuve', 116, 'Amy Adams, Jeremy Renner, Forest Whitaker', 'Twelve ships hang over twelve places. A linguist is asked to learn what their passengers are saying before someone fires.', 95, 5, false],
+	['blade-runner-2049', 'png', 'Blade Runner 2049', 2017, 'Denis Villeneuve', 164, 'Ryan Gosling, Harrison Ford, Ana de Armas', 'A replicant who retires his own kind digs up a box of bones that should not exist.', 92, 0, true],
+	['dune', 'jpg', 'Dune', 2021, 'Denis Villeneuve', 155, 'Timothée Chalamet, Rebecca Ferguson, Oscar Isaac', 'A duke is given the desert planet that all the spice comes from. His son dreams of what follows.', 88, 0, false],
+].map(([slug, kind, title, year, director, minutes, cast, story, score, stars, isListed]) => ({ slug, poster: `${slug}.${kind}`, title, year, director, minutes, cast, story, score, stars, isListed }));
 
-/** [form] and [hue] are for its drawing; [every], the days between waterings; [last], how many days ago it had one */
-export const PLANTS = [
-	['Soft tree fern', 'Dicksonia antarctica', 'fern-gully', 'fern', 128, 'South-eastern Australia', 2, 2, 'Keep the trunk damp as well as the roots. In a dry week, mist the crown at dawn.'],
-	['Maidenhair fern', 'Adiantum capillus-veneris', 'fern-gully', 'maidenhair', 106, 'Warm and temperate regions worldwide', 1, 1, 'Never lets you forget a missed watering. Cut brown fronds to the base and it starts again.'],
-	["Bird's-nest fern", 'Asplenium nidus', 'fern-gully', 'strap', 96, 'Tropical Asia to the Pacific', 4, 1, 'Water around the nest and not into it. Wipe the fronds with a soft cloth.'],
-	['Swiss cheese plant', 'Monstera deliciosa', 'palm-house', 'broad', 142, 'Southern Mexico to Panama', 6, 2, 'Climbs to the light. New leaves open whole and pale, and split as they age.'],
-	['Round-leaf calathea', 'Goeppertia orbifolia', 'palm-house', 'round', 152, 'Bolivia', 3, 3, 'Folds its leaves at night. Rainwater only: the tap marks the edges.'],
-	['Kentia palm', 'Howea forsteriana', 'palm-house', 'palm', 134, 'Lord Howe Island', 7, 4, 'Slow and forgiving. Four new fronds is a good year.'],
-	['Chinese fan palm', 'Livistona chinensis', 'palm-house', 'fan', 118, 'Southern Japan to southern China', 5, 1, 'Young fans are nearly round and hang as they lengthen. Mind the teeth on the stalks.'],
-	['Saguaro', 'Carnegiea gigantea', 'desert-house', 'saguaro', 124, 'Sonoran Desert', 30, 12, 'Ours is sixty and has no arm yet. They come late, if at all.'],
-	['Golden barrel', 'Kroenleinia grusonii', 'desert-house', 'barrel', 84, 'East-central Mexico', 21, 21, 'Turn a quarter each spring so that it stays round. Gloves.'],
-	['Queen Victoria agave', 'Agave victoriae-reginae', 'desert-house', 'rosette', 148, 'North-eastern Mexico', 18, 6, 'White lines where the leaves pressed one another in the bud. Flowers once.'],
-	['Spiral aloe', 'Aloe polyphylla', 'desert-house', 'spiral', 112, 'Lesotho', 10, 10, 'Spirals either way. Plant it tilted so that water runs out of the crown.'],
-	['Moon orchid', 'Phalaenopsis amabilis', 'orchid-room', 'orchid', 325, 'Maritime Southeast Asia to northern Australia', 5, 5, 'Silver roots are thirsty, green ones are not. Leave the old spike: it may branch.'],
-	['Blue vanda', 'Vanda coerulea', 'orchid-room', 'orchid', 246, 'Eastern Himalaya to southern China', 1, 0, 'Hung bare-rooted. A soak each morning, and dry by night.'],
-	['Stemless gentian', 'Gentiana acaulis', 'alpine-terrace', 'gentian', 226, 'Mountains of central and southern Europe', 4, 1, 'Flowers bigger than the plant, when it chooses to. Do not move it once it does.'],
-	['Edelweiss', 'Leontopodium nivale', 'alpine-terrace', 'edelweiss', 70, 'Mountains of Europe', 6, 6, 'Lean soil keeps it white and woolly. Fed, it goes tall and green.'],
-	['Sacred lotus', 'Nelumbo nucifera', 'water-garden', 'lotus', 338, 'Tropical and warm Asia to Australia', 14, 3, 'Water beads and rolls off the leaves. Each flower opens on three mornings.'],
-	['Yellow flag', 'Iris pseudacorus', 'water-garden', 'iris', 50, 'Europe, western Asia, north-west Africa', 14, 5, 'Strong enough to fill the pond. Divide it before it does.'],
-	['Papyrus', 'Cyperus papyrus', 'water-garden', 'papyrus', 98, 'Africa', 14, 2, 'Feet in the water, head in the sun. Bring the tubs in before the first frost.'],
-].map(([name, latin, house, form, hue, origin, every, last, note], index) => ({
-	slug: latin.toLowerCase().replace(/[^a-z]+/g, '-'), name, latin, house, form, hue, origin, every, last, note, bed: String.fromCharCode(65 + (index % 4)) + (1 + index % 7), seed: index + 3,
-}));
-
-export const JOURNAL = [
-	{ plant: 'aloe-polyphylla', day: 'Yesterday', text: 'Third row of leaves is turning left, like the parent plant.' },
-	{ plant: 'phalaenopsis-amabilis', day: 'Monday', text: 'Nine buds on the longer spike. The lowest should open this week.' },
-	{ plant: 'dicksonia-antarctica', day: 'Sunday', text: 'Two new crosiers. Moved the sprinkler head so that it reaches the crown.' },
-	{ plant: 'cyperus-papyrus', day: 'Last week', text: 'Cut the bent stems below the water line. Kept six for the paper workshop.' },
-];
-
-export const CHORES = [
-	{ id: 'vents', text: 'Open the roof vents in the Palm House', house: 'palm-house', isDone: true },
-	{ id: 'mist', text: 'Check the mist line, second bench', house: 'orchid-room', isDone: false },
-	{ id: 'pond', text: 'Skim the lower pond', house: 'water-garden', isDone: false },
-	{ id: 'labels', text: 'Reprint the faded labels in bed C', house: 'desert-house', isDone: false },
-	{ id: 'path', text: 'Sweep the moss off the gully steps', house: 'fern-gully', isDone: false },
-	{ id: 'fleece', text: 'Fleece over the gentians before dusk', house: 'alpine-terrace', isDone: false },
-];
-
-export const plantBySlug = slug => PLANTS.find(plant => plant.slug === slug);
-export const houseBySlug = slug => HOUSES.find(house => house.slug === slug);
-export const isThirsty = plant => plant.last >= plant.every;
-export const whenWatered = days => days === 0 ? 'Today' : days === 1 ? 'Yesterday' : days + ' days ago';
-
-/** The readings of a house at a moment: they wander about what is usual for it, the same for everyone who asks */
-export function readingAt(house, time) {
-	const hours = time / 3_600_000;
-	const drift = (speed, shift) => Math.sin(hours * speed + shift) * 0.6 + Math.sin(hours * speed * 2.7 + shift * 3) * 0.3 + Math.sin(hours * speed * 41 + shift * 7) * 0.1;
-	const shift = HOUSES.indexOf(house) * 1.7;
-	const day = Math.max(0, Math.sin(((hours % 24) - 6) / 12 * Math.PI));
-	return {
-		time,
-		warmth: +(house.warmth + day * 3 + drift(1.1, shift) * 1.6).toFixed(1),
-		damp: +Math.min(98, house.damp - day * 6 + drift(0.9, shift + 2) * 5).toFixed(1),
-		light: +Math.max(0, house.light * (0.35 + day * 0.9) + drift(2.3, shift + 4) * 5).toFixed(1),
-	};
-}
+export const filmBySlug = slug => FILMS.find(film => film.slug === slug);
+export const decadeOf = film => Math.floor(film.year / 10) * 10;
+export const DECADES = [...new Set(FILMS.map(decadeOf))];
+export const length = minutes => `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
 
 /** What the forms change, as text: for where the program does not stay in memory, to keep it and to take it up again */
-export const kept = () => JSON.stringify({ plants: PLANTS, journal: JOURNAL, chores: CHORES });
+export const kept = () => JSON.stringify(FILMS.map(({ slug, stars, isListed }) => ({ slug, stars, isListed })));
 export function restore(text) {
-	const { plants, journal, chores } = JSON.parse(text);
-	PLANTS.splice(0, Infinity, ...plants);
-	JOURNAL.splice(0, Infinity, ...journal);
-	CHORES.splice(0, Infinity, ...chores);
+	for (const { slug, stars, isListed } of JSON.parse(text))
+		Object.assign(filmBySlug(slug) ?? {}, { stars, isListed });
 }

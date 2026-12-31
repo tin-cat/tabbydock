@@ -138,75 +138,73 @@ test('tabler: the shell follows the theme of the pages', async ({ page }) => {
 	await expect.poll(async () => (await colours())[1]).not.toBe(accent);
 });
 
-test('showcase: the look and the language change as they are chosen, in the shell and in its pages', async ({ page }) => {
-	await page.emulateMedia({ colorScheme: 'dark' });
+test('showcase: three desktops as its first layout, and the pages wear the colour of the one in front', async ({ page }) => {
 	await open(page, 'showcase');
-	await page.getByRole('link', { name: 'Look and feel' }).click();
+	expect(await Promise.all([strips(page, 'main'), strips(page, 'right')])).toEqual([['All films Forbidden Planet'], ['Watchlist Your ratings']]);
+	const worn = (name: string) => () => pageOf(page, name).locator('html').evaluate(root => root.style.getPropertyValue('--accent'));
+	const shell = () => page.locator('.tabbydock').evaluate(root => getComputedStyle(root).getPropertyValue('--tabbydock-accent'));
+	await expect.poll(worn('All films')).toBe('#a78bfa');
+	await expect.poll(shell).toBe('#a78bfa');
+	await page.getByRole('navigation', { name: 'Desktops' }).getByRole('button', { name: /^Thinking machines/ }).click();
 	await settled(page);
-	const look = pageOf(page, 'Look and feel');
-	const chosen = (name: string, value: string) => look.locator(`input[name="${name}"][value="${value}"]`).check({ force: true });
-	const scheme = () => page.locator('html').evaluate(root => getComputedStyle(root).colorScheme);
-	// As it comes, whatever the system is
-	expect(await scheme()).toBe('light');
-	await expect(page.locator('html')).toHaveAttribute('data-style', 'glasshouse');
-	const accent = () => page.locator('.tabbydock').evaluate(root => getComputedStyle(root).getPropertyValue('--tabbydock-accent'));
-	await expect(page.locator('html')).toHaveAttribute('data-accent', 'kingfisher');
-	await expect(page.locator('html')).toHaveAttribute('data-tone', 'accent');
-	await chosen('accent', 'sunflower');
-	await expect.poll(accent).toContain('#ffc800');
-	// The ground takes its tone from the accent, or from another that is chosen, or has none
-	const ground = () => page.locator('.tabbydock').evaluate(root => getComputedStyle(root).backgroundColor);
-	const sunny = await ground();
-	await chosen('accent', 'cornflower');
-	await expect.poll(ground).not.toBe(sunny);
-	const blue = await ground();
-	await chosen('tone', 'petal');
-	await expect.poll(ground).not.toBe(blue);
-	const strength = look.locator('input[name=tint]');
-	await strength.fill('0');
-	await expect.poll(async () => Number((await ground()).match(/[\d.]+/g)![1])).toBe(0);
-	await chosen('mode', 'dark');
-	await expect.poll(scheme).toBe('dark');
-	await expect.poll(() => pageOf(page, "Today's round").locator('html').evaluate(root => getComputedStyle(root).colorScheme)).toBe('dark');
-	await chosen('style', 'tabler');
-	await expect(page.locator('#skin')).toHaveCount(1);
-	await chosen('language', 'es');
+	expect(await Promise.all([strips(page, 'main'), strips(page, 'bottom')])).toEqual([['Colossus: The Forbin Project', '2001: A Space Odyssey Blade Runner The Matrix'], ['Timeline']]);
+	await expect.poll(worn('Timeline')).toBe('#3ddbb4');
+	await expect.poll(shell).toBe('#3ddbb4');
+	// Two films of one year stand over the same year of the timeline
+	await expect(pageOf(page, 'Timeline').locator('li', { hasText: '1968' }).getByRole('link')).toHaveCount(2);
+});
+
+/** The browsers share the example's server: each rates and keeps a film of its own, so that none undoes what another did */
+const OWN = { chromium: ['alien', 'Alien'], firefox: ['moon', 'Moon'], webkit: ['gattaca', 'Gattaca'] } as const;
+
+test('showcase: a film is rated and kept for later, and the lists and the menu follow', async ({ page, browserName }) => {
+	const [slug, title] = OWN[browserName];
+	await open(page, 'showcase', '/films/' + slug);
+	const film = pageOf(page, title);
+	const [watchlist, rated] = [pageOf(page, 'Watchlist'), pageOf(page, 'Your ratings')];
+	await tab(page, 'Your ratings').click();
+	await settled(page);
+	await expect(rated.getByRole('link', { name: title }).getByRole('img', { name: '4 of 5' })).toBeVisible();
+
+	await film.getByRole('button', { name: '5 of 5' }).click();
+	await expect(film.getByRole('button', { name: '5 of 5' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(rated.getByRole('link', { name: title }).getByRole('img', { name: '5 of 5' })).toBeVisible();
+
+	await expect(watchlist.getByRole('link', { name: title })).toHaveCount(0);
+	await film.getByRole('button', { name: 'Add to watchlist' }).click();
+	await expect(film.getByRole('button', { name: 'On your watchlist' })).toBeVisible();
+	await expect(watchlist.getByRole('link', { name: title })).toHaveCount(1);
+	// Six wait as the example starts
+	await expect.poll(async () => Number((await page.getByRole('link', { name: /^Watchlist/ }).textContent())!.match(/\d+/)?.[0])).toBeGreaterThan(6);
+});
+
+test('showcase: play gives no signal, and the palette finds a film and changes the language of the shell', async ({ page }) => {
+	await open(page, 'showcase', '/watch/solaris');
+	const player = pageOf(page, 'Solaris');
+	const signal = player.getByRole('img', { name: 'No signal' });
+	await expect(signal).toBeHidden();
+	await player.getByRole('checkbox', { name: 'Play' }).check({ force: true });
+	await expect(signal).toBeVisible();
+	// The snow is drawn: a dot of it is there
+	await expect.poll(() => player.locator('.snow').evaluate((snow: HTMLCanvasElement) => snow.getContext('2d')!.getImageData(9, 9, 1, 1).data[3])).toBe(255);
+	await player.getByRole('checkbox', { name: 'Play' }).uncheck({ force: true });
+	await expect(signal).toBeHidden();
+
+	await page.getByRole('button', { name: 'Search' }).first().click();
+	await page.getByRole('combobox').fill('tark');
+	await page.getByRole('option', { name: /Stalker/ }).click();
+	await expect(tab(page, 'Stalker')).toBeVisible();
+	await page.getByRole('button', { name: 'Search' }).first().click();
+	// The command is there at once, and the list is drawn again when the search answers: it is chosen after that
+	const answered = page.waitForResponse(response => response.url().endsWith('/search.json?q=spanish'));
+	await page.getByRole('combobox').fill('spanish');
+	await answered;
+	await page.getByRole('option', { name: /English or Spanish/ }).click();
 	await expect(page.getByRole('button', { name: 'Buscar' }).first()).toBeVisible();
-	await chosen('language', 'en');
-	await expect(page.getByRole('button', { name: 'Search' }).first()).toBeVisible();
-});
-
-test('showcase: every page of the menu opens, and the tour does what it says', async ({ page }) => {
-	await open(page, 'showcase', '/tour');
-	for (const name of ['Plants', 'Map', 'Journal', 'Look and feel']) {
-		await page.getByRole('link', { name, exact: true }).click();
-		await settled(page);
-		await expect(tab(page, name)).toBeVisible();
-	}
-	await page.getByRole('link', { name: 'Tour' }).click();
-	await settled(page);
-	await pageOf(page, 'Tour').locator('[data-do=fold]').click();
-	await expect(page.locator('.tabbydock-area--right .is-upright')).toBeVisible();
-	expect(await strips(page, 'right')).toEqual(["Today's round"]);
-	await pageOf(page, 'Tour').locator('[data-do=compare]').click();
-	await expect.poll(async () => (await strips(page, 'main')).at(-1)).toBe('Queen Victoria agave');
-});
-
-test('showcase: the pages wear the colour of the desktop in front', async ({ page }) => {
-	await open(page, 'showcase');
-	const bar = page.getByRole('navigation', { name: 'Desktops' });
-	await bar.getByRole('button', { name: 'New desktop' }).click();
-	await bar.getByRole('button', { name: /^Desktop 2/ }).click();
-	await page.getByRole('menuitem', { name: 'Colour of this desktop' }).click();
-	await page.getByRole('menuitemradio', { name: 'Fuchsia' }).click();
-	const worn = page.frameLocator('iframe:visible').first().locator('html');
-	await expect(worn).toHaveAttribute('data-accent', 'fuchsia');
-	await bar.getByRole('button', { name: /^Desktop 1/ }).click();
-	await expect(worn).toHaveAttribute('data-accent', 'kingfisher');
 });
 
 test('the examples refuse a form that is not sent from their own pages', async ({ request }) => {
-	for (const address of [at('page', '/letters'), at('tabler', '/jobs/1040'), at('showcase', '/journal')])
+	for (const address of [at('page', '/letters'), at('tabler', '/jobs/1040'), at('showcase', '/films/alien/list')])
 		for (const headers of [undefined, { 'Sec-Fetch-Site': 'cross-site' }, { 'Sec-Fetch-Site': 'same-site' }])
 			expect((await request.post(address, { headers, form: { text: 'x', state: 'Ready' }, maxRedirects: 0 })).status()).toBe(403);
 });

@@ -183,10 +183,10 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	// The library, as built, for the documentation's shell and for the demo
 	for (const file of ['tabbydock.js', 'tabbydock.css', 'tabbydock.page.global.js'])
 		copy('dist/' + file, 'tabbydock/' + file);
-	for (const file of ['logo.svg', 'logo-wordmark.svg', 'logo-wordmark-dark.svg', 'screenshot-light.png'])
+	for (const file of ['logo.svg', 'logo-wordmark.svg', 'logo-wordmark-dark.svg', 'screenshot.png'])
 		copy('assets/' + file, 'assets/' + file);
-	// The film of the home page, made by scripts/site-video.mjs, and the picture each starts with
-	for (const file of ['film-light.webm', 'film-light.jpg'])
+	// The film of the home page, made by scripts/site-video.mjs, and the picture it starts with
+	for (const file of ['film.webm', 'film.jpg'])
 		copy('site/' + file, 'assets/' + file);
 
 	// The home page
