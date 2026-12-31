@@ -26,7 +26,8 @@ Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and 
   the whole entry point for AssetMapper with layouts on the server, and a cheaper version for a large menu.
 - The server example changes its brand and the language of its document with the rest.
 - The showcase, `npm run example` and the demo of the website, is another: an archive of science fiction films in
-  three desktops, given as a first layout, in place of the botanic garden.
+  three desktops, given as a first layout, in place of the botanic garden. Its Look and feel page changes the
+  style, light or dark, the background, the corners and the sizes of the shell and its pages while they are open.
 
 ## 0.1.0-beta.3
 

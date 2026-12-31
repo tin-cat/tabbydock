@@ -1,0 +1,39 @@
+/* The colours and letters of the archive, for the shell and for the pages in it. look.js says which, on <html> */
+:root {
+	--sans: Inter, "Segoe UI", system-ui, sans-serif;
+	--mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+	--font: var(--sans);
+	/* The colour of the desktop in front: look.js sets it */
+	--accent: #a78bfa;
+	--accent-ink: #0d0f14;
+	/* The accent where it is read or drawn thin on a page: deepened on a light one, to be seen */
+	--accent-line: light-dark(color-mix(in oklab, var(--accent), #000 38%), var(--accent));
+
+	/* The backdrop, the surfaces and the lines are one tone at several lightnesses. --tint is how strong it was asked
+	   to be */
+	--chroma: var(--tint, 1);
+	--backdrop: light-dark(oklch(from var(--tone) 0.915 calc(0.02 * var(--chroma)) h), oklch(from var(--tone) 0.16 calc(0.012 * var(--chroma)) h));
+	--ground: light-dark(oklch(from var(--tone) 0.985 calc(0.005 * var(--chroma)) h), oklch(from var(--tone) 0.19 calc(0.013 * var(--chroma)) h));
+	--surface: light-dark(oklch(from var(--tone) 0.97 calc(0.008 * var(--chroma)) h), oklch(from var(--tone) 0.22 calc(0.016 * var(--chroma)) h));
+	--raised: light-dark(oklch(from var(--tone) 0.94 calc(0.014 * var(--chroma)) h), oklch(from var(--tone) 0.27 calc(0.02 * var(--chroma)) h));
+	--line: light-dark(oklch(from var(--tone) 0.86 calc(0.02 * var(--chroma)) h), oklch(from var(--tone) 0.31 calc(0.022 * var(--chroma)) h));
+	--ink: light-dark(oklch(from var(--tone) 0.24 calc(0.02 * var(--chroma)) h), oklch(from var(--tone) 0.945 calc(0.008 * var(--chroma)) h));
+	--quiet: light-dark(oklch(from var(--tone) 0.47 calc(0.025 * var(--chroma)) h), oklch(from var(--tone) 0.69 calc(0.025 * var(--chroma)) h));
+	--hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.07));
+	--shade: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.5));
+	color-scheme: light dark;
+}
+
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="dark"] { color-scheme: dark; }
+
+/* The tones of the background, for a document and for the samples in Look and feel */
+[data-tone="slate"] { --tone: #6c7aa6; }
+[data-tone="desktop"] { --tone: var(--accent); }
+[data-tone="plum"] { --tone: #a066cc; }
+[data-tone="rust"] { --tone: #d0683c; }
+[data-tone="moss"] { --tone: #4f9d5d; }
+[data-tone="ocean"] { --tone: #1f9fb0; }
+[data-tone="rose"] { --tone: #dc6a94; }
+
+:root[data-style="console"] { --font: var(--mono); }

@@ -6,7 +6,6 @@ import { SPANISH } from './spanish.js';
 const BASE = new URL('.', import.meta.url).pathname.slice(0, -1);
 const at = address => BASE + address;
 
-const DESK_KEY = 'parallax:desk';
 const LANGUAGE_KEY = 'parallax:language';
 
 /** The colours a desktop can be given. Bright ones: the archive is dark, and what is written on them is too */
@@ -83,6 +82,12 @@ const menuWith = listed => [
 			{ title: 'Your ratings', address: at('/rated'), icon: 'star', area: 'right', single: true, keywords: 'stars best' },
 		],
 	},
+	{
+		title: 'The archive',
+		items: [
+			{ title: 'Look and feel', address: at('/look'), icon: 'sliders', area: 'right', single: true, keywords: 'settings style theme colours colors dark light corners' },
+		],
+	},
 ];
 
 /** The shell's own words, in the language chosen from the palette. The archive's pages are in English only */
@@ -118,11 +123,9 @@ async function count() {
 dock.on('changed', () => void count());
 void count();
 
-/** The pages wear the colour of the desktop in front, as the shell does: app.js reads it, and hears when it changes */
+/** The pages wear the colour of the desktop in front, as the shell does: look.js keeps it, and each page hears of it */
 function wearDesktop({ desktops }) {
-	const worn = desktopColors.find(each => each.id === desktops.find(desktop => desktop.isCurrent).color)?.color ?? '';
-	if ((localStorage.getItem(DESK_KEY) ?? '') !== worn)
-		localStorage.setItem(DESK_KEY, worn);
+	ParallaxLook.wear(desktopColors.find(each => each.id === desktops.find(desktop => desktop.isCurrent).color)?.color ?? '');
 }
 dock.on('change', wearDesktop);
 wearDesktop(dock.state);

@@ -15,8 +15,10 @@ const page = (title, icon, body, { className = '', shows = [], changed = [], scr
 <meta name="tabbydock-shows" content="${shows.join(' ')}">
 <meta name="tabbydock-changed" content="${changed.join(' ')}">
 <title>${escape(title)}</title>
+<script src="${base}/look.js"></script>
 <script src="${base}/app.js"></script>
 <script src="${base}/tabbydock/tabbydock.page.global.js"></script>${script && `\n<script src="${base}/${script}" defer></script>`}
+<link rel="stylesheet" href="${base}/look.css">
 <link rel="stylesheet" href="${base}/app.css">
 <main class="${className}">${body}</main>
 </html>`;
@@ -89,6 +91,31 @@ export function watchlist() {
 export function rated() {
 	const mine = FILMS.filter(film => film.stars).sort((one, other) => other.stars - one.stars || other.score - one.score);
 	return page('Your ratings', 'star', `<h1>Your ratings</h1><p class="quiet">${mine.length} of ${FILMS.length} films rated</p>${lines(mine, film => stars(film.stars))}`, { className: 'narrow', shows: ['films'] });
+}
+
+/** Look and feel: `public/settings.js` writes each choice where `public/look.js` reads it, in the shell and in every page */
+export function look() {
+	const choice = (name, value, inner, tone = '') => `<label${tone && ` data-tone="${value}"`}><input type="radio" name="${name}" value="${value}">${inner}</label>`;
+	const slider = (name, label, min, max, step, unit) => `<label><span>${label}</span><input type="range" name="${name}" min="${min}" max="${max}" step="${step}" data-unit="${unit}"><output></output></label>`;
+	return page('Look and feel', 'sliders', `
+<h1>Look and feel</h1>
+<p class="quiet">Every change is made at once, in the shell and in each of its tabs. All of it is CSS variables an application sets for itself.</p>
+<section><h2>Style</h2><p class="quiet">Three ways to dress the same shell</p><div class="choices styles">
+	${[['cards', 'Cards', 'Columns as cards, tabs as pills'], ['studio', 'Studio', 'The shell as it comes'], ['console', 'Console', 'Hard lines, letters of one width']].map(([value, name, about]) => choice('style', value, `<b>${name}</b><span>${about}</span>`)).join('')}
+</div></section>
+<section><h2>Light or dark</h2><p class="quiet">The posters like the dark</p><div class="choices">
+	${[['dark', 'Dark'], ['light', 'Light'], ['system', 'As the system']].map(([value, name]) => choice('mode', value, name)).join('')}
+</div></section>
+<section><h2>Background</h2><p class="quiet">Its tone, which can follow the colour of each desktop. A desktop's colour is changed from its own menu, on the bar below</p><div class="choices">
+	${[['slate', 'Slate'], ['desktop', 'Of the desktop'], ['plum', 'Plum'], ['rust', 'Rust'], ['moss', 'Moss'], ['ocean', 'Ocean'], ['rose', 'Rose']].map(([value, name]) => choice('tone', value, name, 'tone')).join('')}
+</div><div class="sliders">${slider('tint', 'Strength', 0, 300, 10, '%')}</div></section>
+<section><h2>Shape</h2><p class="quiet">The space between columns shows in Cards and Console</p><div class="sliders">
+	${slider('radius', 'Corners', 0, 22, 1, 'px')}${slider('gap', 'Between columns', 2, 20, 1, 'px')}${slider('size', 'Size of text', 85, 125, 5, '%')}
+</div></section>
+<section><h2>Height of the tabs</h2><p class="quiet">Of every strip in the shell</p><div class="choices">
+	${[['compact', 'Compact'], ['normal', 'Usual'], ['roomy', 'Roomy']].map(([value, name]) => choice('density', value, name)).join('')}
+</div></section>
+<section><div class="actions"><button type="button" class="button" data-reset>The look as it came</button></div></section>`, { className: 'settings', script: 'settings.js' });
 }
 
 /** Every year from the first film to the last, and a little more at each end: a year's films stand on it */

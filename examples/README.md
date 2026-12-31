@@ -16,8 +16,9 @@ That starts them all, each at its own address. To start only one, use its own co
 
 It opens with three desktops, each with its colour and its pages already arranged: a collection with two lists at
 its side, two films being watched, and films side by side over a timeline. Its pages do little, so that what there
-is to try is the shell: drag the tabs about. A film can be rated, kept for later and watched in a tab, and the
-palette finds films and changes the shell's language.
+is to try is the shell: drag the tabs about. A film can be rated, kept for later and watched in a tab, the
+palette finds films and changes the shell's language, and Look and feel changes its style, light or dark, the tone
+of its background, its corners and its sizes.
 
 The posters are those of the films, small, as Wikipedia shows them. They belong to whoever owns each film, and are
 not under the licence of this project.

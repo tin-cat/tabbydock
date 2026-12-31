@@ -200,6 +200,42 @@ test('showcase: three desktops as its first layout, and the pages wear the colou
 	await expect(pageOf(page, 'Timeline').locator('li', { hasText: '1968' }).getByRole('link')).toHaveCount(2);
 });
 
+test('showcase: Look and feel changes the shell and every page at once, and is kept', async ({ page }) => {
+	await open(page, 'showcase');
+	await page.getByRole('link', { name: 'Look and feel' }).click();
+	await settled(page);
+	const look = pageOf(page, 'Look and feel');
+	const shell = (name: string) => () => page.locator('.tabbydock').evaluate((root, name) => getComputedStyle(root).getPropertyValue(name), name);
+	const ground = () => pageOf(page, 'All films').locator('body').evaluate(body => getComputedStyle(body).backgroundColor);
+	const scheme = () => pageOf(page, 'All films').locator('html').evaluate(root => getComputedStyle(root).colorScheme);
+	const dark = await ground();
+	expect(await scheme()).toBe('dark');
+
+	await look.getByText('Light', { exact: true }).click();
+	await expect.poll(scheme).toBe('light');
+	await expect.poll(ground).not.toBe(dark);
+	await expect.poll(() => page.locator('.tabbydock').evaluate(root => getComputedStyle(root).colorScheme)).toBe('light');
+
+	// A style brings its shape, which is then changed by itself
+	await expect.poll(shell('--tabbydock-radius')).toBe('12px');
+	await look.getByText('Console', { exact: true }).click();
+	await expect.poll(shell('--tabbydock-radius')).toBe('0px');
+	await expect(look.getByLabel('Corners')).toHaveValue('0');
+	await look.getByLabel('Corners').fill('20');
+	await expect.poll(shell('--tabbydock-radius')).toBe('20px');
+
+	await page.reload();
+	await settled(page);
+	await expect.poll(scheme).toBe('light');
+	await expect.poll(shell('--tabbydock-radius')).toBe('20px');
+	await expect(look.getByRole('radio', { name: /^Console/ })).toBeChecked();
+
+	await look.getByRole('button', { name: 'The look as it came' }).click();
+	await expect.poll(scheme).toBe('dark');
+	await expect.poll(ground).toBe(dark);
+	await expect.poll(shell('--tabbydock-radius')).toBe('12px');
+});
+
 /** The browsers share the example's server: each rates and keeps a film of its own, so that none undoes what another did */
 const OWN = { chromium: ['alien', 'Alien'], firefox: ['moon', 'Moon'], webkit: ['gattaca', 'Gattaca'] } as const;
 

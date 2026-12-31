@@ -7,7 +7,7 @@ import * as pages from './pages.mjs';
 import { base } from './where.mjs';
 
 /** The files of `public/`, each at its name */
-export const FILES = ['app.js', 'app.css', 'player.js', 'icons.svg', 'shell.js', 'shell.css', 'spanish.js', ...FILMS.map(film => 'posters/' + film.poster)];
+export const FILES = ['app.js', 'app.css', 'look.js', 'look.css', 'settings.js', 'player.js', 'icons.svg', 'shell.js', 'shell.css', 'spanish.js', ...FILMS.map(film => 'posters/' + film.poster)];
 
 /** The page of the shell, from `shell.html` */
 export const shellOf = html => html.replaceAll('{{base}}', base).replace('{{films}}', `${FILMS.length} films, ${FILMS[0].year} to ${FILMS.at(-1).year}`);
@@ -41,6 +41,7 @@ export function route(path, { query, form }) {
 		case '/watchlist': return pages.watchlist();
 		case '/rated': return pages.rated();
 		case '/timeline': return pages.timeline();
+		case '/look': return pages.look();
 		case '/counts.json': return { json: { listed: FILMS.filter(each => each.isListed).length } };
 		case '/search.json': {
 			const wanted = (query.get('q') ?? '').trim().toLowerCase();
