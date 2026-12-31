@@ -88,7 +88,7 @@ say, and security.
 
 ## Status
 
-Version 0.1, the first, in beta (`0.1.0-beta.3`). It does all of the above and is tested in Chromium, Firefox and WebKit. Its functions
+Version 0.1, the first, in beta (`0.1.0-beta.4`). It does all of the above and is tested in Chromium, Firefox and WebKit. Its functions
 and options are not promised to stay until two applications run on it: until 1.0, read the
 [changelog](CHANGELOG.md) before updating.
 

@@ -29,6 +29,8 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - Pages talk to the shell only through the page's script and its HTML marks. Do not write messages of your own.
 - When the menu, the language or the permissions of the person change, do not load the window again: use
   `tabbydock-refresh`. `tabbydock-top` is for a change of person, signing out included.
+- The brand, the foot, the status and the `lang` of the shell's document are the application's: change them in a
+  `refresh` that is a function, which takes them out of the answer and returns only options of the shell.
 - Every link of this file leads to a file of the installed package, unless it is a full address.
 
 ## Documentation
@@ -36,10 +38,11 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - [What it is and the contract](docs/README.md): what an application has to bring, and the limits.
 - [Getting started](docs/getting-started.md): the shell in an application, step by step, and what an application changes to adopt it: its menu becomes the shell's, and what assumed there was one page is looked at again.
 - [The server's part](docs/server.md): the two answers, the headers, signing in, how to check it.
-- Recipes, each with the files to copy: [Symfony](docs/frameworks/symfony.md), [Laravel](docs/frameworks/laravel.md), [plain PHP](docs/frameworks/php.md), [Django](docs/frameworks/django.md), [Rails](docs/frameworks/rails.md), [Express](docs/frameworks/express.md), [ASP.NET Core](docs/frameworks/aspnet-core.md), [Spring Boot](docs/frameworks/spring-boot.md).
+- Recipes, each with the files to copy: [Symfony](docs/frameworks/symfony.md) (also with AssetMapper and an entry point of its own, and a cheaper `version` for a large menu), [Laravel](docs/frameworks/laravel.md), [plain PHP](docs/frameworks/php.md), [Django](docs/frameworks/django.md), [Rails](docs/frameworks/rails.md), [Express](docs/frameworks/express.md), [ASP.NET Core](docs/frameworks/aspnet-core.md), [Spring Boot](docs/frameworks/spring-boot.md).
 - [Options and functions](docs/options.md): everything `createTabbydock` takes and gives, the menu,
   commands, search, icons, texts, desktops, tabs that need attention, links that say where they open, and how the
-  shell takes a new menu, new words or new permissions while it is open (`refresh`, `version`, `dock.update()`).
+  shell takes a new menu, new words or new permissions while it is open (`refresh`, `version`, `dock.update()`), what
+  becomes of options left out or not known, and how the application's own parts and the `lang` of the document follow.
 - [What a page can say](docs/pages.md): icon, unsaved work, needing attention, commands, opening tabs, that the shell's options are stale (`tabbydock-refresh`), sleep, the messages.
 - [Layouts](docs/layouts.md): keeping them in the browser or on a server, a first layout, the shape.
 - [Shortcuts](docs/shortcuts.md): the name and the keys of every action, how to change them.
@@ -58,6 +61,6 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - [Areas, columns and saved layouts](examples/layouts/public/shell.js): a first layout and links that open beside.
 - [The palette and commands](examples/palette/public/shell.js): commands, a search, shortcuts.
 - [What a page says](examples/page/server.mjs): the marks in the HTML, and `public/letter.js` for scripts.
-- [The server's part](examples/server/server.mjs): signing in, headers, layouts kept on the server, and the menu and the language changed while the shell is open (`refresh`, `version`, `pagesVersion`).
+- [The server's part](examples/server/server.mjs): signing in, headers, layouts kept on the server, and the menu and the language changed while the shell is open (`refresh` as a function, `version`, `pagesVersion`), with the brand and the document's language.
 - [With Tabler](examples/tabler/server.mjs): an application made with Tabler, and the skin.
 - [Everything in one shell](examples/showcase/public/shell.js): the showcase.

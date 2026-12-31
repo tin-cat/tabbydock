@@ -1464,8 +1464,8 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 				const { options: fresh, refused } = readFresh(typeof options.refresh === 'function' ? await options.refresh() : await askOptions(options.refresh!));
 				if (signal.aborted)
 					return;
-				if (refused.length)
-					onError(new Error('Tabbydock: the fresh options named ' + refused.join(', ') + ', which cannot be changed while the shell is open.'));
+				if (refused !== null)
+					onError(new Error('Tabbydock: left out of the fresh options, ' + refused + '.'));
 				apply(fresh, askers);
 				askers.clear();
 				const next = takeNext();
@@ -1551,8 +1551,8 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		announce,
 		update(changed) {
 			const { options: fresh, refused } = readFresh(changed);
-			if (refused.length)
-				throw new Error('Tabbydock: ' + refused.join(', ') + ' cannot be changed while the shell is open.');
+			if (refused !== null)
+				throw new Error('Tabbydock: these cannot be changed while the shell is open, ' + refused + '.');
 			apply(fresh);
 		},
 		refresh: () => refresh(),

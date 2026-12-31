@@ -112,11 +112,42 @@ test('options that cannot be had, or are not right, leave the shell as it was an
 	await page.keyboard.press('Alt+t');
 	await expect(shownTab(page)).toHaveText('Home');
 
+	// Nor is what the shell does not know, which is told of as what it is
+	await answerWith(page, { name: 'Another', menus: [], own: { lang: 'es' } });
+	expect(await refresh()).toBe('taken');
+	await expect(page).toHaveTitle(/Another$/);
+	expect((await told())[1]).toContain('not options of the shell: menus, own');
+
 	// A page that asks is told of the same way, since nobody waits for its answer
 	await answerWith(page, []);
 	await openTabs(page, ['/desk/stale']);
-	await expect.poll(told).toHaveLength(2);
-	expect((await told())[1]).toContain('not an object');
+	await expect.poll(told).toHaveLength(3);
+	expect((await told())[2]).toContain('not an object');
+});
+
+test('options left out of an answer stay as they were, and one that is named is taken whole', async ({ page }) => {
+	await openDesk(page, '/desk/', { refresh: '/desk/options.json', texts: { search: 'Buscar', actions: { palette: 'Buscar' } } });
+	const told = await hearErrors(page);
+	await answerWith(page, { name: 'Other' });
+	await page.evaluate(() => (window as any).dock.refresh());
+	await expect(page).toHaveTitle(/Other$/);
+	await expect(rail(page).getByRole('link', { name: 'Letter A' })).toBeVisible();
+	await expect(rail(page).getByRole('button', { name: 'Buscar' })).toBeVisible();
+	// Given as functions when the shell was made, which no JSON can name
+	await page.keyboard.press('Control+k');
+	await page.keyboard.type('bell');
+	const palette = page.getByRole('dialog', { name: 'Buscar' });
+	await expect(palette.getByRole('option', { name: 'Ring the bell' })).toBeVisible();
+	await expect(palette.getByRole('option', { name: 'Found bell' })).toBeVisible();
+	await page.keyboard.press('Escape');
+
+	// The words not in it are in English again, and an empty menu is no menu
+	await answerWith(page, { texts: { actions: { newTab: 'Pestaña nueva' } }, menu: [] });
+	await page.evaluate(() => (window as any).dock.refresh());
+	await expect(rail(page)).toHaveCount(0);
+	await page.keyboard.press('Control+k');
+	await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
+	expect(await told()).toEqual([]);
 });
 
 test('a shell with nowhere to ask says so, and one cannot be told to ask another site', async ({ page }) => {
@@ -139,7 +170,7 @@ test('a shell with nowhere to ask says so, and one cannot be told to ask another
 		catch (error) {
 			return String(error);
 		}
-	})).toContain('home cannot be changed');
+	})).toContain('set once, when the shell is made: home');
 });
 
 test('when what the pages were made with is another, they are loaded again: not one with work in it, nor the one that said so', async ({ page }) => {
@@ -166,8 +197,8 @@ test('when what the pages were made with is another, they are loaded again: not 
 	await mark(page, 'Made');
 	await openTabs(page, ['/desk/made?version=3']);
 	// On screen, and a view wherever it is: now
-	await expect.poll(() => isKept(page, 'B')).toBe(false);
-	await expect.poll(() => isKept(page, 'View')).toBe(false);
+	await expect(pageOf(page, 'B').locator('body:not([data-kept])')).toBeAttached();
+	await expect(pageOf(page, 'View').locator('body:not([data-kept])')).toBeAttached();
 	await settled(page);
 	// Out of sight: when they are shown. With work in it: never
 	const state = (): Promise<Record<string, boolean>> => page.evaluate(() => Object.fromEntries((window as any).dock.state.tabs.map((each: any) => [each.title + (each.isShown ? ', shown' : ''), each.isAsleep])));
