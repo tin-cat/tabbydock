@@ -48,6 +48,23 @@ that change.
   framed. Leave `frame-src` as it is and mark the page that starts it with
   [`tabbydock-top`](server.md#4-the-sign-in-page), so that it takes the whole browser window.
 
+### What a page can make the shell do
+
+A page speaks to the shell through [its marks and its script](pages.md), and each thing it can say is small: its
+title and icon, that it has unsaved work, that it asks to be looked at, the names of its commands, an address to
+open in a tab (of your site and inside the `scope`, or it goes to a tab of the browser), and that the shell's
+options are stale.
+
+- That last one carries nothing. The shell then asks the [`refresh`](options.md#options-that-change-while-the-shell-is-open)
+  it was made with, which must be an address of your own site, and takes what that address answers: a page cannot
+  give the shell a menu or a word. A message with more in it is read as one with nothing.
+- Any tab can say it, so the address is asked for as often as pages say. Asked many times at once, the shell asks
+  once and once more after. Check the session at that address as at any page, and answer only what that person
+  may see: a menu lists screens.
+- What it answers is checked before any of it is used. The menu's titles are shown as text, and its addresses open as
+  any other: only pages of your site, inside the `scope`.
+- `tabbydock-top` makes the shell go to the address of the page that carries it, which is a page of your site.
+
 ### A script in one page reaches them all
 
 This is the most important part of this page. The pages are of one site, so a script running in one tab can read
@@ -103,6 +120,9 @@ goes to a window of its own.
   start with `tabbydock:`. If a title may hold something private, such as a customer's name, take those keys out
   when the person signs out, or keep such things out of titles. On a computer that several people use, the next
   person could otherwise read those names.
+- With layouts kept on your server there is still one such key, in `sessionStorage`:
+  `tabbydock:<scope>:<storage key>:session:<window>`. It is how the shell comes back as it was when the window is
+  loaded again, and it goes when that window is closed. Take it out on signing out as well.
 - Layouts on your server are those of the session's person, their changes carry a token, and their size has
   a limit: see [layouts](layouts.md#on-your-server). Store them as text that you do not trust.
 

@@ -89,6 +89,24 @@ test('server: each person has their own layouts, which nobody without the token 
 		expect((await page.request.put(own('/layouts/last'), { data: {} })).status()).toBe(403);
 		expect((await page.request.get(own('/layouts/last'))).status()).toBe(200);
 
+		// A list is in the menu as soon as the page that follows the form arrives, and the other tab is as it was
+		const menu = page.getByRole('navigation', { name: 'Menu' });
+		const pride = pageOf(page, 'Pride and Prejudice');
+		await pride.locator('body').evaluate(body => void (body.dataset.kept = 'yes'));
+		await screen(page).getByRole('textbox', { name: 'A new list' }).fill('To <read> again');
+		await screen(page).getByRole('button', { name: 'Add it' }).click();
+		await expect(menu.getByRole('link', { name: 'To <read> again' })).toBeVisible();
+		expect(await pride.locator('body').evaluate(body => body.dataset.kept)).toBe('yes');
+		// Another language: the shell's words at once, and the page of the other tab when it is next shown
+		await screen(page).getByRole('button', { name: 'Leer en español' }).click();
+		await expect(menu.getByRole('button', { name: 'Buscar' })).toBeVisible();
+		await expect(menu.getByRole('link', { name: 'Estante' })).toBeVisible();
+		await tab(page, 'Pride and Prejudice').click();
+		await expect(screen(page).getByRole('link', { name: 'Estante' })).toBeVisible();
+		await tab(page, 'Estante').click();
+		await screen(page).getByRole('button', { name: 'Read in English' }).click();
+		await expect(menu.getByRole('button', { name: 'Search' })).toBeVisible();
+
 		// The login page is not left inside a tab
 		await screen(page).getByRole('button', { name: 'Sign out' }).click();
 		await expect(page).toHaveURL(own('/login'));

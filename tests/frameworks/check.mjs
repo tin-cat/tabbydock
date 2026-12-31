@@ -37,10 +37,16 @@ export async function check(base, { orders = '/office/orders', payroll = '/offic
 	const shell = await ask(orders, 'document');
 	assert.equal(shell.status, 200);
 	assert.ok(isShell(shell), 'a document is not answered with the shell');
-	const written = /<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(shell.body)?.[1];
+	// In an element of their own, or as the value of the attribute
+	const inElement = /<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/.exec(shell.body)?.[1];
+	const inAttribute = /data-tabbydock="([^"]+)"/.exec(shell.body)?.[1];
+	const written = inElement ?? inAttribute;
+	assert.ok(written, 'the options are not written');
 	// No "<" at all: one could end the element, or with "<!--<script" keep it from ending where it should
 	assert.ok(!written.includes('<'), 'the options are written with a "<" in them');
-	const options = JSON.parse(written);
+	// An attribute is read as the browser reads it: what the template escaped is what was written
+	const ESCAPED = { quot: '"', amp: '&', lt: '<', gt: '>', '#039': "'", '#39': "'", '#34': '"' };
+	const options = JSON.parse(inElement ?? inAttribute.replace(/&(quot|amp|lt|gt|#0?39|#34);/g, (_, name) => ESCAPED[name]));
 	assert.ok(options.home && options.name && options.menu[0].items.length, 'the options are not whole');
 	if (hasName)
 		assert.equal(options.storage, PERSON, 'the name of the person is not written safely');

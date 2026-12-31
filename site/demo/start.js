@@ -14,7 +14,9 @@ async function start() {
 		await navigator.serviceWorker.ready;
 		window.location.reload();
 	}
-	catch {
+	catch (error) {
+		// The browser's own reason, for whoever looks: the page can only say what the usual ones are
+		console.error(error);
 		starting.textContent = starting.dataset.failed;
 	}
 }

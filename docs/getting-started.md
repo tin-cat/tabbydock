@@ -106,7 +106,8 @@ The shell is one HTML page. It loads Tabbydock and says what the shell has: its 
 | `shell.css` | A file of yours with one rule, `body { margin: 0 }`: the shell fills the screen |
 
 The options are written as data, which a content security policy with no inline scripts allows.
-When your back end writes them, escape `<` as `\u003c`, as in any JSON inside a page.
+When your back end writes them, escape `<` as `\u003c`, as in any JSON inside a page, or write them as
+[the value of the attribute](options.md), which your templates escape by themselves.
 
 Options that are functions, such as commands, need a script of yours. `Tabbydock.dock` is the object
 that was made, and [`update()`](options.md#functions) adds to it:
@@ -114,6 +115,10 @@ that was made, and [`update()`](options.md#functions) adds to it:
 ```js
 Tabbydock.dock.update({ commands: [{ title: 'New order', run: () => Tabbydock.dock.open('/orders/new') }] });
 ```
+
+The menu, the words and the other options your server writes can change later, when a person adds something, changes
+their language or is given a permission. The shell then
+[takes new ones](options.md#options-that-change-while-the-shell-is-open) with no page loaded again.
 
 ### With a build step
 

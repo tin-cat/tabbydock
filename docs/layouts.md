@@ -22,7 +22,9 @@ the same computer does not find the other's tabs. In JSON, `"storage": "person-1
 
 ## On your server
 
-A storage is an object with these functions. Each may give a value or a promise:
+A storage is an object with these functions. Each may give a value or a promise. Since it is functions, it cannot be
+written in the JSON of the [built file](getting-started.md#with-no-build-step): the shell is then made by a script of
+yours that calls `createTabbydock`, as the example below does.
 
 | | |
 |---|---|

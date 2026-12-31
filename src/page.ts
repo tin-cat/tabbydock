@@ -8,6 +8,9 @@
  *   value `now`, it has from the start: a form that came back with an error.
  * - `<meta name="tabbydock-attention" content="3">`: its tab asks to be looked at, for as many things; with nothing in
  *   `content`, with a mark alone.
+ * - `<meta name="tabbydock-refresh" content="7">`: the version of the shell's options the page was made with. A shell
+ *   that has another asks the application for them again; with nothing in `content`, it always does. The shell reads
+ *   this mark itself, so it works in a page without this script too.
  * - `<button data-tabbydock-command="Archive">`: offered in the palette, where choosing it presses it. With
  *   `data-tabbydock-icon` and `data-tabbydock-keywords` if wanted.
  */
@@ -82,6 +85,15 @@ export function open(address: string, { area = null, background = false }: { are
 		say({ type: 'open', address: url, area, background });
 	else
 		window.open(url, '_blank', 'noopener');
+}
+
+/**
+ * Says that what the shell was made with (its menu, its words) is no longer current: the shell asks the application
+ * for it again. For a page that changes such a thing without being loaded again; one that is loaded says it with
+ * its `tabbydock-refresh` mark.
+ */
+export function refreshShell(): void {
+	say({ type: 'refresh' });
 }
 
 /** Calls [listener] each time the page's tab comes on screen, or leaves it. Gives back what stops it */

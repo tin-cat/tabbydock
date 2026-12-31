@@ -25,7 +25,7 @@ its style, light or dark, its accent and background, its corners and sizes, its 
 | [`layouts`](layouts/server.mjs) | Areas, columns, links that open beside, a first layout and saved ones: the planets | `npm run example:layouts` | <http://localhost:4311> |
 | [`palette`](palette/server.mjs) | The palette, a search, commands of the shell and of a page, shortcuts: sixteen colours | `npm run example:palette` | <http://localhost:4312> |
 | [`page`](page/server.mjs) | What a page says: icon, unsaved work, needing attention, commands; and tabs that sleep after ten seconds: letters not sent | `npm run example:page` | <http://localhost:4313> |
-| [`server`](server/server.mjs) | The whole of the server's part: signing in, the headers, each person's layouts: a shelf of books | `npm run example:server` | <http://localhost:4314> |
+| [`server`](server/server.mjs) | The whole of the server's part: signing in, the headers, each person's layouts, a menu and a language that change while the shell is open: a shelf of books | `npm run example:server` | <http://localhost:4314> |
 | [`tabler`](tabler/server.mjs) | An application made with Tabler, and the shell in its skin: a bicycle workshop | `npm run example:tabler` | <http://localhost:4315> |
 
 Each says at the top of its `server.mjs` what to read in it. They are servers written with Node alone.

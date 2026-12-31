@@ -2,6 +2,23 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
+## 0.1.0-beta.3
+
+- The shell takes a new menu, new words and the other options that can change while it is open, with no page loaded
+  again, when a page says they are stale. A page says so with `<meta name="tabbydock-refresh">`, which can carry the
+  version of the options it was made with, or with `TabbydockPage.refreshShell()`; the shell then asks the new option
+  `refresh`, an address or a function. `dock.refresh()` does the same from a script. New options `version` and
+  `pagesVersion`, the second for loading the open pages again when their language changes.
+- `dock.update()` refuses options that are not what they must be, and those that are set once, before it changes
+  anything.
+- With the built file, the options can be the value of the `data-tabbydock` attribute, which a template escapes by
+  itself.
+- The palette stays open, with what was typed, when options change under it.
+- Documentation: what a download does in a tab, links in the brand and the foot, how sprite icons are drawn, where
+  the list of texts is in the package, the key kept in `sessionStorage`, pages marked `tabbydock-top` and the shell
+  rule. The Symfony recipe writes the options with no `|raw`, explains its event and priority, and has AssetMapper
+  and the menu and language cases. `llms.txt` and the documentation link only to files of the package.
+
 ## 0.1.0-beta.2
 
 - The package's home page on npm is the website, https://tabbydock.tin.cat/.

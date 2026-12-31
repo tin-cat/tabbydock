@@ -19,6 +19,10 @@ function desk(): Record<string, string> {
 		'/desk/view': spoken('View', '<a id="a" href="/desk/a">A</a> <a id="own" href="/desk/view?page=2">More</a>'),
 		'/desk/post': spoken('Post', '', '<meta name="tabbydock-attention" content="3">'),
 		'/desk/login': spoken('Login', '', '<meta name="tabbydock-top">'),
+		// Made with the version of the shell's options that its address says
+		'/desk/made': spoken('Made', '', '<meta name="tabbydock-refresh" content="MADE">'),
+		'/desk/stale': spoken('Stale', '', '<meta name="tabbydock-refresh">'),
+		'/desk/says': spoken('Says', '<button id="say">Say</button><script src="/says.js"></script>'),
 	};
 }
 
@@ -50,6 +54,7 @@ const ASSETS: Record<string, [string, string | URL]> = {
 	'/shell.css': ['text/css', 'body { margin: 0 }'],
 	'/app.js': ['text/javascript', 'document.getElementById("taken").addEventListener("click", event => { event.preventDefault(); document.title = "Taken"; });'],
 	'/focus.js': ['text/javascript', 'document.getElementById("taker").focus();'],
+	'/says.js': ['text/javascript', 'document.getElementById("say").addEventListener("click", () => TabbydockPage.refreshShell());'],
 };
 const SHELL = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Window</title><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/tabbydock.css">
 <script src="/tabbydock.global.js" defer></script><body><div data-tabbydock><script type="application/json">{"home":"/app/","scope":"/app/","name":"Test"}</script></div></html>`;
@@ -57,12 +62,15 @@ const SHELL = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Windo
 const DESK = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Window</title><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/tabbydock.css">
 <script src="/tabbydock.global.js" defer></script><script src="/desk.js" defer></script><body><div id="shell"><p data-tabbydock-status>All well</p></div></html>`;
 
+/** A shell whose options are in the attribute itself, as a template's own escaping writes them */
+const WRITTEN = SHELL.replace(/<div data-tabbydock>.*<\/div>/s, '<div data-tabbydock="{&quot;home&quot;:&quot;/app/&quot;,&quot;scope&quot;:&quot;/app/&quot;,&quot;name&quot;:&quot;&lt;/script&gt;&quot;}"></div>');
+
 /** A site of files alone: the shell is one page and each tab's page another, whatever asks for them */
 const STILL = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Window</title><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/tabbydock.css">
 <script src="/tabbydock.global.js" defer></script><body><div data-tabbydock><script type="application/json">{"home":"/still/pages/a","scope":"/still/pages/","addressBar":"hash"}</script></div></html>`;
 
 async function answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
-	const { pathname } = new URL(request.url!, 'http://localhost');
+	const { pathname, searchParams } = new URL(request.url!, 'http://localhost');
 	const send = (type: string, content: string | Buffer, status = 200): void => {
 		response.writeHead(status, {
 			'Content-Type': type + '; charset=utf-8',
@@ -89,6 +97,18 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
 		response.writeHead(302, { Location: '/app/b' });
 		response.end();
 	}
+	else if (pathname === '/desk/options.json') {
+		// The options of the moment are what the test has put in a cookie: the server keeps nothing between two of them
+		const fresh = /(?:^|; )fresh=([^;]*)/.exec(request.headers.cookie ?? '')?.[1];
+		if (fresh === undefined)
+			send('text/plain', 'No options', 500);
+		else
+			send('application/json', decodeURIComponent(fresh));
+	}
+	else if (pathname === '/written')
+		send('text/html', WRITTEN);
+	else if (pathname === '/desk/made' && request.headers['sec-fetch-dest'] !== 'document')
+		send('text/html', PAGES[pathname]!.replace('MADE', (searchParams.get('version') ?? '').replace(/\W/g, '')));
 	else if (pathname === '/still/')
 		send('text/html', STILL);
 	else if (pathname.startsWith('/still/') && PAGES[pathname])

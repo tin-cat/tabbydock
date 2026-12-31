@@ -4,6 +4,15 @@
 `dock` here. With the [built file](getting-started.md#with-no-build-step), the options are the JSON in
 the element marked `data-tabbydock` and the object is `Tabbydock.dock`.
 
+The JSON can also be the value of the attribute itself, which a template escapes as it does any attribute:
+
+```html
+<div data-tabbydock="{&quot;home&quot;:&quot;/office&quot;,&quot;scope&quot;:&quot;/office&quot;}"></div>
+```
+
+JSON has no functions, so what needs one (a `storage` [on your server](layouts.md#on-your-server), a command, icons
+drawn by a function) needs a script of yours that calls `createTabbydock`, or `dock.update()` after the built file.
+
 ## Options
 
 Set once:
@@ -14,8 +23,9 @@ Set once:
 | `scope` | The path your application's pages are under, `/` when not given. An address out of it opens in a tab of the browser |
 | `storage` | Where layouts are kept: see [layouts](layouts.md). In JSON, a name: whose layouts these are, kept in the browser. Not kept when not given |
 | `addressBar` | `hash` on [a site of files](#a-site-of-files), where no server gives the shell at every address. `path` when not given |
+| `refresh` | Where the options below are [asked for again](#options-that-change-while-the-shell-is-open) when they are stale: an address that answers them in JSON, or a function |
 
-These can also be changed while the shell is open, with `dock.update()`:
+These can also be changed while the shell is open, with `dock.update()` or by a [`refresh`](#options-that-change-while-the-shell-is-open):
 
 | Option | What it is |
 |---|---|
@@ -30,6 +40,8 @@ These can also be changed while the shell is open, with `dock.update()`:
 | `icons` | [How icons are drawn](#icons) from their names |
 | `sleepAfter` | Seconds out of sight after which a tab [sleeps](pages.md#sleep). 1800 when not given, 0 for never |
 | `narrowBelow` | The width, in pixels, under which the shell is laid out for a [narrow screen](#narrow-screens). 720 when not given |
+| `version` | Which [version of these options](#options-that-change-while-the-shell-is-open) this is: any text of yours that is another when they would be |
+| `pagesVersion` | What the open pages were made with, such as the language. When it becomes another, [the pages are loaded again](#the-pages-in-the-tabs) |
 
 ### The menu
 
@@ -100,13 +112,16 @@ The names of icons are yours. `icons` says how they are drawn:
 | `{ classes: 'ti ti-' }` | With an icon font: the name is put at the end |
 | `name => element` | By a function that gives an element, or null |
 
+The shell gives an icon its size and nothing else. A symbol of a sprite is drawn as it says itself, by stroke or by
+fill: write `currentColor` there for it to have the colour of the text around it, as
+[the showcase's](../examples/showcase/public/icons.svg) do with `fill="none" stroke="currentColor"` on each symbol.
+
 ### Texts
 
 Every word the shell shows or says to a screen reader is in `texts`, so it can be in your reader's
-language. Those not given are in English. The whole list, with what each is for, is in
-[`src/texts.ts`](https://github.com/tin-cat/tabbydock/blob/main/src/texts.ts) and in the type `Texts`; the
-English ones are exported as `ENGLISH`. The showcase has them all
-[in Spanish](../examples/showcase/public/spanish.js).
+language. Those not given are in English. The whole list, with what each is for, is the type `Texts`, in
+`dist/types/texts.d.ts` of the package; the English ones are exported as `ENGLISH`, with the same names. The showcase
+has them all [in Spanish](../examples/showcase/public/spanish.js).
 
 ```js
 texts: { search: 'Buscar', closeUnsaved: '¿Cerrar {tab}?', actions: { newTab: 'Pestaña nueva' } }
@@ -129,10 +144,11 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 | `setAttention(tab, attention)` | Marks a tab as [needing attention](#tabs-that-need-attention): `true`, or how many things wait there; `false` or 0 when it is over |
 | `showDesktop(id)` | Shows another [desktop](#desktops) |
 | `announce(text)` | Says something to a screen reader |
-| `update(options)` | Changes options; those not named stay |
+| `update(options)` | Changes [options](#options-that-change-while-the-shell-is-open) you have at hand; those not named stay |
+| `refresh()` | Asks your application for its options again, with the `refresh` it was given, and takes them. A promise, which fails when they could not be had |
 | `saveLayout(name)`, `openLayout(name, options)` | Saves the arrangement, or opens a saved one. Promises. `openLayout` gives false when there is none of that name, or a tab with unsaved work was kept open. With `newDesktop: true` in the options, it opens in a [desktop](#desktops) of its own and closes nothing |
 | `on('change', listener)` | Calls it, with the state, when a tab is opened, closed, moved, shown or renamed. Gives back what stops it |
-| `on('error', listener)` | Calls it when layouts could not be read or kept, or a search failed |
+| `on('error', listener)` | Calls it when layouts could not be read or kept, a search failed, or fresh options could not be had |
 | `destroy()` | Takes the shell out of its element |
 
 `open` takes:
@@ -155,6 +171,87 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 | `focusedTab` | The one the keys act on |
 | `isNarrow` | Whether it is laid out for a narrow screen |
 
+## Options that change while the shell is open
+
+The shell is made once, with the menu, the words and the rest that your server worked out for that person. Then
+something they came from changes: a new section of the menu, another language, other permissions. The shell takes
+new options without being loaded again, and every tab stays as it is.
+
+**When your own script knows**, it hands them over:
+
+```js
+dock.update({ menu: newMenu, texts: newTexts });
+```
+
+**When a page knows**, which is the usual case in a server-rendered application, the page says so and the shell asks
+your application. Tell the shell where to ask, and which version of the options it was made with:
+
+```json
+{ "home": "/office", "refresh": "/office/shell.json", "version": "4f1c" }
+```
+
+and put the version in every page, in the `<head>` of your layout:
+
+```html
+<meta name="tabbydock-refresh" content="4f1c">
+```
+
+The version is any text that is another when the options would be: a hash of the menu, the language and the
+permissions, a counter, a date. When a page arrives in a tab with a version that is not the shell's, the shell asks
+`refresh` and takes the answer, which is the options that can change and their new `version`:
+
+```json
+{ "version": "9a20", "menu": [{ "items": [{ "title": "Orders", "address": "/office/orders" }] }], "texts": { "search": "Buscar" } }
+```
+
+Your server keeps nothing to do this: it works out the version of the moment for each page, as it does the menu. It
+covers a change somebody else made too, such as an administrator taking a permission away, at the next page that
+person asks for.
+
+Other ways to say it:
+
+| | |
+|---|---|
+| `<meta name="tabbydock-refresh">` | With nothing in `content`: ask now, whatever the version. For the one page that follows a change, in an application with no versions |
+| `TabbydockPage.refreshShell()` | The same from [the page's script](pages.md#saying-that-the-shells-options-are-stale), for a page that saves without being loaded again |
+| `dock.refresh()` | The same from your own script in the shell |
+
+`refresh` can be a function, for options JSON cannot hold: `refresh: async () => ({ commands: await commands() })`.
+
+What happens:
+
+- **What can change** is what `update()` takes, the second table [above](#options). `home`, `scope`, `storage`,
+  `addressBar` and `refresh` itself are set once: named in an answer, they are left out and
+  [`on('error')`](#functions) is told. When one of them has to change, it is another person or another
+  application: load the window again, with [`tabbydock-top`](server.md#4-the-sign-in-page).
+- **A page hands nothing over.** It can only make the shell ask, and what the shell takes is what your address
+  answers. [Security](security.md#what-a-page-can-make-the-shell-do) has more.
+- **An answer that is not right** (an error, something that is no JSON, a menu that is not a menu) changes nothing:
+  the shell stays as it was and `on('error')` is told. The next page with another version asks again.
+- **Open tabs stay**, each at its page: one whose screen has left the menu, a [view](#the-menu) that is no longer one
+  in the menu, a tab's own badge and [mark](#tabs-that-need-attention). What such a page answers the next time it is
+  asked for is your server's business, as it always was. The menu's badges are those of the new menu.
+- **The palette**, if it is open, stays open with what was typed, and finds the new screens. The keys stay where
+  they were.
+- **The other windows** of the person (a [tab in a window of its own](#tabs-in-windows-of-their-own), the shell in
+  another tab of the browser) are told, and each asks for itself.
+- **Asked many times at once**, the shell asks once, and once more after if it was asked meanwhile.
+
+### The pages in the tabs
+
+The shell's words change at once. The pages are yours, and stay in the language they were made in until they are
+loaded again. For the shell to load them again, give it `pagesVersion`, at the start and in each answer: what the
+pages were made with, such as the language.
+
+```json
+{ "version": "9a20", "pagesVersion": "es", "texts": { "search": "Buscar" } }
+```
+
+When an answer's is not the one the shell had, the pages nothing is lost with are loaded again, by the rules of
+[sleep](pages.md#sleep): those on screen now, at the same address, and the others when they are next shown. A page
+with unsaved work, one something was typed in, and the answer to a form stay as they are, and so does the page that
+said the options were stale, which was made after the change. Leave `pagesVersion` as it was and no page is loaded.
+
 ## Parts of the shell you fill
 
 | | Where | From a script |
@@ -166,6 +263,16 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 Put elements with these attributes inside the shell's element, and they are moved to their place. While the
 menu is folded to its icons, the foot is hidden, and so is what the brand has in an element of the class
 `tabbydock-rail-title`: leave a small logo out of it.
+
+These parts are in the shell's own document, not in a tab. A plain link there takes the whole browser window to its
+address: the shell is loaded again, with that page in a tab. For a link that opens a tab and loads nothing else, say
+where, as in [a page](#links-that-say-where-they-open), or give it `target="_blank"`:
+
+```html
+<a data-tabbydock-foot href="/office/account" data-tabbydock-area="main">Your account</a>
+```
+
+Ctrl (Cmd) and the middle button open a tab from there as they do anywhere.
 
 ## Areas and edges
 

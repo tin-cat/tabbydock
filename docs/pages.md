@@ -95,6 +95,27 @@ TabbydockPage.open('/orders/1042', { area: 'right', background: true });
 
 Both options may be left out. In a page that is in no shell, it opens a tab of the browser.
 
+## Saying that the shell's options are stale
+
+The shell was made with a menu, words and more that your server worked out. When a page is made after one of them
+has changed, it says which version of them it was made with:
+
+```html
+<meta name="tabbydock-refresh" content="9a20">
+```
+
+A shell that has another version asks your application for its options again, and takes them with no tab loaded
+again. With nothing in `content`, it asks whatever its version. The shell reads this mark itself, so it works in a
+page without the script too. A page that changes such a thing without being loaded again says it from its script:
+
+```js
+TabbydockPage.refreshShell();
+```
+
+The page hands nothing over: where the shell asks, and what it does with the answer, is in
+[the options](options.md#options-that-change-while-the-shell-is-open). For a change of person, signing out
+included, use [`tabbydock-top`](server.md#4-the-sign-in-page): that one loads the whole window.
+
 ## Knowing when it is on screen
 
 ```js
@@ -121,7 +142,7 @@ wakes. Keep such things in the address.
 ## With a build step
 
 ```js
-import { isInShell, isOnScreen, on, open, setAttention, setCommands, setUnsaved } from 'tabbydock/page';
+import { isInShell, isOnScreen, on, open, refreshShell, setAttention, setCommands, setUnsaved } from 'tabbydock/page';
 ```
 
 Include it once, and as early as you can: until it runs, the shell takes the page for one without the
@@ -141,6 +162,7 @@ reads the traffic. Every message is an object with `tabbydock` set to the kind o
 | `attention` | `attention`: `true`, `false` or a number |
 | `commands` | `commands`: a list of `id`, `title`, `icon`, `keywords` |
 | `open` | `address`, `area`, `background` |
+| `refresh` | Nothing: the shell's options are stale |
 
 | From the shell | Carries |
 |---|---|

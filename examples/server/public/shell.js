@@ -1,6 +1,6 @@
 import { createTabbydock } from '/assets/tabbydock.js';
 
-const { person, token } = document.body.dataset;
+const { person, token, options } = document.body.dataset;
 
 /** The layouts, kept by the server for whoever is signed in. Every change carries the session's token */
 async function ask(path, method = 'GET', value = undefined) {
@@ -29,4 +29,5 @@ const storage = {
 	remove: name => ask(named(name), 'DELETE'),
 };
 
-createTabbydock(document.getElementById('shell'), { home: '/', name: 'Shelf', storage });
+// The menu and the words are the server's, which answers them again at `refresh` when a page says they are stale
+createTabbydock(document.getElementById('shell'), { home: '/', storage, refresh: '/shell.json', ...JSON.parse(options) });

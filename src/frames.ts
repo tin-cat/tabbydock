@@ -27,6 +27,11 @@ export interface Arrived {
 	isFirst: boolean;
 	/** The page asks, with `<meta name="tabbydock-top">`, for the whole browser window: a login page does */
 	isTop: boolean;
+	/**
+	 * The page says, with `<meta name="tabbydock-refresh">`, which version of the shell's options it was made with: the
+	 * mark's `content`, empty for a page that only says they are stale. Null with no mark
+	 */
+	refresh: string | null;
 }
 
 export interface FrameEvents {
@@ -114,7 +119,7 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 		const page = framed.frame.contentDocument;
 		if (!view || !page) {
 			// A page of another site, or one the browser refused to frame: nothing of it can be read
-			events.onArrive(tab, { address: null, title: null, arrival: 'push', step: null, isFormAnswer: false, isSameDocument: false, isFirst, isTop: false });
+			events.onArrive(tab, { address: null, title: null, arrival: 'push', step: null, isFormAnswer: false, isSameDocument: false, isFirst, isTop: false, refresh: null });
 			return;
 		}
 
@@ -130,6 +135,7 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 			isSameDocument: false,
 			isFirst,
 			isTop: page.querySelector('meta[name="tabbydock-top"]') !== null,
+			refresh: page.querySelector<HTMLMetaElement>('meta[name="tabbydock-refresh"]')?.content.trim() ?? null,
 		});
 		listen(tab, framed, view, page);
 		if (framed.scroll) {
@@ -182,6 +188,7 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 				isSameDocument: true,
 				isFirst: false,
 				isTop: false,
+				refresh: null,
 			});
 		});
 	}

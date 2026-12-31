@@ -23,6 +23,8 @@ export type PageMessage = { page: string } & (
 	| { type: 'attention'; attention: Attention }
 	| { type: 'commands'; commands: PageCommand[] }
 	| { type: 'open'; address: string; area: AreaName | null; background: boolean }
+	/** What the shell was made with is no longer current. It carries nothing: the shell asks the application */
+	| { type: 'refresh' }
 );
 
 /** From the shell to a page */
@@ -85,6 +87,7 @@ export function fromPage(event: MessageEvent, origin: string, tabOf: (source: Me
 			return null;
 		switch (type) {
 			case 'hello':
+			case 'refresh':
 				return { page, type };
 			case 'about':
 				return isTextOrNull(raw.title) && isTextOrNull(raw.icon) ? { page, type, title: raw.title, icon: raw.icon } : null;

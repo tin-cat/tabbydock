@@ -7,6 +7,8 @@ import { fromPeer, toPeer, type FarTab, type PeerMessage } from './protocol.ts';
 
 /** An opened window is known by its name, which it keeps through a reload */
 const PREFIX = 'tabbydock:';
+/** What the main window says on the session's channel as it starts */
+const HERE = 'here';
 
 export interface Windows {
 	/** Whether this is a window a tab was moved to */
@@ -25,6 +27,8 @@ export interface Windows {
 	show(tab: string): void;
 	/** Gives [saved] back to the main window and closes this one; false when the main window is gone */
 	giveBack(saved: unknown): boolean;
+	/** Tells every other shell of this session that the options are others, of [version] when it is known */
+	refreshed(version: string | null): void;
 	destroy(): void;
 }
 
@@ -37,6 +41,8 @@ export interface WindowsEvents {
 	onChange(): void;
 	/** What an opened window holds, from what it says it does */
 	tabsOf(saved: unknown): FarTab[];
+	/** Another shell of the session has taken new options, of [version] when it is known */
+	onRefreshed(version: string | null): void;
 }
 
 export function createWindows(origin: string, key: string, events: WindowsEvents): Windows {
@@ -125,13 +131,21 @@ export function createWindows(origin: string, key: string, events: WindowsEvents
 			return new Promise<void>(release => signal.addEventListener('abort', () => release()));
 		}).catch(ignoreAbort);
 		// The main window has loaded again, and knows of no other
-		channel.addEventListener('message', () => {
+		channel.addEventListener('message', event => {
+			if (event.data !== HERE)
+				return;
 			said.clear();
 			events.onChange();
 		}, { signal });
 	}
 	else
-		channel.postMessage('here');
+		channel.postMessage(HERE);
+	// The channel reaches the shells of this site alone, and what they say on it is read as no more than this
+	channel.addEventListener('message', event => {
+		const told = event.data as { refreshed?: unknown } | null;
+		if (typeof told === 'object' && told !== null && (told.refreshed === null || typeof told.refreshed === 'string'))
+			events.onRefreshed(told.refreshed);
+	}, { signal });
 
 	/** Whether [tab] is in a window opened from this one, which is then asked to show it */
 	function askFor(tab: string): boolean {
@@ -194,6 +208,7 @@ export function createWindows(origin: string, key: string, events: WindowsEvents
 			window.close();
 			return true;
 		},
+		refreshed: version => channel.postMessage({ refreshed: version }),
 		destroy() {
 			listening.abort();
 			channel.close();

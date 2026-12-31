@@ -69,6 +69,7 @@ for (const name of names) {
 		await untilUp(base, server, () => log);
 		await check(base, app.expects);
 		await checkInBrowser(base, app.expects?.orders);
+		await app.also?.(base);
 		console.log('ok    ' + name);
 	}
 	catch (error) {

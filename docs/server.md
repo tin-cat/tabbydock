@@ -17,7 +17,7 @@ working as before.
 ## In your framework
 
 Each of these is a page with the files to add, ready to copy. They are run against a real application of each framework
-([how](../tests/frameworks/README.md)).
+([how](https://github.com/tin-cat/tabbydock/tree/main/tests/frameworks)).
 
 | | |
 |---|---|
@@ -64,7 +64,21 @@ Everything else is answered as today:
 - Whatever is outside your application, such as a public site beside it. The [`scope`](options.md#options) option says
   where your application is.
 
+- A page marked [`tabbydock-top`](#4-the-sign-in-page) that somebody signed in can reach. Answered with the shell, it
+  would be opened in a tab, ask for the whole window, and be answered with the shell again, without end.
+- A download. See [below](#downloads).
+
 The shell is the same HTML for every address. It reads the address it was asked for, and opens that page in a tab.
+
+### Downloads
+
+An address that answers with a file to keep (`Content-Disposition: attachment`) is not a page:
+
+- A plain link to it in a page works as anywhere: the file is downloaded and the tab stays where it is.
+- Give such links the `download` attribute. The shell then leaves them to the browser whatever key is held. Without
+  it, Ctrl (Cmd) or the middle button opens a tab for the address, which downloads the file and stays empty.
+- Answer the address with the file whatever asks for it, a document too. Given the shell, it would open that same
+  empty tab.
 
 ## 2. The headers
 
@@ -108,6 +122,14 @@ rest of the shell as it was. So the sign-in page says that it wants the whole br
 
 A page with this mark is never shown in a tab: the shell goes to its address. After signing in, the person comes back
 to the shell with its tabs. Use the mark on any other page that must never be in a tab.
+
+Such a page is always answered with the page itself, never with the shell: the sign-in page is, since nobody is
+signed in when it is asked for. One that a signed-in person can reach, such as a page that shows a new key once,
+has to be [left out of the rule](#1-two-answers-for-one-address) by its address.
+
+The mark is for a change of person. When it is the menu, the language or the permissions of the same person that
+change, the shell [takes new options](options.md#options-that-change-while-the-shell-is-open) and nothing is loaded
+again: that needs one address that answers them, and a mark in your pages' layout.
 
 ## 5. The layouts of each person
 

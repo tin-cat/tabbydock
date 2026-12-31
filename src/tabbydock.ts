@@ -12,12 +12,13 @@ import { usualColors, type DesktopColor } from './colors.ts';
 import { createDock, type Dock, type Placement } from './dock.ts';
 import { drawIcon, iconButton, make, type Icons } from './elements.ts';
 import { createFrames, type Arrived } from './frames.ts';
+import { readFresh } from './fresh.ts';
 import {
 	addTab, allTabs, AREA_NAMES, areaPane, closeMain, emptyLayout, findTab, focusedTab, foldPane, isBeside, mainTab, moveTab, narrowed,
 	paneById, panesAt, resizeParts, resizeSide, showTab, SIDE_NAMES, type AreaName, type Layout, type SideName,
 } from './layout.ts';
 import { routeLink } from './links.ts';
-import { openPalette, type PaletteGroup, type PaletteItem } from './palette.ts';
+import { openPalette, type OpenPalette, type PaletteGroup, type PaletteItem } from './palette.ts';
 import { fromPage, isAttention, type FarTab, type PageCommand } from './protocol.ts';
 import { createRail, type MenuSection, type Rail, type Screen } from './rail.ts';
 import { mergeSaved, readSaved, type SavedLayout, type SavedTab, type SavedShell } from './saved.ts';
@@ -72,6 +73,16 @@ export interface ChangeableOptions {
 	sleepAfter?: number;
 	/** The width under which the shell is laid out for a narrow screen, in pixels */
 	narrowBelow?: number;
+	/**
+	 * Which version of these options this is: any text of the application's that is another when they would be. A page
+	 * that says another, with its `tabbydock-refresh` mark, makes the shell ask for them again
+	 */
+	version?: string;
+	/**
+	 * What the open pages were made with, that the shell's options go with: the language, say. When it becomes another,
+	 * the pages that can be are loaded again
+	 */
+	pagesVersion?: string;
 }
 
 export interface TabbydockOptions extends ChangeableOptions {
@@ -87,6 +98,11 @@ export interface TabbydockOptions extends ChangeableOptions {
 	 * for a site of files alone, where the shell is one page and each tab's page another.
 	 */
 	addressBar?: 'path' | 'hash';
+	/**
+	 * Where the options that can change are asked for again, when a page says they are stale: the address of a page of
+	 * this site that answers them in JSON, or a function that gives them
+	 */
+	refresh?: string | (() => ChangeableOptions | Promise<ChangeableOptions>);
 }
 
 export interface OpenOptions {
@@ -161,6 +177,8 @@ export interface Tabbydock {
 	announce(text: string): void;
 	/** Changes options while the shell is open; those not named stay */
 	update(options: ChangeableOptions): void;
+	/** Asks the application for its options again, with the `refresh` it gave, and takes them. Fails when they cannot be had */
+	refresh(): Promise<void>;
 	saveLayout(name: string): Promise<void>;
 	/** Opens a saved layout. False when there is none of that name, or a tab with unsaved work was kept open */
 	openLayout(name: string, options?: OpenLayoutOptions): Promise<boolean>;
@@ -215,6 +233,8 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 	if (givenHome === null)
 		throw new Error('Tabbydock: the home address "' + options.home + '" is not a page of this site under "' + site.scope + '".');
 	const home: string = givenHome;
+	if (typeof options.refresh === 'string' && (!URL.canParse(options.refresh, window.location.href) || new URL(options.refresh, window.location.href).origin !== site.origin))
+		throw new Error('Tabbydock: the options are asked for again at "' + options.refresh + '", which is not an address of this site.');
 	const storage = options.storage ?? null;
 	const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 	const listening = new AbortController();
@@ -252,6 +272,11 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		onReturn: takeBack,
 		onChange: render,
 		tabsOf: saved => farTabs(readSaved(saved, site)),
+		// Told by a shell that has them already: this one asks for itself, and tells nobody
+		onRefreshed: version => {
+			if (options.refresh !== undefined && (version === null || version !== options.version))
+				refresh(version, null, true).catch(onRefreshError);
+		},
 	});
 	element.classList.toggle('is-opened', windows.isOpened);
 
@@ -283,6 +308,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 	}
 	let chrome = createChrome();
 	let drawer: OpenDialog | null = null;
+	let palette: OpenPalette | null = null;
 
 	function createChrome(): Chrome {
 		const texts = completeTexts(options.texts);
@@ -298,7 +324,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 				isOpened: windows.isOpened,
 				isNarrow: () => isNarrow,
 				isRailFocused: () => chrome.rail?.element.contains(document.activeElement) ?? false,
-				openPalette: showPalette, openShortcuts: showShortcuts, openLayouts: showLayouts, openTabMenu,
+				openPalette: () => showPalette(), openShortcuts: showShortcuts, openLayouts: showLayouts, openTabMenu,
 				newTab: () => newTab(paneById(layout(), layout().focusedPane)?.id ?? null, focusedArea(), null),
 				close: id => void close(id, false),
 				reopen, show, step, reload, duplicate, move, moveAlong, popOut, bringBack: () => void bringBack(),
@@ -351,7 +377,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		const rail = menu.length && !windows.isOpened ? createRail({
 			menu, icons: options.icons, texts, brand, foot, paletteKeys: actions.keysOf('palette'),
 			onOpen: (screen, isBehind) => closingDrawer(() => openScreen(screen, isBehind)),
-			onPalette: () => closingDrawer(showPalette),
+			onPalette: () => closingDrawer(() => showPalette()),
 			onFold: foldRail,
 		}) : null;
 		const bar = createBar({
@@ -1052,6 +1078,9 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 					openOutside(message.address);
 				break;
 			}
+			case 'refresh':
+				refresh(null, from).catch(onRefreshError);
+				break;
 		}
 		render();
 	}, { signal });
@@ -1067,6 +1096,9 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		}
 		if (!arrived.isSameDocument)
 			tab.isLoading = false;
+		// A page made with other options than the shell has, or one that says they are stale whatever they are
+		if (arrived.refresh !== null && (arrived.refresh === '' || arrived.refresh !== options.version))
+			refresh(arrived.refresh || null, id).catch(onRefreshError);
 		Object.assign(tab, whereTo(tab, arrived), { title: arrived.title ?? (arrived.address === null ? tab.title : chrome.texts.untitled) });
 		// The browser's own back may have moved a tab that is behind another: seen, it is understood
 		if (arrived.arrival === 'traverse' && arrived.step === null)
@@ -1214,7 +1246,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		return all.filter((screen, index) => all.findIndex(each => each.address === screen.address) === index);
 	}
 
-	function showPalette(): void {
+	function showPalette(typed = ''): void {
 		const { texts, actions } = chrome;
 		const draw = (name: string | null | undefined): Element | null => drawIcon(options.icons, name);
 		const focused = tabs.get(focusedTab(layout()) ?? '');
@@ -1252,7 +1284,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 				{ title: texts.groupLayouts, atFirst: 4, items: names.map(name => ({ title: name, run: isBehind => void openLayout(name, { newDesktop: isBehind }).catch(onError) })) },
 				{ title: texts.groupWindow, atFirst: 0, items: actions.available().filter(action => action.name !== 'palette').map(({ title, keys, run }) => ({ title, keys, run })) },
 			];
-			openPalette({ root: element, texts, groups, search: options.search ? search : null, onError });
+			palette = openPalette({ root: element, texts, groups, search: options.search ? search : null, onError, typed, onClose: () => palette = null });
 		});
 	}
 
@@ -1348,6 +1380,123 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		}, (text, name) => fill(text, { name }));
 	}
 
+	/* Other options while the shell is open */
+
+	/**
+	 * Takes [changed], and draws what is around the pages again. The pages stay as they are, unless what they were made
+	 * with is another: those of [fresh], which came after it changed, are not loaded again.
+	 */
+	function apply(changed: ChangeableOptions, fresh: ReadonlySet<string> = new Set()): void {
+		const arePagesOld = changed.pagesVersion !== undefined && options.pagesVersion !== undefined && changed.pagesVersion !== options.pagesVersion;
+		const typed = palette?.typed() ?? null;
+		const active = document.activeElement;
+		const isInStrip = active?.getAttribute('role') === 'tab';
+		const railAddress = chrome.rail?.element.contains(active) ? active!.getAttribute('href') ?? '' : null;
+
+		Object.assign(options, changed);
+		palette?.close();
+		chrome.dock.destroy();
+		drawer?.close();
+		chrome.rail?.element.remove();
+		chrome.bar.element.remove();
+		chrome = createChrome();
+		if (arePagesOld)
+			reloadPages(fresh);
+		render();
+
+		// The keys stay where they were: in a page they never left, and what was drawn again is found again
+		const tab = focusedTab(layout());
+		if (isInStrip && tab !== null)
+			chrome.dock.focusTab(tab);
+		else if (railAddress !== null) {
+			const items = [...chrome.rail?.element.querySelectorAll<HTMLElement>('.tabbydock-rail-item, .tabbydock-rail-search') ?? []];
+			(items.find(item => item.getAttribute('href') === railAddress) ?? items[0])?.focus();
+		}
+		if (typed !== null)
+			showPalette(typed);
+	}
+
+	/**
+	 * Loads again the pages nothing is lost with, as a tab that sleeps: those on screen now, the others when they are
+	 * shown. A view is loaded now wherever it is, since it never sleeps.
+	 */
+	function reloadPages(fresh: ReadonlySet<string>): void {
+		for (const tab of tabs.values()) {
+			if (fresh.has(tab.id) || !frames.has(tab.id) || !tab.isHeard || tab.isUnsaved || tab.isLoading || tab.isAside || frames.isTouched(tab.id))
+				continue;
+			if (tab.hiddenSince !== null && tab.single === null)
+				unload(tab);
+			else
+				frames.reload(tab.id);
+		}
+	}
+
+	/** The asking that is under way, null with none */
+	let refreshing: Promise<void> | null = null;
+	/** What was asked for meanwhile: once more whatever comes (null), or a version, if what comes is not of it */
+	let wantedNext: { version: string | null } | null = null;
+	/** The tabs whose pages asked: they were made after what they speak of changed */
+	const askers = new Set<string>();
+
+	/**
+	 * Asks the application for its options again and takes them. Asked for while it asks, it asks once more after, and
+	 * not once for each: a page cannot make the shell ask without end. [version]: the one a page says it was made
+	 * with; [asker]: that page's tab; [isTold]: another shell of the session said so, which is then not told back.
+	 */
+	function refresh(version: string | null = null, asker: string | null = null, isTold = false): Promise<void> {
+		if (options.refresh === undefined)
+			return Promise.reject(new Error('Tabbydock: fresh options were asked for, and the shell was given no `refresh` to ask them of.'));
+		if (asker !== null)
+			askers.add(asker);
+		if (refreshing) {
+			if (wantedNext === null || wantedNext.version !== null)
+				wantedNext = { version };
+			return refreshing;
+		}
+		const takeNext = (): { version: string | null } | null => {
+			const next = wantedNext;
+			wantedNext = null;
+			return next;
+		};
+		refreshing = (async () => {
+			let wanted = version;
+			for (;;) {
+				const { options: fresh, refused } = readFresh(typeof options.refresh === 'function' ? await options.refresh() : await askOptions(options.refresh!));
+				if (signal.aborted)
+					return;
+				if (refused.length)
+					onError(new Error('Tabbydock: the fresh options named ' + refused.join(', ') + ', which cannot be changed while the shell is open.'));
+				apply(fresh, askers);
+				askers.clear();
+				const next = takeNext();
+				// A version that was asked for and did not come is not asked for twice: the application has no such one
+				if (next === null || (next.version !== null && (next.version === options.version || next.version === wanted)))
+					break;
+				wanted = next.version;
+			}
+			if (!isTold)
+				windows.refreshed(options.version ?? null);
+		})().finally(() => {
+			refreshing = null;
+			wantedNext = null;
+			askers.clear();
+		});
+		return refreshing;
+	}
+
+	async function askOptions(address: string): Promise<unknown> {
+		const response = await fetch(address, { signal, cache: 'no-store', headers: { Accept: 'application/json' } });
+		if (!response.ok)
+			throw new Error('Tabbydock: the fresh options answered ' + response.status + '.');
+		return response.json();
+	}
+
+	/** The shell stays as it was; one that is gone had nothing to take them */
+	function onRefreshError(error: unknown): void {
+		if (!signal.aborted)
+			onError(error);
+	}
+
 	/* The start */
 
 	window.addEventListener('click', event => onLinkClick(event, window), { signal });
@@ -1401,14 +1550,12 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		showDesktop: switchTo,
 		announce,
 		update(changed) {
-			Object.assign(options, changed);
-			chrome.dock.destroy();
-			drawer?.close();
-			chrome.rail?.element.remove();
-			chrome.bar.element.remove();
-			chrome = createChrome();
-			render();
+			const { options: fresh, refused } = readFresh(changed);
+			if (refused.length)
+				throw new Error('Tabbydock: ' + refused.join(', ') + ' cannot be changed while the shell is open.');
+			apply(fresh);
 		},
+		refresh: () => refresh(),
 		saveLayout,
 		openLayout,
 		get state() {

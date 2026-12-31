@@ -1,6 +1,6 @@
 {
 	"name": "tabbydock",
-	"version": "0.1.0-beta.2",
+	"version": "0.1.0-beta.3",
 	"description": "A desktop-like shell for web applications: tabs that dock.",
 	"license": "MIT",
 	"homepage": "https://tabbydock.tin.cat/",

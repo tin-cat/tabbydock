@@ -34,9 +34,18 @@ export interface PaletteOptions {
 	/** The application's own searches */
 	search: ((query: string, signal: AbortSignal) => Promise<PaletteItem[]>) | null;
 	onError(error: unknown): void;
+	/** What is in its box as it opens */
+	typed?: string;
+	onClose?(): void;
 }
 
-export function openPalette({ root, texts, groups, search, onError }: PaletteOptions): void {
+export interface OpenPalette {
+	/** What is in its box */
+	typed(): string;
+	close(): void;
+}
+
+export function openPalette({ root, texts, groups, search, onError, typed = '', onClose }: PaletteOptions): OpenPalette {
 	const input = make('input', 'tabbydock-palette-input', {
 		type: 'text', role: 'combobox', autocomplete: 'off', spellcheck: 'false', 'aria-autocomplete': 'list', 'aria-expanded': 'true', 'aria-controls': 'tabbydock-palette-list',
 		'aria-label': texts.searchHint, placeholder: texts.searchHint,
@@ -54,7 +63,9 @@ export function openPalette({ root, texts, groups, search, onError }: PaletteOpt
 	])], () => {
 		clearTimeout(resting);
 		asking?.abort();
+		onClose?.();
 	});
+	input.value = typed;
 
 	function draw(): void {
 		const query = input.value.trim();
@@ -165,8 +176,10 @@ export function openPalette({ root, texts, groups, search, onError }: PaletteOpt
 			return;
 		event.preventDefault();
 	});
+	askLater();
 	draw();
 	input.focus();
+	return { typed: () => input.value, close: () => dialog.close() };
 }
 
 /** [text] with the parts that were typed set apart */

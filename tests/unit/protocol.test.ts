@@ -15,6 +15,10 @@ it('a page is heard, and known by the shell it speaks from', () => {
 	assert.ok(page({ type: 'commands', commands: [{ id: '0', title: 'T', icon: null, keywords: '' }] }));
 });
 
+it('a page that says the options are stale hands nothing over: the shell asks the application', () => {
+	assert.deepEqual(page({ type: 'refresh', menu: [{ items: [{ title: 'Its own', address: '/x' }] }], texts: { search: 'Its own' }, options: {} })?.message, { page: 'p', type: 'refresh' });
+});
+
 it('no other site is heard, no window that is not one of ours, and nothing in another shape', () => {
 	const said = { type: 'unsaved', isUnsaved: true };
 	assert.equal(page(said, { origin: 'https://other.test' }), null);

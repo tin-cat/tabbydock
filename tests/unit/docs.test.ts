@@ -40,6 +40,17 @@ it('every option and function is in the options', () => {
 	}
 });
 
+it('what the package carries links to nothing it leaves behind', () => {
+	const { files: carried } = JSON.parse(read('package.json')) as { files: string[] };
+	// npm adds these whatever the list says
+	const isCarried = (path: string): boolean => ['README.md', 'CHANGELOG.md', 'LICENSE.md', 'package.json'].includes(path) || carried.some(each => path === each || path.startsWith(each + '/'));
+	for (const file of ['llms.txt', 'CHANGELOG.md', 'examples/README.md', ...globSync('docs/**/*.md', { cwd: root })])
+		for (const [, link] of read(file).replace(/```[\s\S]*?```/g, '').matchAll(/\]\((?!https?:)([^)#]+)/g)) {
+			const path = resolve(root, dirname(file), link!).slice(root.length + 1);
+			assert.ok(isCarried(path), file + ': ' + link);
+		}
+});
+
 it('every link leads to a file, and to a heading that is there', () => {
 	const anchor = (heading: string): string => heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
 	const files = ['README.md', 'CHANGELOG.md', 'llms.txt', 'examples/README.md', ...globSync('docs/**/*.md', { cwd: root }), 'tests/frameworks/README.md', 'site/README.md', 'SECURITY.md'];
