@@ -144,6 +144,9 @@ test('server: each person has their own layouts, which nobody without the token 
 		await screen(page).getByRole('button', { name: 'Leer en español' }).click();
 		await expect(menu.getByRole('button', { name: 'Buscar' })).toBeVisible();
 		await expect(menu.getByRole('link', { name: 'Estante' })).toBeVisible();
+		// And what is the application's in the shell's document, which its own `refresh` sees to
+		await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+		await expect(menu.getByText('El estante de Inés')).toBeVisible();
 		await tab(page, 'Pride and Prejudice').click();
 		await expect(screen(page).getByRole('link', { name: 'Estante' })).toBeVisible();
 		await tab(page, 'Estante').click();

@@ -20,6 +20,9 @@ A tab has the title of its page, and follows it when it changes. For an icon, by
 <meta name="tabbydock-icon" content="package">
 ```
 
+A page that is not loaded says nothing: while a tab [sleeps](#sleep), or waits to be loaded again
+[in another language](options.md#the-pages-in-the-tabs), it keeps the title and the icon it had, until it is shown.
+
 ## Unsaved work
 
 ```html

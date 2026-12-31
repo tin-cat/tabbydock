@@ -17,6 +17,14 @@ Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and 
   thickness, which is now `0px` as it comes.
 - New example, `changed`: the orders of a bakery. The showcase uses the same marks in place of a channel of its own.
 - The Symfony recipe says what a form changed with a flash.
+- When fresh options name something that is not taken, `on('error')` says which are set once and which are not options
+  of the shell at all. It said of both that they cannot be changed while the shell is open. `dock.update()` says it the
+  same way. What is taken and what is not has not changed.
+- Documentation: options left out of a `refresh` answer stay, and those named are taken whole; what the shell does with
+  one it does not know; how the application's own parts and the `lang` of the document follow a change of language, in a
+  `refresh` that is a function; tabs keep their old titles until their pages are loaded again. The Symfony recipe has
+  the whole entry point for AssetMapper with layouts on the server, and a cheaper version for a large menu.
+- The server example changes its brand and the language of its document with the rest.
 
 ## 0.1.0-beta.3
 

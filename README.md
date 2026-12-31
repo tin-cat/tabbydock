@@ -53,7 +53,7 @@ npm install tabbydock
 
 Every part also **folds**, a row to its tabs and a column to their icons, and gives its room to the others.
 
-It is plain TypeScript and CSS with no runtime dependencies, 34.6 kB compressed, and 4.9 kB of styles. Its look comes
+It is plain TypeScript and CSS with no runtime dependencies, 34.7 kB compressed, and 4.9 kB of styles. Its look comes
 from CSS variables, with a skin for [Tabler](https://tabler.io).
 
 ## See it

@@ -185,7 +185,40 @@ on. Then three places use it:
 
 Nothing is kept between requests. After the form that changes the language answers, the page that comes back has
 another version: the shell asks, takes the new menu and words, and, since `pagesVersion` is another too, loads the
-other tabs again in the new language, leaving those with unsaved work.
+other tabs again in the new language, leaving those with unsaved work. A tab that is not on screen is loaded when it is
+shown, and [has its old title until then](../options.md#the-pages-in-the-tabs).
+
+What the shell's own page has that is yours, its `lang` and what you put in the brand or the foot, is not among the
+options, and with the built file it stays as it was until the window is loaded again. If you have such words, make the
+shell with a script of your own, as in [the last part](#layouts-on-the-server-and-words-of-your-own) of this page.
+
+### A cheaper version
+
+`version()` makes the whole menu and hashes it, for every page. That is right by construction, since nothing can change
+without the hash changing, and in an application with a menu like this one it costs nothing you would notice. When the
+menu takes queries of its own, or many permission checks, every page pays for them. Then make the version from what
+the menu depends on, without making the menu. For instance, with a counter in the person's record, which Symfony has
+already read:
+
+```php
+/** Raised by hand when the code of the menu or its words change; the number of your release does as well */
+private const MADE = '3';
+
+public function version(): string
+{
+    return implode('-', [self::MADE, $this->translator->getLocale(), $this->security->getUser()->getMenuVersion()]);
+}
+```
+
+- `getMenuVersion()` is a number of yours. Whatever changes that person's menu raises it, in the same transaction: a
+  role given or taken away, a section added. A date of the last change does too, if two changes cannot have the same
+  one. For what changes everybody's menu, keep another counter and add it to the list.
+- It is now up to you that nothing is left out. What changes the menu and not the version is not seen by an open shell.
+  One that changes too often only costs a request.
+- `changeable()` has to give this same version. If its version is never the one the pages say, the shell asks again at
+  every page.
+- In `changeable()`, take the version first and make the menu after. The other way round, a change that comes between the
+  two gives an old menu the new version, and nobody asks again.
 
 ## Tabs that follow what another tab changes
 
@@ -242,12 +275,90 @@ createTabbydock(element, { ...options, storage: browserStorage(storage) });
 'shell' => ['path' => './assets/shell.js', 'entrypoint' => true],
 ```
 
+`refresh` and `version`, if [your options have them](#3-when-the-menu-or-the-language-changes), are among `options` here
+and need nothing more: `refresh` is the address, and the shell asks it.
+
 In `shell.html.twig`, the element is `<div data-shell="{{ options|json_encode }}"></div>`, and
 `{{ importmap('shell') }}` takes the place of the two `<script>` and `<link>` lines of the library. In your pages'
 own entry point, `assets/app.js`, add `import 'tabbydock/page';`.
 
 The import map that `importmap()` writes is an inline script. If your content security policy forbids those, give it
 a nonce as Symfony's page says; the library itself needs none.
+
+### Layouts on the server, and words of your own
+
+This is the whole entry point of an application that keeps the layouts on its server and has a button to sign out in
+the foot of the menu, with the options of [part 3](#3-when-the-menu-or-the-language-changes). `storage` and `refresh`
+are functions here. `version` and `pagesVersion` stay in `options`, as the server wrote them:
+
+**`assets/shell.js`**
+
+```js
+import { createTabbydock } from 'tabbydock';
+import 'tabbydock/dist/tabbydock.css';
+import { serverStorage } from './layouts.js';
+
+const element = document.querySelector('[data-shell]');
+const signOut = document.querySelector('[data-sign-out]');
+const { storage: person, refresh: address, ...options } = JSON.parse(element.dataset.shell);
+
+/** Called when a page says the options are stale: what is ours is changed here, and the shell is given the rest */
+async function refresh() {
+	const response = await fetch(address, { cache: 'no-store', redirect: 'error' });
+	if (!response.ok)
+		throw new Error('The options answered ' + response.status);
+	const { own, ...fresh } = await response.json();
+	document.documentElement.lang = own.lang;
+	signOut.textContent = own.signOut;
+	return fresh;
+}
+
+const dock = createTabbydock(element, { ...options, storage: serverStorage(person, element.dataset.token), refresh });
+dock.on('error', error => console.error(error));
+```
+
+A `search` or `commands` of yours go in the same place, beside `storage`. They are not in the server's answer, so
+they stay when the shell takes it.
+
+`assets/layouts.js` is the code in [layouts on your server](../layouts.md#on-your-server), inside
+`export function serverStorage(person, token) { ... return storage; }` and with the address of your own controller in
+place of `/layouts/`. That page says what the controller has to do.
+
+The shell's page writes the first words, and the element has the token the layouts are saved with:
+
+**`templates/shell.html.twig`, with the import map**
+
+```twig
+<!doctype html>
+<html lang="{{ app.locale|replace({'_': '-'}) }}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Office</title>
+<link rel="stylesheet" href="/assets/shell.css">
+{{ importmap('shell') }}
+<body>
+<div data-shell="{{ options|json_encode }}" data-token="{{ csrf_token('layouts') }}">
+	<form data-tabbydock-foot method="post" action="{{ logout_path() }}"><button data-sign-out>{{ 'Sign out'|trans }}</button></form>
+</div>
+</html>
+```
+
+And the address the shell asks gives those words again, beside the options:
+
+```php
+#[Route('/office/shell.json', name: 'office_shell_options')]
+public function shellOptions(ShellOptions $options, TranslatorInterface $translator): JsonResponse
+{
+    return new JsonResponse($options->changeable() + ['own' => [
+        'lang' => str_replace('_', '-', $translator->getLocale()),
+        'signOut' => $translator->trans('Sign out'),
+    ]]);
+}
+```
+
+`own` is no option of the shell, which is why `refresh` takes it out:
+[what happens with one it does not know](../options.md#options-that-change-while-the-shell-is-open). These words follow
+the language, which the version follows already. If yours depend on something else, put that in the version too.
 
 ## Then
 

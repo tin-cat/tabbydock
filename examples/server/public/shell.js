@@ -29,5 +29,21 @@ const storage = {
 	remove: name => ask(named(name), 'DELETE'),
 };
 
-// The menu and the words are the server's, which answers them again at `refresh` when a page says they are stale
-createTabbydock(document.getElementById('shell'), { home: '/', storage, refresh: '/shell.json', ...JSON.parse(options) });
+const brand = document.querySelector('[data-tabbydock-brand] span');
+
+/**
+ * The menu and the words are the server's. The shell calls this when a page says they are stale. What is ours, the
+ * language of this document and the brand, is changed here, and the shell is given the rest
+ */
+async function refresh() {
+	const response = await fetch('/shell.json', { cache: 'no-store', redirect: 'error' });
+	if (!response.ok)
+		throw new Error('The options answered ' + response.status);
+	const { own, ...fresh } = await response.json();
+	document.documentElement.lang = own.lang;
+	brand.textContent = own.brand;
+	return fresh;
+}
+
+// `options` has the version of the options the shell is made with: the pages say theirs, and another is a stale shell
+createTabbydock(document.getElementById('shell'), { ...JSON.parse(options), home: '/', storage, refresh });

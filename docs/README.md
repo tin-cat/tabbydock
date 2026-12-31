@@ -48,7 +48,7 @@ What the library asks of you:
 | Written in | TypeScript and CSS, with no dependencies |
 | Licence | MIT |
 | The package | An ES module with its types, and a built file for a site with no build step |
-| Tabbydock's script | 34.6 kB compressed |
+| Tabbydock's script | 34.7 kB compressed |
 | Tabbydock's styles | 4.9 kB compressed |
 | The script for your pages | 2.2 kB compressed |
 | The skin for Tabler | 0.5 kB compressed |
