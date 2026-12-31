@@ -18,6 +18,11 @@ Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and 
   the list of texts is in the package, the key kept in `sessionStorage`, pages marked `tabbydock-top` and the shell
   rule. The Symfony recipe writes the options with no `|raw`, explains its event and priority, and has AssetMapper
   and the menu and language cases. `llms.txt` and the documentation link only to files of the package.
+- The icons of a font stand in the middle of their place, in line with the names beside them.
+- An item of the menu has a tooltip only while the menu is folded to its icons, when its name is not in sight.
+- The menu's items light up at once under the pointer.
+- With the menu folded, a screen reader says the name of an item that has a count, and not the count alone.
+- The line under the selected tab follows the corners of the tab when they are round.
 
 ## 0.1.0-beta.2
 
