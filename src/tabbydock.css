@@ -299,19 +299,14 @@
 	max-width: 60vw;
 }
 
-/* The tab worked in is underlined in the accent, the ones the other columns show in grey */
-.tabbydock-tab.is-shown::after {
-	position: absolute;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	height: var(--tabbydock-tab-mark);
-	background: var(--tabbydock-line);
-	content: "";
+/* The tab worked in is underlined in the accent, the ones the other columns show in grey. Drawn as a shadow inside
+   the tab, the line follows its corners when they are round */
+.tabbydock-tab.is-shown {
+	box-shadow: inset 0 calc(var(--tabbydock-tab-mark) * -1) 0 var(--tabbydock-line);
 }
 
-.tabbydock-pane.is-focused .tabbydock-tab.is-shown::after {
-	background: var(--tabbydock-accent);
+.tabbydock-pane.is-focused .tabbydock-tab.is-shown {
+	box-shadow: inset 0 calc(var(--tabbydock-tab-mark) * -1) 0 var(--tabbydock-accent);
 }
 
 .tabbydock-tab.is-loading :is(.tabbydock-tab-title, .tabbydock-tab-icon) {
