@@ -1,51 +1,61 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Tabbydock" width="140">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-wordmark-dark.svg">
+    <img src="assets/logo-wordmark.svg" alt="Tabbydock" width="360">
+  </picture>
 </p>
 
-# Tabbydock
+<h3 align="center">A desktop-like shell for web applications: tabs that dock.</h3>
 
-A desktop-like shell for web applications: tabs that dock.
+<p align="center">
+  <a href="https://tabbydock.tin.cat/"><b>Website</b></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://tabbydock.tin.cat/demo/"><b>Demo</b></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="docs/README.md"><b>Documentation</b></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="docs/getting-started.md"><b>Getting started</b></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.npmjs.com/package/tabbydock"><b>npm</b></a>
+</p>
+
+<p align="center">
+  <img src="assets/readme/film.gif" alt="The showcase in use: tabs are dragged into columns and rows, the lines between them resize them, and the desktops change" width="100%">
+</p>
 
 Tabbydock turns a server-rendered web application into one window that works like a desktop
 program. Each tab shows an ordinary page of the application in its own frame, so the application
 stays server-rendered and is [adapted](docs/getting-started.md#what-you-change-in-your-application) to live in tabs.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
-  <img src="assets/screenshot-light.png" alt="The showcase: a menu on the left, two plants side by side, the list of the day's tasks on the right and live readings below">
-</picture>
+```sh
+npm install tabbydock
+```
 
 ## What it gives an application
 
-- **Areas**, a main one and others at its left, right, top and bottom, with **tabs** in each and
-  **columns** and **rows** inside them.
-- Every part **folds**, a row to its tabs and a column to their icons, and gives its room to the others.
-- Tabs that are **moved** by dragging, from their own menu or by keyboard: along a strip, to another
-  strip, onto a screen to join it or divide it, into the gap between two, to an edge of the
-  shell for a row or a column along the whole of it, or out into a browser window of their own. A
-  page is never loaded again because its tab moved within the shell.
-- **Layouts that are remembered**, and arrangements saved under a name and opened later, in the
-  browser or on your server.
-- **Several desktops** in one shell, each with its own arrangement, its own colour and its pages still loaded, and tabs taken from one
-  to another.
-- **Tabs that ask for attention**, with a mark or a number, which the desktop they are in shows too.
-- **A command palette** with the open tabs, every screen, your own search and commands, and the commands
-  of whatever the active tab shows.
-- **Keyboard shortcuts** for all of it, in a list one key brings up, and names and announcements for
-  screen readers.
-- **Back and forward per tab**, and links opened as tabs of the shell.
-- **Unsaved work** that is asked about before it is lost, and **tabs that sleep** when out of sight.
-- A plain layout on **narrow screens**, light and dark, and every word in your own languages.
+<table>
+<tr>
+<td width="33%" valign="top"><img src="assets/readme/split.png" alt="" width="100%"><br><b>Pages side by side</b><br>Put pages next to each other, in columns and rows, and drag the line between them to give one more room.</td>
+<td width="33%" valign="top"><img src="assets/readme/find.png" alt="" width="100%"><br><b>Find anything</b><br>Press Ctrl K, type a few letters and press Enter: open tabs, every screen, your own search and commands.</td>
+<td width="33%" valign="top"><img src="assets/readme/desks.png" alt="" width="100%"><br><b>Several desktops</b><br>One for each job, each with its arrangement and its colour, and its pages still loaded.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="assets/readme/call.png" alt="" width="100%"><br><b>Tabs that call you</b><br>A tab shows a mark or a number when something new waits in it, and so does its desktop.</td>
+<td width="33%" valign="top"><img src="assets/readme/move.png" alt="" width="100%"><br><b>Tabs you can move</b><br>Drag a tab to where you want it, or send it to a window of its own on another monitor. Its page is not loaded again.</td>
+<td width="33%" valign="top"><img src="assets/readme/keep.png" alt="" width="100%"><br><b>It remembers</b><br>Come back the next day and every tab is where you left it. Arrangements can be saved under a name.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="assets/readme/keys.png" alt="" width="100%"><br><b>The keyboard does it all</b><br>Everything has a key, one key shows the whole list, and a screen reader is told what happens.</td>
+<td width="33%" valign="top"><img src="assets/readme/back.png" alt="" width="100%"><br><b>Back and forward, in each tab</b><br>Going back in one tab leaves the others where they are. Links open as tabs of the shell.</td>
+<td width="33%" valign="top"><img src="assets/readme/safe.png" alt="" width="100%"><br><b>Work is not lost</b><br>Close a tab with a half-written form and it asks first. Tabs out of sight sleep, never one with unsaved work.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="assets/readme/phone.png" alt="" width="100%"><br><b>On a phone too</b><br>One page at a time, with the menu behind a button.</td>
+<td width="33%" valign="top"><img src="assets/readme/look.png" alt="" width="100%"><br><b>It looks like your application</b><br>Your colours, font and corners, from CSS variables, in light and dark. A skin for Tabler is ready.</td>
+<td width="33%" valign="top"><img src="assets/readme/lang.png" alt="" width="100%"><br><b>In your language</b><br>Every word of the shell can be translated.</td>
+</tr>
+</table>
 
-It is plain TypeScript and CSS with no runtime dependencies. Its look comes from CSS variables, with a
-skin for [Tabler](https://tabler.io).
+Every part also **folds**, a row to its tabs and a column to their icons, and gives its room to the others.
 
-| Compressed | |
-|---|---|
-| The shell's script | 32.5 kB |
-| The shell's styles | 4.8 kB |
-| The script for your pages | 1.9 kB |
-| The Tabler skin | 0.5 kB |
+It is plain TypeScript and CSS with no runtime dependencies, 32.5 kB compressed with its styles. Its look comes
+from CSS variables, with a skin for [Tabler](https://tabler.io).
 
 ## See it
 

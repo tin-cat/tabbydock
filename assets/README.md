@@ -23,3 +23,9 @@ SemiBold and Bold (weight 680), drawn as outlines so the files need no font.
 | Violet | `#5d5494` | Centre area |
 | Ink | `#1a1433` | Text and outlines on light backgrounds |
 | Paper | `#f4f1ff` | Text and outlines on dark backgrounds |
+
+## The pictures of the README
+
+`readme/` has what the repository's `README.md` shows: `film.gif`, the film of the website's home page, and one
+picture for each thing in its list. They are made from the website with `npm run readme:pictures`, which needs
+`ffmpeg` and `gifsicle`. Run it after the film or the tiles of the home page change.

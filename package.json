@@ -66,6 +66,7 @@
 		"site": "npm run site:build && node scripts/serve-site.mjs",
 		"site:build": "npm run build && node scripts/site.mjs",
 		"site:video": "npm run build && node scripts/site-video.mjs",
+		"readme:pictures": "npm run site:build && node scripts/readme-pictures.mjs",
 		"examples": "npm run build && node scripts/examples.mjs",
 		"example": "npm run build && node examples/showcase/server.mjs",
 		"example:smallest": "npm run build && node examples/smallest/server.mjs",
