@@ -568,7 +568,10 @@
 }
 
 .tabbydock-app-icon {
+	/* A font's letter is smaller than its box: it stands in the middle of it */
+	display: grid;
 	flex: none;
+	place-content: center;
 	width: 1.125em;
 	height: 1.125em;
 	font-size: 1rem;
@@ -618,7 +621,6 @@
 	text-decoration: none;
 	white-space: nowrap;
 	border-radius: var(--tabbydock-control-radius);
-	transition: color var(--tabbydock-speed), background var(--tabbydock-speed);
 }
 
 .tabbydock-rail-search {
@@ -715,6 +717,15 @@
 .tabbydock-rail.is-folded .tabbydock-rail-section:first-child .tabbydock-rail-name,
 .tabbydock-rail.is-folded .tabbydock-rail-name span {
 	visibility: hidden;
+}
+
+/* Out of sight, an item's name is still what a screen reader says, before its count */
+.tabbydock-rail.is-folded .tabbydock-rail-item > .tabbydock-rail-title {
+	position: absolute;
+	display: block;
+	width: 1px;
+	height: 1px;
+	clip-path: inset(50%);
 }
 
 /* A count has no room beside an icon: that there is one is said by a dot */

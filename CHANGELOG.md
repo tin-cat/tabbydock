@@ -2,6 +2,13 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
+## Unreleased
+
+- The icons of a font stand in the middle of their place, in line with the names beside them.
+- An item of the menu has a tooltip only while the menu is folded to its icons, when its name is not in sight.
+- The menu's items light up at once under the pointer.
+- With the menu folded, a screen reader says the name of an item that has a count, and not the count alone.
+
 ## 0.1.0-beta.2
 
 - The package's home page on npm is the website, https://tabbydock.tin.cat/.

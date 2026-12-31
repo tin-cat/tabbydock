@@ -186,8 +186,13 @@ test('the menu folds to its icons and marks the page in front', async ({ page })
 	await page.getByRole('link', { name: 'Letter A' }).click();
 	await expect(tabs(page)).toHaveText(['Home', 'A']);
 	await expect(page.getByRole('link', { name: 'Letter A' })).toHaveAttribute('aria-current', 'page');
+	// A tooltip only where the name is not in sight
+	const letter = page.locator('.tabbydock-rail-item', { hasText: 'Letter A' });
+	await expect(letter).not.toHaveAttribute('title');
 	await button(page, 'Fold or open the menu').click();
 	await expect.poll(async () => (await boxOf(page, '.tabbydock-rail')).width).toBeLessThan(60);
+	await expect(letter).toHaveAttribute('title', 'Letter A');
+	await expect(letter).toHaveAccessibleName('Letter A 3');
 	await expect(page.getByText('All well')).toBeVisible();
 });
 

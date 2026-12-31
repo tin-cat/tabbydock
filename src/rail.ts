@@ -44,7 +44,7 @@ export interface RailOptions {
 }
 
 export function createRail({ menu, icons, texts, paletteKeys, brand, foot, onOpen, onPalette, onFold }: RailOptions): Rail {
-	const links: { link: HTMLAnchorElement; path: string }[] = [];
+	const links: { link: HTMLAnchorElement; path: string; title: string }[] = [];
 	const search = make('button', 'tabbydock-rail-search', { type: 'button', title: texts.searchHint, 'aria-haspopup': 'dialog' }, [
 		icon('search'), make('span', 'tabbydock-rail-title', {}, [texts.search]), ...(paletteKeys ? [keysElement(paletteKeys)] : []),
 	]);
@@ -55,7 +55,7 @@ export function createRail({ menu, icons, texts, paletteKeys, brand, foot, onOpe
 		make('ul', 'tabbydock-rail-list', {}, section.items.map(item => {
 			const drawn = drawIcon(icons, item.icon) ?? make('span', 'tabbydock-rail-letter', { 'aria-hidden': 'true' }, [[...item.title][0] ?? '']);
 			// A link like any other, so that the browser says where it leads
-			const link = make('a', 'tabbydock-rail-item', { href: item.address, title: item.title }, [drawn, make('span', 'tabbydock-rail-title', {}, [item.title])]);
+			const link = make('a', 'tabbydock-rail-item', { href: item.address }, [drawn, make('span', 'tabbydock-rail-title', {}, [item.title])]);
 			if (item.badge != null && item.badge !== '')
 				link.append(make('span', 'tabbydock-badge', {}, [String(item.badge)]));
 			const open = (event: MouseEvent): void => {
@@ -66,7 +66,7 @@ export function createRail({ menu, icons, texts, paletteKeys, brand, foot, onOpe
 			};
 			link.addEventListener('click', open);
 			link.addEventListener('auxclick', open);
-			links.push({ link, path: new URL(link.href).pathname });
+			links.push({ link, path: new URL(link.href).pathname, title: item.title });
 			return make('li', '', {}, [link]);
 		})),
 	]));
@@ -88,11 +88,17 @@ export function createRail({ menu, icons, texts, paletteKeys, brand, foot, onOpe
 			const closest = links
 				.filter(({ path }) => current !== null && (current === path || (path !== '/' && current.startsWith(path.replace(/\/$/, '') + '/'))))
 				.sort((one, other) => other.path.length - one.path.length)[0];
-			for (const each of links)
+			for (const each of links) {
 				if (each === closest)
 					each.link.setAttribute('aria-current', 'page');
 				else
 					each.link.removeAttribute('aria-current');
+				// Folded, the icon is all there is to see: its name is in a tooltip
+				if (isFolded)
+					each.link.title = each.title;
+				else
+					each.link.removeAttribute('title');
+			}
 		},
 	};
 }
