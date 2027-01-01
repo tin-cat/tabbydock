@@ -43,6 +43,16 @@ test('the home page is the one a search engine is told of', async ({ request }) 
 	expect(await (await request.get(at('/robots.txt'))).text()).toContain('Sitemap: https://tabbydock.tin.cat/sitemap.xml');
 });
 
+test('the button beside the command that installs it copies it', async ({ context, page, browserName }) => {
+	// The one engine the tests can read the clipboard of
+	test.skip(browserName !== 'chromium');
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.goto(at('/'));
+	await page.getByRole('button', { name: 'Copy the command' }).click();
+	await expect(page.locator('.install [role=status]')).toHaveText('Copied');
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install tabbydock');
+});
+
 test('visits are counted on the published address, and nowhere else', async ({ context, page }) => {
 	// Nothing of this test leaves the machine: the published address is answered with the built site, and Matomo's with nothing
 	const asked: string[] = [];

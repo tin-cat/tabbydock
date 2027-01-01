@@ -381,17 +381,56 @@ section li p {
 
 /* The command that installs it, chosen whole with one click */
 .install {
+	display: inline-flex;
 	margin: 1.5rem 0 0;
-}
-
-.install code {
-	display: inline-block;
-	padding: 0.6rem 1.1rem;
-	font: 0.95rem/1.4 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+	align-items: stretch;
 	background: var(--raised);
 	border: 1px solid var(--line);
 	border-radius: 10px;
+}
+
+.install code {
+	padding: 0.6rem 1.1rem;
+	font: 0.95rem/1.4 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 	user-select: all;
+}
+
+/* Copies the command; once it has, its icon is a tick for a moment */
+.install .copy {
+	display: grid;
+	place-items: center;
+	width: 2.6rem;
+	padding: 0;
+	color: var(--quiet);
+	background: none;
+	border: 0;
+	border-left: 1px solid var(--line);
+	border-radius: 0 9px 9px 0;
+	cursor: pointer;
+	transition: color 0.15s, background-color 0.15s;
+}
+
+.install .copy[hidden] {
+	display: none;
+}
+
+.install .copy:hover {
+	color: var(--ink);
+	background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.install .copy.is-done {
+	color: #15803d;
+}
+
+/* Said to a screen reader, and not drawn */
+.install .said {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .install code::before {

@@ -26,6 +26,8 @@
 <svg class="sprite" aria-hidden="true">
 	<symbol id="i-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></symbol>
 	<symbol id="i-play" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5v11l9-5.5Z"/></symbol>
+	<symbol id="i-copy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.500a2 2 0 0 0-2-2H5.500a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></symbol>
+	<symbol id="i-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 10.500l3.500 3.500 7.500-8"/></symbol>
 	<symbol id="cur" viewBox="0 0 20 20"><path d="M4 2.500v13l3.600-3.300 2.300 5.300 2.200-1-2.300-5.200h4.700Z" fill="#1a1433" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></symbol>
 </svg>
 <header class="top">
@@ -49,7 +51,8 @@
 			<a class="button main" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 			<a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Demo</a>
 		</p>
-		<p class="install"><code>npm install tabbydock</code></p>
+		<!-- The button is shown by the script that makes it work -->
+		<p class="install"><code>npm install tabbydock</code><button type="button" class="copy" aria-label="Copy the command" title="Copy" hidden><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button><span class="said" role="status"></span></p>
 		<ul class="facts"><li>MIT Licensed Open Source</li><li>TypeScript and CSS</li><li>No dependencies</li></ul>
 	</div>
 	<div class="film">
