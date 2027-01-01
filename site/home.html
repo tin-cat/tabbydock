@@ -16,6 +16,7 @@
 <meta property="og:image:alt" content="A Tabbydock shell: a menu on the left, two pages side by side, a list on the right and live readings below">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="home.css">
 <script src="home.js" defer></script>
@@ -46,8 +47,9 @@
 		<p class="lead">Tabbydock turns a server-rendered web application into one window that works like a desktop program, with areas, columns and tabs that dock.</p>
 		<p class="actions">
 			<a class="button main" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-			<a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the demo</a>
+			<a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Demo</a>
 		</p>
+		<p class="install"><code>npm install tabbydock</code></p>
 		<ul class="facts"><li>MIT Licensed Open Source</li><li>TypeScript and CSS</li><li>No dependencies</li></ul>
 	</div>
 	<div class="film">
@@ -130,10 +132,8 @@
 	</div>
 </section>
 
-<section class="start" aria-labelledby="start">
-	<h2 id="start">Put it in your application</h2>
-	<p class="install"><code>npm install tabbydock</code></p>
-	<p class="actions"><a class="button main" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Read how to install it<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the demo first</a></p>
+<section class="start" aria-label="The demo">
+	<p class="actions"><a class="button main" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the demo</a></p>
 </section>
 </main>
 

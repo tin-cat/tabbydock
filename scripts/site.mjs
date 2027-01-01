@@ -199,8 +199,8 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	write('404.html', fill(read('site/404.html'), shared));
 	copy('site/home.css', 'home.css');
 	copy('site/home.js', 'home.js');
-	// The face of the headings, the menu and the buttons, with its licence beside it
-	for (const file of ['onest.woff2', 'onest-LICENSE.txt'])
+	// The two faces of the headings, the menu and the buttons, each with its licence beside it
+	for (const file of ['ibm-plex-sans.woff2', 'ibm-plex-sans-LICENSE.txt', 'onest.woff2', 'onest-LICENSE.txt'])
 		copy('site/fonts/' + file, 'fonts/' + file);
 	copy('assets/logo.svg', 'favicon.svg');
 	// Visits are counted on the published address only, which the script is told here

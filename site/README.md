@@ -18,7 +18,7 @@ Then open <http://localhost:4340>. `npm run site:build` only builds it, in `dist
 
 The site is in light only. The demo is dark.
 
-Headings, the menu and buttons are set in [Onest](https://fonts.google.com/specimen/Onest), served from the site itself (`fonts/onest.woff2`, the Latin part, under the SIL Open Font License beside it); the text is in the system's font.
+The page's heading, the menu and the buttons are set in [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans); the name by the logo and the headings of the tiles in [Onest](https://fonts.google.com/specimen/Onest). Both are served from the site itself (`fonts/ibm-plex-sans.woff2` and `fonts/onest.woff2`, the Latin part of each, under the SIL Open Font License beside it); the text is in the system's font.
 
 The film at the top of the home page (`film.webm` and the picture it starts with) is recorded from the real demo by `npm run site:video`, and is kept in the repository: record it again when the demo's looks change.
 
