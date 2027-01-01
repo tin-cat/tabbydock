@@ -2,6 +2,15 @@
 
 Until 1.0, a new minor version (0.2, 0.3) may change functions and options, and says so here.
 
+## 0.1.0-beta.5
+
+- **Changed:** a screen chosen in the menu or the palette opens in the tab of the screen chosen before it, while
+  nothing has been done in that tab, and no longer in a tab of its own each time. Back, in that tab, returns to the
+  screen that was there. The tab is kept once something is pressed, typed or chosen in its page, a link is followed
+  or a form sent in it, it has unsaved work, or the person steps back in it. Until then its name is in italics and
+  `isReusable` is true for it in `dock.state`. Ctrl click and the middle button open a tab of their own as before,
+  and a screen already open is shown where it is. `reuseTabs: false` gives every screen a tab of its own, as it was.
+
 ## 0.1.0-beta.4
 
 - Tabs know when another tab has changed what they show. A page says what it shows with

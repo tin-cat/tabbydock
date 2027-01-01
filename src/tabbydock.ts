@@ -23,7 +23,7 @@ import { fromPage, isAttention, isNames, type FarTab, type PageCommand } from '.
 import { createRail, type MenuSection, type Rail, type Screen } from './rail.ts';
 import { mergeSaved, readSaved, type SavedLayout, type SavedTab, type SavedShell } from './saved.ts';
 import { parse, type LayoutStorage } from './storage.ts';
-import { addressOf, arrive, arriveAside, arriveByStep, canStep, makeTab, stepped, type Tab } from './tabs.ts';
+import { addressOf, arrive, arriveAside, arriveByStep, canStep, follow, makeTab, stepped, type Tab } from './tabs.ts';
 import { areaNames, completeTexts, fill, type ActionName, type SomeTexts, type Texts } from './texts.ts';
 import { createWindows } from './windows.ts';
 
@@ -78,6 +78,11 @@ export interface ChangeableOptions {
 	 * that says another, with its `tabbydock-refresh` mark, makes the shell ask for them again
 	 */
 	version?: string;
+	/**
+	 * Whether a screen chosen in the menu or the palette opens in the tab the one before it opened in, while nothing has
+	 * been done in that tab, and not in a tab each time. True when not given
+	 */
+	reuseTabs?: boolean;
 	/**
 	 * What the open pages were made with, that the shell's options go with: the language, say. When it becomes another,
 	 * the pages that can be are loaded again
@@ -136,6 +141,8 @@ export interface TabInfo {
 	isUnsaved: boolean;
 	/** What its page shows has changed since, and it was not loaded again, for the work there is in it */
 	isStale: boolean;
+	/** Opened from the menu and nothing done in it since: the next screen chosen there opens in it */
+	isReusable: boolean;
 	/** Whether it asks to be looked at, or for how many things */
 	attention: Attention;
 }
@@ -227,6 +234,10 @@ interface OpenTab extends Tab {
 	isAgain: boolean;
 	/** What changed while its page was on its way, which may have been made before */
 	missed: string[];
+	/** Opened from the menu and nothing done in it since: the next screen chosen there opens in it */
+	isReusable: boolean;
+	/** The screen it was sent to has not arrived: nothing of it was seen, and the next one takes its place in the list */
+	isComing: boolean;
 }
 
 /** How long changes rest before they are written, in milliseconds */
@@ -309,6 +320,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 				change(showTab(layout(), tab));
 		},
 		onClick: onLinkClick,
+		onTouch: id => keep(tabs.get(id)),
 		onKey,
 	});
 
@@ -360,7 +372,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			getTab: id => {
 				const tab = tabs.get(id)!;
 				return {
-					title: tab.title, icon: tab.icon, badge: tab.badge, attention: attentionOf(tab), isUnsaved: tab.isUnsaved, isStale: tab.isStale, isLoading: tab.isLoading, isAsleep: !frames.has(id),
+					title: tab.title, icon: tab.icon, badge: tab.badge, attention: attentionOf(tab), isUnsaved: tab.isUnsaved, isStale: tab.isStale, isReusable: tab.isReusable, isLoading: tab.isLoading, isAsleep: !frames.has(id),
 					canGoBack: canStep(tab, -1), canGoForward: canStep(tab, 1),
 				};
 			},
@@ -521,7 +533,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 			tabs: desktops.list.flatMap(desktop => AREA_NAMES.flatMap(area => panesAt(desktop.layout, area).flatMap(pane => pane.tabs.map((id): TabInfo => {
 				const tab = tabs.get(id)!;
 				const isShown = desktop.id === desktops.current && pane.shown === id;
-				return { id, title: tab.title, address: addressOf(tab), desktop: desktop.id, area, isShown, isAsleep: !frames.has(id), isUnsaved: tab.isUnsaved, isStale: tab.isStale, attention: attentionOf(tab) };
+				return { id, title: tab.title, address: addressOf(tab), desktop: desktop.id, area, isShown, isAsleep: !frames.has(id), isUnsaved: tab.isUnsaved, isStale: tab.isStale, isReusable: tab.isReusable, attention: attentionOf(tab) };
 			})))),
 			desktops: desktops.list.map(each => ({ id: each.id, name: nameOf(each), color: colorOf(each)?.id ?? null, isCurrent: each.id === desktops.current, attention: attentionIn(allTabs(each.layout)) })),
 			mainTab: mainTab(layout()),
@@ -667,7 +679,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 	}, { signal });
 
 	function makeOpenTab(id: string, address: string, title: string): OpenTab {
-		return { ...makeTab(id, address, title), badge: null, attention: false, givenAttention: false, isLoading: false, isUnsaved: false, isHeard: false, commands: [], scroll: [0, 0], isToPlace: false, hiddenSince: null, shows: [], isOwn: false, isStale: false, isAgain: false, missed: [] };
+		return { ...makeTab(id, address, title), badge: null, attention: false, givenAttention: false, isLoading: false, isUnsaved: false, isHeard: false, commands: [], scroll: [0, 0], isToPlace: false, hiddenSince: null, shows: [], isOwn: false, isStale: false, isAgain: false, missed: [], isReusable: false, isComing: false };
 	}
 
 	/** A saved tab in the shell's list, its page not loaded until it is on screen */
@@ -754,12 +766,14 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		view?: string;
 		/** The desktop it goes in, that on the screen when not given. It does not come on the screen for it */
 		desktop?: number;
+		/** Chosen in the menu ([OpenTab.isReusable]) */
+		reusable?: boolean;
 	}
 
-	function openTab(address: string, { area, pane = null, split, background: isBehind = false, title, icon, view, desktop = desktops.current }: NewTab): string {
+	function openTab(address: string, { area, pane = null, split, background: isBehind = false, title, icon, view, desktop = desktops.current, reusable: isReusable = false }: NewTab): string {
 		const id = newId();
 		const tab = makeOpenTab(id, address, title || chrome.texts.untitled);
-		Object.assign(tab, { icon: icon ?? null, single: view ?? null, isLoading: true });
+		Object.assign(tab, { icon: icon ?? null, single: view ?? null, isLoading: true, isReusable, isComing: isReusable });
 		tabs.set(id, tab);
 		frames.load(id, address);
 		const into = desktopById(desktops, desktop)!.layout;
@@ -808,9 +822,27 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		if (single)
 			return showView(address) ?? openTab(address, { area, title, icon, background: isBehind, view: address });
 		const same = isBehind ? undefined : allTabs(layout()).map(id => tabs.get(id)!).find(tab => addressOf(tab) === address && tab.single === null);
-		if (same)
+		if (same) {
 			show(same.id);
-		return same?.id ?? openTab(address, { area, title, icon, background: isBehind });
+			return same.id;
+		}
+		const isReusing = !isBehind && options.reuseTabs !== false;
+		const front = isReusing ? tabs.get(areaPane(layout(), area ?? 'main')?.shown ?? '') : undefined;
+		if (!front?.isReusable)
+			return openTab(address, { area, title, icon, background: isBehind, reusable: isReusing });
+		// As a link followed in it: a step back returns to the screen it showed, unless that one never arrived
+		Object.assign(front, follow(front, address, front.isComing), { title: title || chrome.texts.untitled, icon: icon ?? null, isLoading: true, isComing: true, isToPlace: false, scroll: [0, 0] });
+		frames.step(front.id, address, front.position);
+		show(front.id);
+		return front.id;
+	}
+
+	/** Something was done in [tab]: it is no longer the one the next screen of the menu opens in */
+	function keep(tab: OpenTab | undefined): void {
+		if (!tab?.isReusable)
+			return;
+		tab.isReusable = false;
+		render();
 	}
 
 	/** The "+" of a strip. A side area with views of its own offers them */
@@ -938,6 +970,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		const position = stepped(tab, by);
 		if (position === null)
 			return;
+		tab.isReusable = false;
 		const address = tab.history[position]!;
 		// A form's answer has the form's address: with a fragment, going there would be a move within that answer
 		frames.step(id, tab.isAside ? address.replace(/#.*/s, '') : address, position);
@@ -1079,6 +1112,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 				break;
 			case 'unsaved':
 				tab.isUnsaved = message.isUnsaved;
+				tab.isReusable &&= !message.isUnsaved;
 				break;
 			case 'attention':
 				callAttention(tab, { attention: message.attention });
@@ -1119,7 +1153,7 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		}
 		const { isAgain, missed } = tab;
 		if (!arrived.isSameDocument) {
-			Object.assign(tab, { isLoading: false, isStale: false, isAgain: false, missed: [], shows: arrived.shows });
+			Object.assign(tab, { isLoading: false, isStale: false, isAgain: false, isComing: false, missed: [], shows: arrived.shows });
 			// A page the shell asked for again says nothing new: heard, two such pages would load each other without end
 			if (!isAgain)
 				tellChanged(arrived.changed, id);
@@ -1127,6 +1161,10 @@ export function createTabbydock(element: HTMLElement, given: TabbydockOptions): 
 		// A page made with other options than the shell has, or one that says they are stale whatever they are
 		if (arrived.refresh !== null && (arrived.refresh === '' || arrived.refresh !== options.version))
 			refresh(arrived.refresh || null, id).catch(onRefreshError);
+		// Somewhere the person went in it, and not where the shell sent it
+		const isGone = arrived.step === null && !arrived.isFirst && (arrived.arrival === 'push' || arrived.arrival === 'traverse');
+		if (isGone || arrived.isFormAnswer || arrived.address === null || arrived.isUnsaved)
+			tab.isReusable = false;
 		Object.assign(tab, whereTo(tab, arrived), { title: arrived.title ?? (arrived.address === null ? tab.title : chrome.texts.untitled) });
 		// What it shows changed while it was on its way, and it may have been made before. Nobody has worked in a page
 		// that has just arrived: it is asked for again, unless it came with work in it

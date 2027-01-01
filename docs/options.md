@@ -39,6 +39,7 @@ These can also be changed while the shell is open, with `dock.update()` or by a 
 | `desktopColors` | [The colours](#the-colours-of-desktops) a desktop can be given |
 | `icons` | [How icons are drawn](#icons) from their names |
 | `sleepAfter` | Seconds out of sight after which a tab [sleeps](pages.md#sleep). 1800 when not given, 0 for never |
+| `reuseTabs` | `false` for a tab of its own for each screen chosen in the menu or the palette. When not given, a screen opens in [the tab of the one before](#the-menu), while nothing has been done there |
 | `narrowBelow` | The width, in pixels, under which the shell is laid out for a [narrow screen](#narrow-screens). 720 when not given |
 | `version` | Which [version of these options](#options-that-change-while-the-shell-is-open) this is: any text of yours that is another when they would be |
 | `pagesVersion` | What the open pages were made with, such as the language. When it becomes another, [the pages are loaded again](#the-pages-in-the-tabs) |
@@ -68,6 +69,14 @@ in it that leads to another path opens a tab in the main area, so the view stays
 
 Choosing a screen that is already open in a tab of the [desktop](#desktops) in front shows that tab. With Ctrl (Cmd) or the middle button it
 opens another one, behind.
+
+A screen that is not open takes the place of the one chosen before it, in the same tab, while nothing has been done
+in that tab. Whoever looks through the menu for something is not left with a tab for each screen they glanced at.
+Back, in that tab, returns to the screen that was there. The tab is kept, and the next screen gets a tab of its own,
+from the moment something is pressed, typed or chosen in its page, a link is followed or a form is sent in it, its
+page says it has unsaved work, or the person steps back in it. Until then its name is in italics. Only a tab opened
+by choosing a screen is ever taken this way: never one opened with Ctrl, from a link, with `dock.open()`, or that was
+there when the shell started, and never a view. With `reuseTabs: false` every screen chosen opens a tab of its own.
 
 ### Commands
 
@@ -167,7 +176,7 @@ shell's address, as in `/docs/#/docs/pages/start.html`. Keep the shell's own pag
 
 | | |
 |---|---|
-| `tabs` | Those of every desktop, each with `id`, `title`, `address`, `desktop` (the id of the one it is in), `area`, `isShown`, `isAsleep`, `isUnsaved`, `isStale` (it shows something that [has changed since](pages.md#saying-what-has-changed), and was not loaded again) and `attention` |
+| `tabs` | Those of every desktop, each with `id`, `title`, `address`, `desktop` (the id of the one it is in), `area`, `isShown`, `isAsleep`, `isUnsaved`, `isStale` (it shows something that [has changed since](pages.md#saying-what-has-changed), and was not loaded again), `isReusable` (the next screen chosen in the menu [opens in it](#the-menu)) and `attention` |
 | `desktops` | Each with `id`, `name`, the id of its `color` (null with none), `isCurrent` and `attention`, what its tabs ask for together |
 | `mainTab` | The tab the menu and the address bar follow |
 | `focusedTab` | The one the keys act on |

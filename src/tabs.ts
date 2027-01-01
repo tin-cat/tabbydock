@@ -72,6 +72,15 @@ export function arrive(tab: Tab, address: string, arrival: Arrival): Tab {
 	return { ...tab, history, position: history.length - 1, isAside: false };
 }
 
+/**
+ * The tab is sent to [address] as a link followed in it would be, and a step back returns to what it showed. With
+ * [isInPlace] what it showed never arrived, and the address takes its place in the list
+ */
+export function follow(tab: Tab, address: string, isInPlace: boolean): Tab {
+	const history = [...tab.history.slice(0, tab.position + (isInPlace ? 0 : 1)), address].slice(-HISTORY_LIMIT);
+	return { ...tab, history, position: history.length - 1, isAside: false };
+}
+
 /** The tab shows something with no place in its list ([Tab.isAside]). What was ahead is gone, as after any new page */
 export function arriveAside(tab: Tab): Tab {
 	return { ...tab, history: tab.history.slice(0, tab.position + 1), isAside: true };

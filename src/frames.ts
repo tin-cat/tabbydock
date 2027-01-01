@@ -47,6 +47,8 @@ export interface FrameEvents {
 	/** The keys are now in the frame */
 	onFocus(tab: string): void;
 	onClick(event: MouseEvent, view: Window): void;
+	/** Something was pressed, typed or chosen in the page */
+	onTouch(tab: string): void;
 	onKey(event: KeyboardEvent): void;
 }
 
@@ -162,6 +164,8 @@ export function createFrames(layer: HTMLElement, site: Site, events: FrameEvents
 		framed.isTouched = false;
 		for (const type of ['input', 'change'])
 			view.addEventListener(type, () => framed.isTouched = true, true);
+		for (const type of ['pointerdown', 'input', 'change'])
+			view.addEventListener(type, () => events.onTouch(tab), true);
 		view.addEventListener('keydown', event => events.onKey(event));
 		view.addEventListener('pagehide', () => {
 			if (all.has(tab))

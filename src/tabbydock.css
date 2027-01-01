@@ -414,6 +414,11 @@
 	color: var(--tabbydock-text);
 }
 
+/* Opened from the menu, and nothing done in it: the next screen chosen there opens in it */
+.tabbydock-tab.is-reusable .tabbydock-tab-title {
+	font-style: italic;
+}
+
 /* A page that shows what has changed since, and has work in it that loading it again would lose */
 .tabbydock-tab.is-stale .tabbydock-tab-title {
 	font-style: italic;

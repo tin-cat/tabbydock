@@ -232,6 +232,7 @@ whatever your back end is written in.
 | | |
 |---|---|
 | **Links** | A plain click loads in the same tab. Ctrl click (Cmd on a Mac), the middle button and `target="_blank"` open a new tab of the shell. A link out of the application opens a tab of the browser. A click your page handles itself, with `preventDefault()`, is left to it |
+| **The menu** | A screen that is open is shown in its tab. One that is not opens in the tab of the screen chosen before it, while nothing has been done there, so looking through the menu does not leave a row of tabs. That tab's name is in italics until something is done in it, and from then it is kept. Ctrl click (Cmd on a Mac) and the middle button always open a tab of their own. [`reuseTabs: false`](options.md#the-menu) gives every screen its own tab |
 | **Back and forward** | Each tab has its own, and moving one moves no other. They never send a form again. The browser's own back button undoes the last move made in the shell, in whichever tab it was |
 | **Reloading** | Brings back every tab. With `storage`, so does coming back another day |
 | **The address bar** | Shows the address of the tab in front of the main area, so it can be copied |

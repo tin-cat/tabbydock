@@ -43,7 +43,7 @@ between versions: check the version in use against the [changelog](CHANGELOG.md)
 - [The server's part](docs/server.md): the two answers, the headers, signing in, how to check it.
 - Recipes, each with the files to copy: [Symfony](docs/frameworks/symfony.md) (also with AssetMapper and an entry point of its own, and a cheaper `version` for a large menu), [Laravel](docs/frameworks/laravel.md), [plain PHP](docs/frameworks/php.md), [Django](docs/frameworks/django.md), [Rails](docs/frameworks/rails.md), [Express](docs/frameworks/express.md), [ASP.NET Core](docs/frameworks/aspnet-core.md), [Spring Boot](docs/frameworks/spring-boot.md).
 - [Options and functions](docs/options.md): everything `createTabbydock` takes and gives, the menu,
-  commands, search, icons, texts, desktops, tabs that need attention, links that say where they open, and how the
+  commands, search, icons, texts, desktops, the tab a screen of the menu opens in (`reuseTabs`), tabs that need attention, links that say where they open, and how the
   shell takes a new menu, new words or new permissions while it is open (`refresh`, `version`, `dock.update()`), what
   becomes of options left out or not known, and how the application's own parts and the `lang` of the document follow.
 - [What a page can say](docs/pages.md): icon, unsaved work, needing attention, commands, opening tabs, that the shell's options are stale (`tabbydock-refresh`), what a page shows and what has changed, so that tabs follow each other (`tabbydock-shows`, `tabbydock-changed`), sleep, the messages.

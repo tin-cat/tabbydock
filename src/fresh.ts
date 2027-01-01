@@ -42,6 +42,7 @@ const CHANGEABLE: Record<keyof ChangeableOptions, Check> = {
 	icons: value => isRun(value) || shaped({ sprite: isText })(value) || shaped({ classes: isText })(value),
 	sleepAfter: isNumber,
 	narrowBelow: isNumber,
+	reuseTabs: value => typeof value === 'boolean',
 	version: isText,
 	pagesVersion: isText,
 };

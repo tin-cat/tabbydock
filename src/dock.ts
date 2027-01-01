@@ -20,6 +20,7 @@ export interface TabView {
 	isUnsaved: boolean;
 	/** What it shows has changed since, and it could not be loaded again */
 	isStale: boolean;
+	isReusable: boolean;
 	isLoading: boolean;
 	isAsleep: boolean;
 	canGoBack: boolean;
@@ -406,6 +407,7 @@ export function createDock(root: HTMLElement, element: HTMLElement, texts: Texts
 		part.element.classList.toggle('is-asleep', view.isAsleep);
 		part.element.classList.toggle('is-unsaved', view.isUnsaved);
 		part.element.classList.toggle('is-stale', view.isStale);
+		part.element.classList.toggle('is-reusable', view.isReusable);
 		part.button.setAttribute('aria-selected', String(isShown));
 		// One stop for the Tab key in each strip; the arrows go along it
 		part.button.tabIndex = isShown ? 0 : -1;

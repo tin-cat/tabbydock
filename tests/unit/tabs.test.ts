@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { addressOf, arrive, arriveAside, arriveByStep, canStep, HISTORY_LIMIT, makeTab, stepped, type Tab } from '../../src/tabs.ts';
+import { addressOf, arrive, arriveAside, arriveByStep, canStep, follow, HISTORY_LIMIT, makeTab, stepped, type Tab } from '../../src/tabs.ts';
 
 const visit = (...addresses: string[]): Tab => addresses.slice(1).reduce((tab, address) => arrive(tab, address, 'push'), makeTab('t', addresses[0]!, ''));
 
@@ -36,6 +36,16 @@ describe('a tab\'s own back and forward', () => {
 		assert.equal(stepped(tab, 1), null);
 		assert.deepEqual(arrive(tab, '/form', 'reload'), tab);
 		assert.deepEqual(arrive(tab, '/next', 'push').history, ['/list', '/form', '/next']);
+	});
+
+	it('is sent to an address as by a link, or in place of one that never arrived', () => {
+		const sent = follow(visit('/a', '/b', '/c'), '/d', false);
+		assert.deepEqual(sent.history, ['/a', '/b', '/c', '/d']);
+		assert.equal(sent.position, 3);
+		const back = arriveByStep(visit('/a', '/b', '/c'), 1, '/b');
+		assert.deepEqual(follow(back, '/d', false).history, ['/a', '/b', '/d']);
+		assert.deepEqual(follow(back, '/d', true).history, ['/a', '/d']);
+		assert.equal(follow(visit('/a'), '/d', true).position, 0);
 	});
 
 	it('remembers so many addresses and no more', () => {
