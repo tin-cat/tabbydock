@@ -35,12 +35,49 @@ test('every link of the site leads somewhere, and to a place that is there', () 
 	expect(checked).toBeGreaterThan(300);
 });
 
-test('the home page is the one a search engine is told of', async ({ request }) => {
+test('a search engine is told of the home page and of each page of the documentation, which says what it is', async ({ request }) => {
 	const home = await (await request.get(at('/'))).text();
 	expect(home).toContain('<link rel="canonical" href="https://tabbydock.tin.cat/">');
 	expect(home).not.toContain('noindex');
-	expect(await (await request.get(at('/sitemap.xml'))).text()).toContain('<loc>https://tabbydock.tin.cat/</loc>');
+	// What is said of the site to a search engine is data that reads as such
+	const about = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(home)![1]!);
+	expect(about['@graph'].map((each: any) => each['@type'])).toEqual(['WebSite', 'SoftwareSourceCode']);
 	expect(await (await request.get(at('/robots.txt'))).text()).toContain('Sitemap: https://tabbydock.tin.cat/sitemap.xml');
+
+	const listed = [...(await (await request.get(at('/sitemap.xml'))).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(found => found[1]!);
+	expect(listed[0]).toBe('https://tabbydock.tin.cat/');
+	expect(listed).toHaveLength(21);
+	const described = new Set<string>();
+	for (const address of listed.slice(1)) {
+		const answer = await request.get(at(new URL(address).pathname));
+		expect(answer.ok(), address).toBe(true);
+		const text = await answer.text();
+		expect(text, address).toContain(`<link rel="canonical" href="${address}">`);
+		expect(text, address).not.toContain('noindex');
+		expect(text, address).toMatch(/<title>[^<]+ - Tabbydock documentation<\/title>/);
+		described.add(/<meta name="description" content="([^"]{50,160})">/.exec(text)![1]!);
+	}
+	expect(described.size).toBe(20);
+});
+
+test('a link of the home page to the documentation leads to the page by itself, and with the script to that page in the shell', async ({ page, request }) => {
+	const written = [...(await (await request.get(at('/'))).text()).matchAll(/<a [^>]*href="(docs\/[^"]*)"/g)].map(found => found[1]!);
+	expect(written.filter(href => !href.startsWith('docs/pages/'))).toEqual(['docs/']);
+	await page.goto(at('/'));
+	await page.getByRole('contentinfo').getByRole('link', { name: 'Symfony' }).click();
+	await expect(page).toHaveURL(at('/docs/#/docs/pages/frameworks/symfony.html'));
+	await expect(tab(page, 'Symfony')).toBeVisible();
+});
+
+test('the site says to an AI assistant where each thing is, with links that lead to the files, and has the documentation in one file', async ({ request }) => {
+	const short = await (await request.get(at('/llms.txt'))).text();
+	expect(short).toContain('## Rules for assistants');
+	const links = [...short.matchAll(/\]\(([^)]+)\)/g)].map(found => found[1]!);
+	expect(links.length).toBeGreaterThan(30);
+	expect(links.filter(link => !link.startsWith('https://'))).toEqual([]);
+	const whole = await (await request.get(at('/llms-full.txt'))).text();
+	expect(whole.match(/^File: https:\/\/raw\.githubusercontent\.com\/tin-cat\/tabbydock\/main\/\S+\.md$/gm)).toHaveLength(20);
+	expect(whole).toContain('Sec-Fetch-Dest');
 });
 
 test('the button beside the command that installs it copies it', async ({ context, page, browserName }) => {

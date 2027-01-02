@@ -1,7 +1,7 @@
 /** How the website is made from the Markdown files: where their links lead, and the ids of their headings */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { idOf, linkOf } from '../../scripts/site.mjs';
+import { idOf, linkOf, llmsOf } from '../../scripts/site.mjs';
 
 const PAGES = [
 	{ source: 'docs/README.md', to: 'index.html' },
@@ -39,4 +39,15 @@ it('a heading has the id it has on GitHub', () => {
 	assert.equal(idOf("The shell's keys"), 'the-shells-keys');
 	assert.equal(idOf('With no build step'), 'with-no-build-step');
 	assert.equal(idOf('ASP.NET Core'), 'aspnet-core');
+});
+
+it('the llms.txt of the website has the links of the repository\'s leading to the files, and says so', () => {
+	const RULE = 'Every link of this file leads to a file of the installed package, unless it is a full address.';
+	const made = llmsOf(`- ${RULE}\n- [The server](docs/server.md#2-the-headers), [an example](examples/server/server.mjs), [elsewhere](https://tabler.io)`, (path: string) => FILES.has(path));
+	assert.ok(!made.includes(RULE));
+	assert.ok(made.includes('[The server](https://raw.githubusercontent.com/tin-cat/tabbydock/main/docs/server.md#2-the-headers)'));
+	assert.ok(made.includes('[an example](https://raw.githubusercontent.com/tin-cat/tabbydock/main/examples/server/server.mjs)'));
+	assert.ok(made.includes('[elsewhere](https://tabler.io)'));
+	assert.throws(() => llmsOf(`${RULE} [Gone](docs/gone.md)`, (path: string) => FILES.has(path)), /not there/);
+	assert.throws(() => llmsOf('[The server](docs/server.md)', (path: string) => FILES.has(path)), /no longer says/);
 });

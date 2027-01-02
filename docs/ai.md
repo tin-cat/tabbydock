@@ -1,15 +1,15 @@
 # Building with an AI assistant
 
 Tabbydock is written to be used with an AI assistant: Claude Code, Cursor, Copilot, or any other that reads files.
-The repository has one file made for it, [`llms.txt`](../llms.txt). You point the assistant at the repository, and
-it finds there all it needs.
+The repository has one file made for it, [`llms.txt`](../llms.txt), which the website serves too. You point the
+assistant at it, and it finds there all it needs.
 
-## 1. Point your assistant at the repository
+## 1. Point your assistant at it
 
 Say it in your own words. This is enough:
 
 ```
-Read https://github.com/tin-cat/tabbydock and its llms.txt, then add Tabbydock to this application.
+Read https://tabbydock.tin.cat/llms.txt, then add Tabbydock to this application.
 ```
 
 An assistant that cannot browse the web reads the same file from the package, once it is installed:
@@ -21,7 +21,8 @@ Read node_modules/tabbydock/llms.txt, then add Tabbydock to this application.
 | Where `llms.txt` is | When to use it |
 |---|---|
 | `node_modules/tabbydock/llms.txt` | Always, once installed: it matches the version you have |
-| `https://raw.githubusercontent.com/tin-cat/tabbydock/main/llms.txt` | Before installing, or to paste into a chat |
+| `https://tabbydock.tin.cat/llms.txt` | Before installing, or to paste into a chat: the same file, with links that lead to the files of the repository |
+| `https://tabbydock.tin.cat/llms-full.txt` | The whole documentation in one file, for an assistant that can read only one address |
 
 ## 2. What the assistant finds there
 

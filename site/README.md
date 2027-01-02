@@ -11,10 +11,12 @@ Then open <http://localhost:4340>. `npm run site:build` only builds it, in `dist
 
 | Address | What it is | Made from |
 |---|---|---|
-| `/` | The home page: an ordinary page, the one search engines are told of | `home.html`, `home.css`, `home.js` |
+| `/` | The home page: an ordinary page | `home.html`, `home.css`, `home.js` |
 | `/docs/` | The documentation, read in a Tabbydock shell | `docs/shell.*`, and the pages below |
 | `/docs/pages/` | The pages of the documentation. Each can be read by itself, and offers the shell | The Markdown files of [`docs/`](../docs/README.md), the examples' and the changelog, through `docs/page.*` |
 | `/demo/` | The [showcase](../examples/showcase/server.mjs), to try | `examples/showcase`, and `demo/` here |
+| `/robots.txt`, `/sitemap.xml` | What search engines are told of: the home page and each page of the documentation, which has a description and a title of its own | The list of pages in `scripts/site.mjs`, where each has its `description` |
+| `/llms.txt`, `/llms-full.txt` | For AI assistants: the repository's [`llms.txt`](../llms.txt) with links that lead to the files of the repository, and the whole documentation in one file | `llms.txt` and the Markdown files |
 
 The site is in light only. The demo is dark.
 

@@ -5,6 +5,9 @@
  * - `/docs/`: the documentation in a Tabbydock shell, and `/docs/pages/`, its pages, made from the Markdown files
  *   of the repository.
  * - `/demo/`: the showcase of `examples/showcase`, whose server's part is done by a service worker.
+ * - `/robots.txt` and `/sitemap.xml`, which tell a search engine of the home page and of each page of the
+ *   documentation, and `/llms.txt` and `/llms-full.txt`, for an AI assistant: the repository's `llms.txt` with links
+ *   that lead somewhere from a website, and the whole documentation in one file.
  *
  * `npm run build` goes first: the site uses the library as built. SITE_URL is where it will be, when not at
  * https://tabbydock.tin.cat/.
@@ -19,34 +22,36 @@ import { DEMO_FILES } from '../site/demo/files.mjs';
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('dist-site/', ROOT);
 const REPOSITORY = 'https://github.com/tin-cat/tabbydock';
+/** Where a file of the repository is read as it is written */
+const RAW = 'https://raw.githubusercontent.com/tin-cat/tabbydock/main/';
 /** Names shiki has another name for */
 const LANGUAGES = { django: 'jinja' };
 
 /**
  * The pages of the documentation, in the order of the menu. `source` is a file of the repository; `to` is where it goes
- * under /docs/pages/; `title` is how the menu calls it.
+ * under /docs/pages/; `title` is how the menu calls it; `description` is what a search engine shows under its name.
  */
 export const PAGES = [
-	{ section: 'Start', title: 'Overview', icon: 'compass', source: 'docs/README.md', to: 'index.html' },
-	{ section: 'Start', title: 'Getting started', icon: 'flag', source: 'docs/getting-started.md', to: 'getting-started.html' },
-	{ section: 'Start', title: 'Examples', icon: 'shapes', source: 'examples/README.md', to: 'examples.html' },
-	{ section: 'Start', title: 'With an AI assistant', icon: 'spark', source: 'docs/ai.md', to: 'ai.html' },
-	{ section: 'Your server', title: 'The server\'s part', icon: 'server', source: 'docs/server.md', to: 'server.html' },
-	{ section: 'Your server', title: 'Symfony', icon: 'recipe', source: 'docs/frameworks/symfony.md', to: 'frameworks/symfony.html' },
-	{ section: 'Your server', title: 'Laravel', icon: 'recipe', source: 'docs/frameworks/laravel.md', to: 'frameworks/laravel.html' },
-	{ section: 'Your server', title: 'Plain PHP', icon: 'recipe', source: 'docs/frameworks/php.md', to: 'frameworks/php.html' },
-	{ section: 'Your server', title: 'Django', icon: 'recipe', source: 'docs/frameworks/django.md', to: 'frameworks/django.html' },
-	{ section: 'Your server', title: 'Rails', icon: 'recipe', source: 'docs/frameworks/rails.md', to: 'frameworks/rails.html' },
-	{ section: 'Your server', title: 'Express', icon: 'recipe', source: 'docs/frameworks/express.md', to: 'frameworks/express.html' },
-	{ section: 'Your server', title: 'ASP.NET Core', icon: 'recipe', source: 'docs/frameworks/aspnet-core.md', to: 'frameworks/aspnet-core.html' },
-	{ section: 'Your server', title: 'Spring Boot', icon: 'recipe', source: 'docs/frameworks/spring-boot.md', to: 'frameworks/spring-boot.html' },
-	{ section: 'The shell', title: 'Options and functions', icon: 'sliders', source: 'docs/options.md', to: 'options.html' },
-	{ section: 'The shell', title: 'What a page can say', icon: 'page', source: 'docs/pages.md', to: 'pages.html' },
-	{ section: 'The shell', title: 'Layouts', icon: 'layout', source: 'docs/layouts.md', to: 'layouts.html' },
-	{ section: 'The shell', title: 'Shortcuts', icon: 'keys', source: 'docs/shortcuts.md', to: 'shortcuts.html' },
-	{ section: 'The shell', title: 'Theming', icon: 'palette', source: 'docs/theming.md', to: 'theming.html' },
-	{ section: 'The shell', title: 'Security', icon: 'shield', source: 'docs/security.md', to: 'security.html' },
-	{ section: 'The project', title: 'Changelog', icon: 'clock', source: 'CHANGELOG.md', to: 'changelog.html' },
+	{ section: 'Start', title: 'Overview', icon: 'compass', source: 'docs/README.md', to: 'index.html', description: 'What Tabbydock is, what an application has to bring to use it, its size, the browsers it runs in and its limits.' },
+	{ section: 'Start', title: 'Getting started', icon: 'flag', source: 'docs/getting-started.md', to: 'getting-started.html', description: 'Add Tabbydock to a server-rendered web application step by step: install it, write the shell page, answer the shell or the page, and adapt your menu.' },
+	{ section: 'Start', title: 'Examples', icon: 'shapes', source: 'examples/README.md', to: 'examples.html', description: "Runnable examples of Tabbydock: the smallest shell, areas and saved layouts, the command palette, page marks, the server's part, Tabler and a full showcase." },
+	{ section: 'Start', title: 'With an AI assistant', icon: 'spark', source: 'docs/ai.md', to: 'ai.html', description: "How to add Tabbydock to an application with Claude Code, Cursor, Copilot or another AI assistant, using the project's llms.txt." },
+	{ section: 'Your server', title: 'The server\'s part', icon: 'server', source: 'docs/server.md', to: 'server.html', description: 'What your server does for Tabbydock: answer the shell or the page by the Sec-Fetch-Dest header, set the security headers, and handle signing in.' },
+	{ section: 'Your server', title: 'Symfony', icon: 'recipe', source: 'docs/frameworks/symfony.md', to: 'frameworks/symfony.html', description: 'Tabbydock in a Symfony application with Twig: the listener that answers the shell or the page, the headers, the menu, and the files to copy.' },
+	{ section: 'Your server', title: 'Laravel', icon: 'recipe', source: 'docs/frameworks/laravel.md', to: 'frameworks/laravel.html', description: 'Tabbydock in a Laravel application with Blade: the middleware that answers the shell or the page, the headers, and the files to copy.' },
+	{ section: 'Your server', title: 'Plain PHP', icon: 'recipe', source: 'docs/frameworks/php.md', to: 'frameworks/php.html', description: 'Tabbydock in a plain PHP application, with no framework: answering the shell or the page, the headers, and the files to copy.' },
+	{ section: 'Your server', title: 'Django', icon: 'recipe', source: 'docs/frameworks/django.md', to: 'frameworks/django.html', description: 'Tabbydock in a Django application: the middleware that answers the shell or the page, the headers, and the files to copy.' },
+	{ section: 'Your server', title: 'Rails', icon: 'recipe', source: 'docs/frameworks/rails.md', to: 'frameworks/rails.html', description: 'Tabbydock in a Ruby on Rails application: the controller code that answers the shell or the page, the headers, and the files to copy.' },
+	{ section: 'Your server', title: 'Express', icon: 'recipe', source: 'docs/frameworks/express.md', to: 'frameworks/express.html', description: 'Tabbydock in a Node application with Express: the middleware that answers the shell or the page, the headers, and the files to copy.' },
+	{ section: 'Your server', title: 'ASP.NET Core', icon: 'recipe', source: 'docs/frameworks/aspnet-core.md', to: 'frameworks/aspnet-core.html', description: 'Tabbydock in an ASP.NET Core application with MVC, Razor Pages or minimal APIs: the middleware, the headers, and the files to copy.' },
+	{ section: 'Your server', title: 'Spring Boot', icon: 'recipe', source: 'docs/frameworks/spring-boot.md', to: 'frameworks/spring-boot.html', description: 'Tabbydock in a Spring Boot application with Spring Security and Thymeleaf: answering the shell or the page, the headers, and the files to copy.' },
+	{ section: 'The shell', title: 'Options and functions', icon: 'sliders', source: 'docs/options.md', to: 'options.html', description: 'Every option and function of Tabbydock: createTabbydock, the menu, commands, search, icons, texts, desktops, areas, and options that change while it is open.' },
+	{ section: 'The shell', title: 'What a page can say', icon: 'page', source: 'docs/pages.md', to: 'pages.html', description: 'What a page in a Tabbydock tab can tell the shell: its icon, unsaved work, attention badges, commands, opening tabs, and what data it shows or changed.' },
+	{ section: 'The shell', title: 'Layouts', icon: 'layout', source: 'docs/layouts.md', to: 'layouts.html', description: 'How Tabbydock remembers tabs, areas and sizes: keeping layouts in the browser or on your server, a first layout, named layouts, and their shape.' },
+	{ section: 'The shell', title: 'Shortcuts', icon: 'keys', source: 'docs/shortcuts.md', to: 'shortcuts.html', description: 'The keyboard shortcuts of a Tabbydock shell: every action with its name and keys, and how an application changes or removes them.' },
+	{ section: 'The shell', title: 'Theming', icon: 'palette', source: 'docs/theming.md', to: 'theming.html', description: 'Styling a Tabbydock shell: every CSS variable, light and dark, and the ready-made skin for Tabler.' },
+	{ section: 'The shell', title: 'Security', icon: 'shield', source: 'docs/security.md', to: 'security.html', description: 'Security of an application in a Tabbydock shell: who may see a page, framing limited to your own site, the content security policy, and a list to check.' },
+	{ section: 'The project', title: 'Changelog', icon: 'clock', source: 'CHANGELOG.md', to: 'changelog.html', description: 'What changed in each version of Tabbydock, with the changes to functions and options that an application must follow.' },
 ];
 
 export const escape = text => String(text).replace(/[&<>"']/g, sign => `&#${sign.charCodeAt(0)};`);
@@ -76,6 +81,22 @@ export function linkOf(href, source, from, pages = PAGES, exists = path => exist
 	if (!page)
 		return `${REPOSITORY}/blob/main/${file}${place && '#' + place}`;
 	return (posix.relative(posix.dirname(from), page.to) || posix.basename(page.to)) + (place && '#' + place);
+}
+
+/** The sentence of the repository's llms.txt that is true of the package and not of a website, and what is said here */
+const IN_PACKAGE = 'Every link of this file leads to a file of the installed package, unless it is a full address.';
+const ON_SITE = 'Every link of this file leads to a file of the repository, as it is now. Once the package is installed, read the same files under `node_modules/tabbydock/`: they match the version in use.';
+
+/** The repository's llms.txt for the website: its links, written from the repository, lead to the files themselves */
+export function llmsOf(text, exists = path => existsSync(new URL(path, ROOT))) {
+	if (!text.includes(IN_PACKAGE))
+		throw new Error('llms.txt no longer says where its links lead, in the words the website replaces');
+	return text.replace(IN_PACKAGE, ON_SITE).replace(/\]\(([^)\s]+)\)/g, (whole, href) => {
+		if (/^[a-z][a-z0-9+.-]*:/i.test(href))
+			return whole;
+		const [path, place = ''] = href.split('#');
+		return `](${RAW}${fileOf(path, 'llms.txt', exists)}${place && '#' + place})`;
+	});
 }
 
 /** The colours of the code, each with a class of its own: no style is written in the pages */
@@ -192,9 +213,24 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	// The home page
 	const painter = createPainter();
 	const shared = { base, site: site.href, version, repository: REPOSITORY };
+	const recipes = PAGES.filter(page => page.to.startsWith('frameworks/'));
 	write('index.html', fill(read('site/home.html'), {
 		...shared,
-		frameworks: escape(new Intl.ListFormat('en').format(PAGES.filter(page => page.to.startsWith('frameworks/')).map(page => page.title))),
+		frameworks: escape(new Intl.ListFormat('en').format(recipes.map(page => page.title))),
+		recipes: recipes.map(page => `\t\t\t<a href="docs/pages/${page.to}" data-shell="docs/#${base}docs/pages/${page.to}">${escape(page.title)}</a>`).join('\n'),
+		// "<" as JSON may write it too, so that nothing in it ends the element it is in
+		about: JSON.stringify({
+			'@context': 'https://schema.org',
+			'@graph': [
+				{ '@type': 'WebSite', name: 'Tabbydock', url: site.href },
+				{
+					'@type': 'SoftwareSourceCode', name: 'Tabbydock', version, url: site.href, codeRepository: REPOSITORY,
+					description: 'A desktop-like shell for web applications: areas, columns and tabs that dock, each tab an ordinary server-rendered page of the application in a frame of its own.',
+					programmingLanguage: ['TypeScript', 'CSS'], runtimePlatform: 'Web browser', license: 'https://opensource.org/licenses/MIT',
+					author: { '@type': 'Organization', name: 'tin.cat', url: 'https://tin.cat' },
+				},
+			],
+		}).replaceAll('<', '\\u003c'),
 	}));
 	write('404.html', fill(read('site/404.html'), shared));
 	copy('site/home.css', 'home.css');
@@ -206,8 +242,15 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 	// Visits are counted on the published address only, which the script is told here
 	write('analytics.js', fill(read('site/analytics.js'), { host: site.hostname }));
 	write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site.href}sitemap.xml\n`);
-	// The home page is the one that is to be found; the rest is reached from it
-	write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.href}</loc></url></urlset>\n`);
+	// What is to be found: the home page, and each page of the documentation, which reads well by itself
+	const found = [site.href, ...PAGES.map(page => site.href + 'docs/pages/' + page.to)];
+	write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${found.map(address => `<url><loc>${escape(address)}</loc></url>`).join('\n')}\n</urlset>\n`);
+	// For an AI assistant: where each thing is, and the whole documentation in one file
+	write('llms.txt', llmsOf(read('llms.txt')));
+	write('llms-full.txt', [
+		`# Tabbydock: the whole documentation\n\n> Every page of Tabbydock's documentation in one file, each under the address of the file it is. What to read first, and the rules for an assistant, are in ${site.href}llms.txt\n`,
+		...PAGES.map(page => `---\n\nFile: ${RAW}${page.source}\n\n${read(page.source).trim()}\n`),
+	].join('\n'));
 
 	// The documentation: a page for each file, and the shell they are read in
 	const template = read('site/docs/page.html');
@@ -219,19 +262,19 @@ export async function buildSite({ siteUrl = process.env.SITE_URL ?? 'https://tab
 		const up = posix.relative(posix.dirname(page.to), '.') || '.';
 		const beside = (other, name) => other ? `<a class="${name}" href="${up}/${other.to}"><small>${name === 'next' ? 'Next' : 'Before'}</small>${escape(other.title)}</a>` : '<span></span>';
 		write('docs/pages/' + page.to, fill(template, {
-			...shared, up, html,
+			...shared, up, html, description: escape(page.description),
 			title: escape(page.title), icon: page.icon, path: page.to,
 			source: `${REPOSITORY}/blob/main/${page.source}`,
 			before: beside(PAGES[index - 1], 'before'), next: beside(PAGES[index + 1], 'next'),
 		}));
-		contents.push({ ...page, source: undefined, headings: headings.filter(heading => heading.depth === 2).map(({ id, title }) => ({ id, title })) });
+		contents.push({ ...page, source: undefined, description: undefined, headings: headings.filter(heading => heading.depth === 2).map(({ id, title }) => ({ id, title })) });
 	}
 	write('docs/pages/code.css', painter.css() + '\n');
 	write('docs/contents.js', '/* Made by scripts/site.mjs: the pages of the documentation and their headings */\nexport default ' + JSON.stringify(contents, null, '\t') + ';\n');
 	write('docs/index.html', fill(read('site/docs/shell.html'), shared));
 	for (const file of ['shell.js', 'shell.css', 'icons.svg'])
 		copy('site/docs/' + file, 'docs/' + file);
-	for (const file of ['page.css', 'page.js'])
+	for (const file of ['page.css', 'page.js', 'framed.js'])
 		copy('site/docs/' + file, 'docs/pages/' + file);
 
 	// The demo: the showcase's files, and its server's part as a service worker

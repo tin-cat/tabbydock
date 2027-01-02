@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://garfield.tin.cat; connect-src 'self' https://garfield.tin.cat; img-src 'self' https://garfield.tin.cat; base-uri 'none'; form-action 'none'">
 <title>Tabbydock: a desktop-like shell for web applications</title>
-<meta name="description" content="Tabbydock turns a server-rendered web application into one window that works like a desktop program, with areas, columns and tabs that dock. Each tab is an ordinary page of yours. Open source, TypeScript and CSS, no dependencies.">
+<meta name="description" content="Tabbydock turns a server-rendered web application into a desktop-like window of docking tabs, each an ordinary page of yours. Open source, no dependencies.">
+<meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="{{site}}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tabbydock">
@@ -14,7 +15,18 @@
 <meta property="og:url" content="{{site}}">
 <meta property="og:image" content="{{site}}assets/screenshot.png">
 <meta property="og:image:alt" content="A Tabbydock shell: a menu on the left, two pages side by side, a list on the right and live readings below">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="860">
+<meta property="og:locale" content="en">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tabbydock: a desktop-like shell for web applications">
+<meta name="twitter:description" content="Areas, columns and tabs that dock, each tab an ordinary page of your application. Open source, no dependencies.">
+<meta name="twitter:image" content="{{site}}assets/screenshot.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Tabbydock for AI assistants">
+<!-- What the site and the library are, for search engines: data, which no browser runs -->
+<script type="application/ld+json">{{about}}</script>
 <link rel="icon" href="favicon.svg">
 <link rel="preload" href="fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,7 +50,7 @@
 			<a href="demo/">Demo</a>
 			<a href="{{repository}}">GitHub</a>
 		</nav>
-		<a class="button main small" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+		<a class="button main small" href="docs/pages/getting-started.html#1-install-it" data-shell="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 	</div>
 </header>
 
@@ -48,7 +60,7 @@
 		<h1>A desktop&#8209;like shell for web applications</h1>
 		<p class="lead">Tabbydock turns a server-rendered web application into one window that works like a desktop program, with areas, columns and tabs that dock.</p>
 		<p class="actions">
-			<a class="button main" href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+			<a class="button main" href="docs/pages/getting-started.html#1-install-it" data-shell="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Get started<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 			<a class="button" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Demo</a>
 		</p>
 		<!-- The button is shown by the script that makes it work -->
@@ -130,7 +142,7 @@
 		<article class="t">
 			<h3>For any back end</h3>
 			<p>Implementation examples for {{frameworks}}. <strong>Or implement your own.</strong></p>
-			<a class="more" href="docs/#{{base}}docs/pages/server.html">How it is done<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+			<a class="more" href="docs/pages/server.html" data-shell="docs/#{{base}}docs/pages/server.html">How it is done<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 		</article>
 	</div>
 </section>
@@ -147,15 +159,18 @@
 			<p>A desktop-like shell for web applications: tabs that dock. <a class="by" href="https://tin.cat" target="_blank" rel="noopener">By <svg class="tincat" viewBox="0 0 21 16" aria-hidden="true"><path d="M5 0h1v1H5zM16 0h1v1H16zM5 1h2v1H5zM15 1h2v1H15zM5 2h1v1H5zM7 2h1v1H7zM14 2h1v1H14zM16 2h1v1H16zM5 3h1v1H5zM8 3h6v1H8zM16 3h1v1H16zM5 4h1v1H5zM16 4h1v1H16zM5 5h1v1H5zM16 5h1v1H16zM5 6h1v1H5zM8 6h1v1H8zM13 6h1v1H13zM16 6h1v1H16zM19 6h1v1H19zM5 7h1v1H5zM7 7h1v1H7zM9 7h1v1H9zM12 7h1v1H12zM14 7h1v1H14zM16 7h1v1H16zM19 7h1v1H19zM1 8h2v1H1zM5 8h1v1H5zM16 8h1v1H16zM18 8h1v1H18zM0 9h1v1H0zM3 9h1v1H3zM5 9h1v1H5zM16 9h1v1H16zM18 9h1v1H18zM0 10h1v1H0zM3 10h1v1H3zM5 10h1v1H5zM10 10h2v1H10zM16 10h1v1H16zM18 10h1v1H18zM1 11h5v1H1zM16 11h1v1H16zM19 11h1v1H19zM0 12h1v1H0zM3 12h1v1H3zM5 12h1v1H5zM16 12h1v1H16zM19 12h1v1H19zM0 13h1v1H0zM3 13h1v1H3zM5 13h1v1H5zM16 13h1v1H16zM20 13h1v1H20zM1 14h2v1H1zM5 14h1v1H5zM16 14h1v1H16zM20 14h1v1H20zM6 15h14v1H6z"/></svg> tin.cat</a></p>
 		</div>
 		<nav aria-label="Learn">
-			<a href="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Getting started</a>
-			<a href="docs/#{{base}}docs/pages/server.html">The server's part</a>
-			<a href="docs/#{{base}}docs/pages/options.html">Options and functions</a>
-			<a href="docs/#{{base}}docs/pages/theming.html">Theming</a>
+			<a href="docs/pages/getting-started.html#1-install-it" data-shell="docs/#{{base}}docs/pages/getting-started.html#1-install-it">Getting started</a>
+			<a href="docs/pages/server.html" data-shell="docs/#{{base}}docs/pages/server.html">The server's part</a>
+			<a href="docs/pages/options.html" data-shell="docs/#{{base}}docs/pages/options.html">Options and functions</a>
+			<a href="docs/pages/theming.html" data-shell="docs/#{{base}}docs/pages/theming.html">Theming</a>
+		</nav>
+		<nav aria-label="Your server">
+{{recipes}}
 		</nav>
 		<nav aria-label="The project">
 			<a href="demo/">Demo</a>
 			<a href="{{repository}}">GitHub</a>
-			<a href="docs/#{{base}}docs/pages/changelog.html">Changelog</a>
+			<a href="docs/pages/changelog.html" data-shell="docs/#{{base}}docs/pages/changelog.html">Changelog</a>
 			<a href="{{repository}}/blob/main/LICENSE.md">Licence</a>
 		</nav>
 	</div>

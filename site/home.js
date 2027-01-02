@@ -9,6 +9,13 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 /**
+ * A link to a page of the documentation leads to that page by itself, which is what can be read with no script. Here,
+ * where there is one, it leads to the same page in the documentation's shell.
+ */
+for (const link of document.querySelectorAll('a[data-shell]'))
+	link.href = link.dataset.shell;
+
+/**
  * The button beside the command copies it. It is hidden in the page, and shown here, where it can do its work: only
  * where the browser lets a page write to the clipboard.
  */
